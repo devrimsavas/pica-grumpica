@@ -1,0 +1,133 @@
+# Pica Grumpica
+
+The doctor of *Curo Probabilis* has been driven out of town. He finds an old hut on a
+mountain. All he has left is a cauldron, a half-empty map, and a grumpy magpie on his shoulder.
+
+He feeds the magpie. She flies off, steals something absurd, and sings a song about it that
+makes no sense. The doctor tries to understand both, and brews something out of them.
+
+**What makes it a game:** every object hides one word, and every potion is a sentence of two words.
+
+## The first trial
+
+A small, complete game of 10 to 15 minutes. It has to answer one question:
+**is "object, song, word, potion" fun?** The big map comes only if the answer is yes.
+
+| In the trial | How many |
+|---|---|
+| Regions Pica can reach | 2 |
+| Objects, one hidden word each | 8 |
+| Song pages, each before and after | 4 |
+| Potions, all of them do something | 16 |
+| Obstacle at the end | 1 (the troll bridge) |
+
+## A day
+
+1. **Feed Pica.** The food decides how far she flies. Crusts reach the abbey, cheese reaches the quarry.
+2. **She comes back** with one or two objects of that region. You choose the region, never the object.
+3. **She sings** if the object has a song. The doctor writes it into his book.
+4. **The doctor guesses** a word for an object, in pencil.
+5. **He brews** two objects together and somebody drinks it. Usually him.
+6. **The potion tells the truth.** If both guesses were right, the song page turns to gold and changes.
+   If not, the doctor writes down what really happened, and that is a clue too.
+
+## The rule of words
+
+One object says what it **does**, the other says **how**. Two of the same kind only make soup.
+
+| | NOT | LONG | MUCH | BACKWARDS |
+|---|---|---|---|---|
+| **SEE** | nobody sees you | see over the mountain | see what Pica is thinking | see yesterday |
+| **SLEEP** | awake all night | sleep for a week | a snore that lifts the roof | wake anything up |
+| **FLY** | stuck to the floor | fly past the edge of the map | cannot come down again | arrive tail first |
+| **LIFT** | cannot lift a spoon | strong all day | carry a boulder | push things into the ground |
+
+## The eight objects
+
+| Object | Region | Word | What gives it away |
+|---|---|---|---|
+| Half a pair of spectacles | Abbey | SEE | the object itself |
+| An abbot's nightcap, still warm | Abbey | SLEEP | the object itself |
+| A candle that went out | Abbey | NOT | song |
+| A bell rope, or some of it | Abbey | LONG | song |
+| A feather from a mine canary | Quarry | FLY | a book, because Reteto is right about birds |
+| A troll's tooth | Quarry | LIFT | a book, because of Leonarda's drawing |
+| A comb with ninety-nine teeth | Quarry | MUCH | song |
+| A boot with its heel in front | Quarry | BACKWARDS | song |
+
+The *does* words are easy to guess from the object or a book. The *how* words are the riddles.
+
+## The four songs
+
+In every song page something does not fit: the song says one thing and the picture another.
+**The answer is hidden where they disagree.**
+
+**NOT, the candle**
+
+> Candle, candle, burning not,
+> in the abbot's empty cot,
+> what cold finger, what damp thumb
+> pinched thee dark and struck thee dumb?
+
+*Before:* the abbot is asleep in the "empty" cot. *After:* he is gone, only footprints are left.
+
+**LONG, the bell rope**
+
+> Ding, said the bell at the break of the day,
+> dong, said the bell when the day was away.
+> I pulled at its tail from the tower to the tree,
+> and still there was tail left for dinner and tea.
+
+*Before:* a tiny piece of rope in Pica's beak. *After:* the frame around the page was the rope all along.
+
+**MUCH, the comb**
+
+> One for the chin, and one for the cheek,
+> one for the soup that he spilled last week,
+> one for the mouse, and one for her daughter.
+> I counted till Sunday. I should have brought water.
+
+*Before:* a dwarf with a perfectly bare chin. *After:* the hills behind him were his beard.
+
+**BACKWARDS, the boot**
+
+> "Goodnight!" said the dwarf as he got out of bed,
+> with his feet on the pillow, his boots on his head.
+> He set out for home and he walked the whole day,
+> and arrived where he started, and shouted "Hooray!"
+
+*Before:* footprints lead away from the door. *After:* they were leading to it.
+
+## The two books
+
+Pica brings them one page at a time. Every author is wrong in his own way, and always in the same way.
+
+- **Reteto, *On the Fondness of Magpies for Poetry* (6th century).** Always right about birds, always wrong about people.
+- **The Diaries of Leonarda Vincinni.** Claims to have invented everything. Trust the drawings, never the words.
+
+## The end of the trial
+
+A troll sleeps badly on a bridge. The doctor has to cross, and there is more than one good answer:
+
+- nobody sees him (SEE + NOT)
+- the troll sleeps for a week (SLEEP + LONG)
+- they simply fly over (FLY + LONG)
+- he carries the troll away, politely (LIFT + MUCH)
+
+Every wrong potion is allowed too, and the troll has an opinion about each of them.
+
+## Promises to the player
+
+- **No dead ends.** There is always a crust, and Pica always brings something.
+- **No junk.** Every object has a word and every pair does something.
+- **Fair luck.** Pica does not repeat an object while there is one of that region you have not seen.
+- **Hard, but never unfair.** Each word can be worked out before brewing.
+- **Never colour alone.** Every change also shows in shape, picture or underlined words.
+
+## Look
+
+The world and the hand of *Curo Probabilis*: parchment, thick black ink, red, blue and gold.
+New here: pages where vines, pictures and verse grow into each other.
+See [the sample page](docs/song-page-candle.png).
+
+Text the player must read is always set in plain book type.
