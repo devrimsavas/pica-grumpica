@@ -47,7 +47,7 @@ export class Sound {
   private bytes = new Map<string, Promise<ArrayBuffer | undefined>>();
   private ready = new Map<string, Promise<AudioBuffer | undefined>>();
   private loops = new Map<string, Loop>();
-  private tune: Tune = 'pica-dance'; private place: Place = ''; private low = false;
+  private tune: Tune = 'pica-dance'; private place: Place = ''; private low = false; private silent = false;
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
@@ -75,12 +75,14 @@ export class Sound {
     if (tune === this.tune && place === this.place && low === this.low) return;
     this.tune = tune; this.place = place; this.low = low; this.mix(2.4);
   }
+  /** Silence for the music, while a poem is on the page. */
+  hush(on: boolean) { this.silent = on; this.mix(on ? .9 : 2.6); }
   private mix(secs: number) {
     if (!this.ctx) return;
     for (const n of Object.keys(LEVEL)) {
       const on = n === this.tune ? this.music : n === this.place && this.effects; if (!on && !this.loops.has(n)) continue;
       if (!this.loops.has(n)) this.loops.set(n, new Loop(this, n));
-      void this.loops.get(n)!.to(on ? LEVEL[n] * (this.low ? .35 : 1) : 0, secs);
+      void this.loops.get(n)!.to(on ? LEVEL[n] * (this.silent && n === this.tune ? 0 : this.low ? .35 : 1) : 0, secs);
     }
   }
   play(f: string, gain = .8, wait = 0) {

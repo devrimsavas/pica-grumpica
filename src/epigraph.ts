@@ -1,22 +1,40 @@
+import type { Sound } from './sound';
 /**
- * The very first page: a line of Rimbaud's in the dark, once in a player's life.
- * At the first touch the vowels take the colours he gave them (A black, E white, I red, U green, O blue), and the book opens.
+ * A few lines in the dark before the book opens. Rimbaud speaks once, the very first time;
+ * every new beginning after that belongs to the next poet. Each one leaves in his own way.
  */
-const KEY = 'pica-rimbaud';
-const LINES = ['J’aimais les peintures idiotes,', 'enseignes, enluminures populaires…', 'contes de fées, petits livres de l’enfance,', 'refrains niais, rythmes naïfs.'];
+type Way = 'vowels' | 'gold' | 'gutter' | 'hop';
+interface Poem { by: string; from: string; lines: string[]; way: Way; lang?: string }
+export const POEMS: Poem[] = [
+  { by: 'Arthur Rimbaud', from: 'Une saison en enfer, 1873', lang: 'fr', way: 'vowels', lines: ['J’aimais les peintures idiotes,', 'enseignes, enluminures populaires…', 'contes de fées, petits livres de l’enfance,', 'refrains niais, rythmes naïfs.'] },
+  { by: 'William Blake', from: 'Songs of Innocence, 1789', way: 'gold', lines: ['“Pipe a song about a Lamb!”', 'So I piped with merry cheer.', '“Piper, pipe that song again;”', 'So I piped: he wept to hear.'] },
+  { by: 'Edgar Allan Poe', from: 'The Raven, 1845', way: 'gutter', lines: ['Once upon a midnight dreary,', 'while I pondered, weak and weary,', 'Over many a quaint and curious', 'volume of forgotten lore—'] },
+  { by: 'Walter de la Mare', from: 'The Little Bird, 1913', way: 'hop', lines: ['And when all the guests were gone, and', 'All was still as still can be,', 'In from the dark ivy hopped a', 'Wee small bird: and that was Me.'] },
+  { by: 'William Blake', from: 'Laughing Song, 1789', way: 'gold', lines: ['When the green woods laugh with the voice of joy,', 'And the dimpling stream runs laughing by;', 'When the air does laugh with our merry wit,', 'And the green hill laughs with the noise of it.'] },
+  { by: 'Edgar Allan Poe', from: 'The Raven, 1845', way: 'gutter', lines: ['Then this ebony bird beguiling', 'my sad fancy into smiling,', 'By the grave and stern decorum', 'of the countenance it wore.'] },
+  { by: 'William Blake', from: 'The Blossom, 1789', way: 'gold', lines: ['Merry, merry sparrow!', 'Under leaves so green', 'A happy blossom', 'Sees you, swift as arrow.'] },
+];
+const KEY = 'pica-poem';
+/** How many poems this player has been read so far. */
+const read = () => { try { return Number(localStorage.getItem(KEY)) || (localStorage.getItem('pica-rimbaud') ? 1 : 0); } catch { return 0; } };
+export const firstTime = () => read() === 0;
+
+/** A black, E white, I red, U green, O blue: his colours, from "Voyelles". */
 const VOWEL: Record<string, string> = { a: 'a', e: 'e', é: 'e', i: 'i', ï: 'i', y: 'i', o: 'o', u: 'u' };
 const dye = (s: string) => [...s].map(c => { const v = VOWEL[c.toLowerCase()]; return v ? `<i class="${v}">${c}</i>` : c; }).join('');
 
-export function epigraph(stage: HTMLElement) {
-  try { if (localStorage.getItem(KEY)) return; } catch { /* private window: he may speak every time */ }
-  const p = document.createElement('div'), still = matchMedia('(prefers-reduced-motion: reduce)').matches; p.id = 'epigraph';
-  p.innerHTML = `<blockquote lang="fr" aria-label="${LINES.join(' ')}">${LINES.map((l, i) => `<p aria-hidden="true" style="animation-delay:${.7 + i * 1.15}s">${dye(l)}</p>`).join('')}<footer><b>Arthur Rimbaud</b><cite>Une saison en enfer, 1873</cite></footer></blockquote><button>touch to begin</button>`;
-  document.body.append(p); stage.inert = true; p.querySelector('button')!.focus({ preventScroll: true });
-  let gone = false;
+/** `under` changes the page while it is dark, `done` is called when the light is back. */
+export function epigraph(stage: HTMLElement, sound: Sound, under?: () => void) {
+  const n = read(), o = POEMS[n % POEMS.length], p = document.createElement('div'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  p.id = 'epigraph'; p.className = `${o.way} ${under ? 'falls' : ''}`; p.style.setProperty('--long', String(Math.max(...o.lines.map(l => l.length))));
+  p.innerHTML = `<blockquote lang="${o.lang ?? 'en'}" aria-label="${o.lines.join(' ').replace(/"/g, '')}">${o.lines.map((l, i) => `<p aria-hidden="true" style="animation-delay:${.7 + i * 1.15}s">${o.way === 'vowels' ? dye(l) : l}</p>`).join('')}<footer><b>${o.by}</b><cite>${o.from}</cite></footer></blockquote>${o.way === 'hop' ? '<img src="./art/pica.webp" alt="">' : ''}<button>touch to begin</button>`;
+  document.body.append(p); stage.inert = true; sound.hush(true); p.querySelector('button')!.focus({ preventScroll: true });
+  let ready = !under, gone = false; if (under) setTimeout(() => { under(); ready = true; }, 750);
   const open = (e: Event) => {
-    if (gone || (e instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key))) return;
-    gone = true; e.preventDefault(); removeEventListener('keydown', open); try { localStorage.setItem(KEY, 'read'); } catch { /* private window */ }
-    p.classList.add('lit'); setTimeout(() => p.classList.add('away'), still ? 600 : 1500); setTimeout(() => { p.remove(); stage.inert = false; }, still ? 2600 : 4100);
+    if (gone || !ready || (e instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key))) return;
+    gone = true; e.preventDefault(); removeEventListener('keydown', open); try { localStorage.setItem(KEY, String(n + 1)); } catch { /* private window */ }
+    const stay = still ? 600 : o.way === 'hop' ? 2300 : 1500;
+    p.classList.add('lit'); setTimeout(() => { p.classList.add('away'); sound.hush(false); }, stay); setTimeout(() => { p.remove(); stage.inert = false; }, stay + 2600);
   };
   p.addEventListener('click', open); addEventListener('keydown', open);
 }

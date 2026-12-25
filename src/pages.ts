@@ -4,7 +4,7 @@ import { potion, type Game, type View } from './game';
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#f0ac00';
 const img = (n: string, w: number, alt = '', c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px" alt="${alt}" draggable="false">`;
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const num = (n: number) => NUM[n] ?? String(n);
+export const num = (n: number) => NUM[n] ?? String(n);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function ribbon(t: string, act: string, c: 'red' | 'blue' = 'red', off = false) {

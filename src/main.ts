@@ -1,7 +1,7 @@
 import './style.css';
 import { Game, type Food, type Save, type View } from './game';
-import { epigraph } from './epigraph';
-import { NAV, spread } from './pages';
+import { epigraph, firstTime } from './epigraph';
+import { NAV, num, ribbon, spread } from './pages';
 import { Sound } from './sound';
 import { stopTurn, turnLeaf } from './turn';
 import type { BookId, ThingId, Word } from './words';
@@ -23,7 +23,7 @@ const THEMES = ['mountains', 'leather', 'stars'] as const; type Theme = typeof T
 let theme: Theme = 'mountains'; try { theme = THEMES.find(t => t === localStorage.getItem('pica-theme')) ?? theme; } catch { /* private window */ }
 document.body.dataset.theme = theme;
 /** A round button with its picture: something switched off is crossed out. */
-const ICON = { book: '<path d="M8 12Q20 6 32 14Q44 6 56 12V50Q44 44 32 52Q20 44 8 50ZM32 14V52"/>', music: '<path d="M22 48V14L50 8V42"/><ellipse cx="15" cy="48" rx="8" ry="6" fill="currentColor"/><ellipse cx="43" cy="42" rx="8" ry="6" fill="currentColor"/>', effects: '<path d="M32 8C18 8 18 24 16 34L9 44H55L48 34C46 24 46 8 32 8ZM26 50Q32 58 38 50"/>', mountains: '<path d="M4 50L22 20L32 36L42 14L60 50Z"/>', leather: '<path d="M32 6L56 32L32 58L8 32ZM32 20L43 32L32 44L21 32Z"/>', stars: '<path d="M32 5L39 25H59L43 37L49 57L32 45L15 57L21 37L5 25H25Z"/>' };
+const ICON = { again: '<path d="M50 20A22 22 0 1 0 54 36M52 6V21H37"/>', book: '<path d="M8 12Q20 6 32 14Q44 6 56 12V50Q44 44 32 52Q20 44 8 50ZM32 14V52"/>', music: '<path d="M22 48V14L50 8V42"/><ellipse cx="15" cy="48" rx="8" ry="6" fill="currentColor"/><ellipse cx="43" cy="42" rx="8" ry="6" fill="currentColor"/>', effects: '<path d="M32 8C18 8 18 24 16 34L9 44H55L48 34C46 24 46 8 32 8ZM26 50Q32 58 38 50"/>', mountains: '<path d="M4 50L22 20L32 36L42 14L60 50Z"/>', leather: '<path d="M32 6L56 32L32 58L8 32ZM32 20L43 32L32 44L21 32Z"/>', stars: '<path d="M32 5L39 25H59L43 37L49 57L32 45L15 57L21 37L5 25H25Z"/>' };
 const tool = (act: string, icon: keyof typeof ICON, name: string, on?: boolean) => `<button data-act="${act}" title="${name}${on === undefined ? '' : on ? ': on' : ': off'}" aria-label="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} class="${on === false ? 'mute' : ''}"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[icon]}${on === false ? '<path d="M6 58L58 6" stroke="#1d120a" stroke-width="13"/><path d="M6 58L58 6" stroke="#ffc81f" stroke-width="6"/>' : ''}</svg><span>${name}</span></button>`;
 const one = () => innerWidth < innerHeight;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,15 +44,32 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
     <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
-    <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
+    <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) { old.style.visibility = 'hidden'; stage.append(old); turnLeaf(stage, old, next, turn, one()); old.remove(); }
   sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : '');
 }
 
+/** Nothing is thrown away without asking first. */
+function ask(yes: () => void) {
+  const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, d = document.createElement('div'), ink = s.sure.length, back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'ask');
+  d.innerHTML = `<div><h1 id="ask">Begin again?</h1><p>This game will be lost: day ${num(s.day)}, ${num(s.seen.length)} stolen ${s.seen.length === 1 ? 'thing' : 'things'}, ${num(ink)} ${ink === 1 ? 'word' : 'words'} in ink.</p><div class="pica"><img src="./art/pica.webp" alt=""><p>“Go on, then. I shall just forget your name again.”</p></div><div class="two">${ribbon('No, stay here', 'no', 'blue')}${ribbon('Yes, begin again', 'yes')}</div></div>`;
+  const shut = () => { d.remove(); removeEventListener('keydown', key, true); for (const e of [...stage.children] as HTMLElement[]) e.inert = false; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); back?.focus(); } };
+  for (const e of [...stage.children] as HTMLElement[]) e.inert = true;
+  stage.append(d); addEventListener('keydown', key, true); d.querySelector<HTMLElement>('[data-act=no]')!.focus({ preventScroll: true });
+  d.addEventListener('click', e => { e.stopPropagation(); const a = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act; if (!a && e.target !== d) return; if (a) wood(); shut(); if (a === 'yes') yes(); else back?.focus(); });
+}
+/** The old game is gone, a poet speaks, and then the book lies there as if nobody had ever opened it. */
+function anew(to: 'title' | 'letter') {
+  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); game.go(to); leaf = 0; say = ''; draw(); });
+}
+const wood = () => sound.play('wood-' + (1 + Math.floor(Math.random() * 3)), .9);
 function act(a: string) {
+  if (a === 'restart') { wood(); ask(() => anew('title')); return; }
+  if (a === 'fresh' && game.s.view === 'over') { wood(); anew('title'); return; }
+  if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
   const [what, arg = ''] = a.split(':'), s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
-  leaf = 0; sound.play('wood-' + (1 + Math.floor(Math.random() * 3)), .9);
+  leaf = 0; wood();
   if (what !== 'say') say = '';
   switch (what) {
     case 'fresh': game = new Game(); game.go('letter'); ring = 'book'; break;
@@ -84,4 +101,4 @@ addEventListener('click', e => { const b = (e.target as Element).closest<HTMLBut
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', () => { fit(); });
-fit(); draw(); epigraph(stage);
+fit(); draw(); if (firstTime()) epigraph(stage, sound);
