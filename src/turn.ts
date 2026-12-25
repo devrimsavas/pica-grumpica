@@ -3,6 +3,7 @@
  * so the parchment bends: the outer edge lags behind the hand and is laid down last.
  */
 const PAGE = 710, STRIPS = 6, TIME = 820;
+export const LEAF = TIME;
 const ease = (t: number) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 let running = 0;
 

@@ -3,7 +3,7 @@ import base64, io, math, random, sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from draw import K, W, R, B, G, N, BR, INK, PICA, DOCTOR, s, pica, stars, HERE
+from draw import K, W, R, B, G, N, BR, INK, PICA, DOCTOR, T as THING, fly, s, pica, stars, HERE
 FONT = base64.b64encode((HERE / '../../node_modules/@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2').read_bytes()).decode()
 P = lambda d, f='none', w=6, x='': f'<path d="{d}" fill="{f}" {s(w)} {x}/>'
 L = lambda d, c, w, x='': f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" {x}/>'
@@ -183,8 +183,20 @@ def far(bare=0):
     o = f'<path d="M0 0H1920V1080H0Z" fill="{N}"/>' + ('' if bare else C(1700, 190, 120, G, 9) + ''.join(C(x, y, q, '#e39300', 0) for x, y, q in [(1660, 150, 16), (1740, 230, 24), (1730, 130, 9)])) + stars([(60, 90), (190, 210), (110, 380), (420, 60), (760, 50), (1100, 70), (1450, 60), (1860, 380), (1560, 300), (40, 560)]) + '<g transform="scale(1.28 1)">' + slopes(['#3350a8', '#223580']) + '</g>'
     o += P('M-20 1100V860L60 830L120 880L240 960L300 1100ZM1940 1100V820L1840 850L1760 940L1700 1100Z', '#7d62b5', 9) + ('' if bare else at(1836, 856, .8, hut(0))) + at(60, 846, 1.4, pine()) + at(130, 900, 1.2, pine('#2f9a4a'))
     return (1920, 1080), o
+# ---------------------------------------------------------------- the seal of every chapter, printed on the leaf before it opens
+def sack(): return L('M-90 96L70-40', K, 17) + L('M-90 96L70-40', '#b0672a', 8) + P('M20-10C-44 30-30 120 44 124C120 124 134 34 84-10Z', R, 8) + P('M30-10L2-46L48-32L74-58L88-6Z', R, 7) + ''.join(C(x, y, 8, W, 0) for x, y in [(16, 50), (54, 90), (92, 44), (48, 34), (88, 84)])
+def tome(): return P('M-120-70Q-60-104 0-70Q60-104 120-70V76Q60 44 0 78Q-60 44-120 76Z', W, 9) + L('M0-70V78', K, 7) + L('M-98-48Q-60-68-22-48M-98-22Q-60-42-22-22M-98 4Q-60-16-22 4M-98 30Q-60 10-22 30M22 4Q60-16 98 4M22 30Q60 10 98 30', K, 5) + P('M60-60L68-42L88-40L73-27L78-8L60-18L42-8L47-27L32-40L52-42Z', R, 5) + P('M-14-76H14V-20L0-34L-14-20Z', B, 5)
+def kettle(): return L('M-84-28C-84-130 84-130 84-28', K, 9) + P('M-110-34C-120 90-70 112 0 112S120 90 110-34Z', '#3b4a63', 9) + P('M-118-34Q0-66 118-34Q0-4-118-34Z', '#2fa86a', 8) + C(-34, -38, 9, '#9be8b8', 4) + C(20, -34, 12, '#9be8b8', 4) + C(6, -72, 8, '#9be8b8', 4) + L('M-84 0C-86 50-70 76-48 86', '#8fa3c4', 7) + P('M-60 112L-76 140M60 112L76 140', w=11) + P('M-40 142C-56 122-36 112-34 96C-16 108-14 122-4 104C6 118 24 112 28 98C40 116 54 124 38 142Z', '#ff7a1a', 5)
+def phial(): return P('M-20-112H20V-40C76-20 92 90 40 108H-40C-92 90-76-20-20-40Z', W, 9) + P('M-68 34Q-34 18 0 34T68 34C74 80 56 100 36 104H-36C-56 100-74 80-68 34Z', R, 6) + P('M-26-134H26V-108H-26Z', BR, 7) + C(-22, 64, 8, G, 4) + C(18, 78, 6, G, 4) + C(26, 50, 9, G, 4) + L('M-46 0C-56 14-60 24-60 34', '#fff', 7)
+def lute(): return '<g transform="rotate(32)">' + P('M-13-8V-120H13V-8Z', '#7a3f1a', 7) + P('M-13-118L-34-158L-14-166L13-122Z', '#7a3f1a', 7) + P('M0-46C44-30 74 20 66 64C58 104 28 118 0 118S-58 104-66 64C-74 20-44-30 0-46Z', '#d98a3a', 9) + C(0, 34, 21, K, 0) + C(0, 34, 27, 'none', 4) + L('M-28 90H28', K, 9) + L('M-7-150V88M0-150V88M7-150V88', W, 2.5) + '</g>' + L('M-104-30V-92L-66-104V-44', K, 8) + f'<ellipse cx="-114" cy="-28" rx="13" ry="10" fill="{K}"/><ellipse cx="-76" cy="-42" rx="13" ry="10" fill="{K}"/>'
+def sun(): return C(0, 0, 66, G, 9) + L('M-30-12q8-8 18 0M12-12q8-8 18 0M-28 20Q0 44 28 20', K, 7) + P('M0-2L-8 14H8Z', '#e39300', 4)
+SEAL = {'map': lambda: at(0, 6, 1.35, rose(0, 0, 1)), 'hut': lambda: at(0, 104, 1.1, hut()), 'catch': lambda: at(-196, -112, .74, fly()), 'thing': lambda: at(18, -4, 1.75, THING['glasses']), 'songs': lambda: at(8, 2, 1.12, lute()), 'books': lambda: at(0, 0, 1.25, tome()), 'pot': lambda: at(0, -4, .98, kettle()), 'drink': lambda: at(0, 10, 1.15, phial()), 'bridge': lambda: at(0, 56, 1.36, bridge()), 'letter': lambda: at(-26, -40, 1.25, sack()), 'how': lambda: at(0, 0, 2.5, F['see']), 'over': lambda: at(0, 0, 1.9, sun())}
+def seal(k):
+    o = ''.join(P(f'M-13-{r}L0-{e}L13-{r}Z', c, 5, f'transform="rotate({i * 11.25})"') for i in range(32) for r, e, c in [(196, 246 if i % 2 == 0 else 226, G if i % 2 == 0 else R)])
+    return (540, 540), f'<g transform="translate(270 270)">{o}{C(0, 0, 200, "#ffe9b0", 9)}{C(0, 0, 184, "none", 4)}{SEAL[k]()}</g>'
 SHOTS = {'leather': leather, 'heavens': heavens, 'cover': cover, 'map-swamp': lambda: world(2), 'cloud': lambda: ((260, 130), cloud(126, 78, 1)), 'far': far, 'behind': lambda: far(1), 'title': title, 'road': road_scene, 'map-known': known, 'map-start': world, 'map-open': lambda: world(1)}
 for k in F: SHOTS['word-' + k] = lambda k=k: ((160, 120), f'<g transform="translate(80 68)">{F[k]}</g>')
+for k in SEAL: SHOTS['seal-' + k] = lambda k=k: seal(k)
 EXT = 'webp'
 if __name__ == '__main__':
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

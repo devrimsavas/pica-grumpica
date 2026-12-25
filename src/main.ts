@@ -1,9 +1,9 @@
 import './style.css';
 import { Game, type Food, type Save, type View } from './game';
 import { epigraph, firstTime } from './epigraph';
-import { NAV, num, ribbon, spread } from './pages';
+import { CHAPTER, NAV, num, ribbon, spread } from './pages';
 import { Sound } from './sound';
-import { stopTurn, turnLeaf } from './turn';
+import { LEAF, stopTurn, turnLeaf } from './turn';
 import type { BookId, ThingId, Word } from './words';
 
 /** Pages that do not belong to a game in progress. */
@@ -42,11 +42,20 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const p = spread(game, !!stored, say), v = game.s.view;
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
-  stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
+  stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
     <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
     <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
-  if (turn && old && !still.matches) { old.style.visibility = 'hidden'; stage.append(old); turnLeaf(stage, old, next, turn, one()); old.remove(); }
+  if (turn && old && !still.matches) {
+    // another chapter: the leaf falls on its seal first, and the page opens over that
+    const changed = old.dataset.view !== v; let to = next;
+    if (changed && CHAPTER[v]) {
+      to = document.createElement('div'); to.className = 'book seal'; to.setAttribute('aria-hidden', 'true');
+      const face = `<img src="./art/seal-${v}.webp" alt=""><b>${CHAPTER[v]}</b>`; to.innerHTML = one() ? `<section class="page r">${face}</section>` : `<section class="page l"></section><section class="page r">${face}</section>`;
+      stage.append(to); setTimeout(() => to.classList.add('opens'), LEAF + 60); setTimeout(() => to.remove(), LEAF + 700);
+    }
+    stage.append(old); turnLeaf(stage, old, to, turn, one()); old.remove();
+  }
   sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : '');
 }
 
@@ -102,3 +111,7 @@ for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.star
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', () => { fit(); });
 fit(); draw(); if (firstTime()) epigraph(stage, sound);
+// every picture is unpacked ahead, so that no page turns up empty
+declare const ART: string[];
+const ahead = ART.map(n => { const i = new Image(); i.src = './art/' + n; return i; });
+addEventListener('load', () => { for (const i of ahead) void i.decode().catch(() => {}); });

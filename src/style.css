@@ -83,6 +83,9 @@ nav { position: absolute; left: 40px; top: 982px; width: 998px; display: flex; g
 .one nav { left: 20px; width: 710px; top: 1052px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px } .one nav button { height: 60px; font-size: 28px }
 .one .flip { display: block; position: absolute; right: 20px; top: 982px; width: 346px; height: 60px; background: #b3130c } .one .snd { right: auto; left: 20px; top: 982px } .one .snd { gap: 6px } .one .snd button { height: 60px; width: 64px } .one .snd svg { width: 36px }
 
+/* the leaf with the seal, before a chapter opens */
+.seal { z-index: 2; pointer-events: none; transition: opacity .55s ease-in-out } .seal.opens { opacity: 0 } .seal .page.r { align-items: center; justify-content: center; gap: 26px } .seal img { width: 430px } .seal b { font: 74px/1 B; text-align: center }
+
 /* the leaf in the air */
 .turning { position: absolute; height: 930px; perspective: 3000px; perspective-origin: 50% 40%; z-index: 3; pointer-events: none } .turning * { animation: none !important; transition: none !important }
 .pane { position: absolute; top: 0; height: 930px; overflow: hidden } .pane > .book { box-shadow: none !important } .strip { position: absolute; top: 0; height: 930px; transform-style: preserve-3d; will-change: transform } .face { left: 0; backface-visibility: hidden } .back { transform: rotateY(180deg) } .blank { background: #dcc48e url(/art/page-title.webp) center / 710px 930px } .face > i { position: absolute; inset: 0 }

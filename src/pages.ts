@@ -156,4 +156,6 @@ function over(g: Game): Spread {
     right: `<h1>The Map Goes On</h1><div class="txt"><p>I brewed <b>${num(s.tries)}</b> ${s.tries === 1 ? 'time' : 'times'}, and I know <b>${num(s.sure.length)}</b> of her eight words for certain.</p><p><b>${cap(num(w))}</b> of them I had right before I drank. ${praise}</p></div>${img('map-swamp', 560, 'The big map: the clouds over the swamp are gone', 'mid')}<div class="txt">${pica('One cloud less. I am hungry.')}</div><div class="two">${ribbon('Stay a while', 'stay', 'blue')}${ribbon('Begin again', 'fresh')}</div>` };
 }
 
+/** The name of every chapter, for the leaf with its seal. */
+export const CHAPTER: Partial<Record<View, string>> = { how: 'How to Play', letter: 'The Day After', map: 'The Map', hut: 'The Hut', catch: 'Pica Is Back', thing: 'The Table', songs: 'Her Songs', books: 'The Books', pot: 'The Cauldron', drink: 'A Sip', bridge: 'The Bridge', over: 'Over the Bridge' };
 export const NAV: [View, string, View[]][] = [['map', 'the map', ['map']], ['hut', 'the hut', ['hut', 'catch']], ['thing', 'the table', ['thing']], ['songs', 'her songs', ['songs']], ['books', 'the books', ['books']], ['pot', 'the cauldron', ['pot', 'drink']], ['bridge', 'the bridge', ['bridge']]];
