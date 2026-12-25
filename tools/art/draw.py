@@ -80,13 +80,6 @@ def boots(v):
     return window(o, v) + (pica(556, 60, .062, -1))
 SONG = {'candle': candle, 'rope': bellrope, 'comb': beard, 'boot': boots}
 
-def leaf(x, y, r, c=GR): return f'<path transform="translate({x} {y}) rotate({r})" d="M0 0C10-20 34-22 48-6C36 12 14 14 0 0ZM4-1L36-5" fill="{c}" {s(4)}/>'
-def vines(roped=0):
-    p = 'M60 300C20 380 86 440 48 520C14 590 74 640 46 716'
-    if roped: g = rope('M60 326C20 390 86 440 48 520C14 590 74 640 60 690C54 716 90 730 130 726H282', 11)
-    else: g = f'<path d="{p}" fill="none" {s(15)}/><path d="{p}" fill="none" stroke="#7a4a1c" stroke-width="7"/>' + ''.join(leaf(*a) for a in [(46, 352, -20), (40, 420, 196, '#4caa42'), (36, 500, 186, '#4caa42'), (34, 560, 190), (44, 640, 14), (40, 690, 190, '#4caa42')]) + ''.join(f'<circle cx="{x}" cy="{y}" r="8" fill="{R}" {s(4)}/>' for x, y in [(16, 392), (30, 456), (14, 600), (20, 668)])
-    return f'{g}<g transform="translate(560 0) scale(-1 1)">{g}</g>'
-
 # ---------------------------------------------------------------- places
 def mountains(sky, far, near): return f'<path d="M-20-20H640V480H-20Z" fill="{sky}"/><path d="M-20 300L80 150L150 240L260 90L380 250L470 140L640 320V480H-20Z" fill="{far}" {s()}/><path d="M232 128L260 90L292 132L272 144L258 126L246 146ZM58 184L80 150L104 180L88 186L78 178Z" fill="{W}" {s(4)}/><path d="M-20 350Q160 290 320 340T640 330V480H-20Z" fill="{near}" {s()}/>'
 def hut():
@@ -119,12 +112,18 @@ def themap():
     return o
 def troll(x, y, k):
     return f'<g transform="translate({x} {y}) scale({k})"><path d="M-110 120C-140 20-90-40 0-44C90-40 140 20 110 120Z" fill="#5f8f4a" {s(9)}/><path d="M-70 120C-60 60 60 60 70 120Z" fill="#a9c47c" {s(6)}/><path d="M-60-30C-80-110-40-150 0-150S80-110 60-30C50 10-50 10-60-30Z" fill="#6fa356" {s(9)}/><path d="M-58-90L-110-116L-62-56M58-90L110-116L62-56" fill="#6fa356" {s(8)}/><path d="M-36-146L-52-190L-14-152M36-146L52-190L14-152" fill="{W}" {s(6)}/><path d="M0-92C-26-70-30-44 0-40S26-70 0-92Z" fill="#8dbb6b" {s(6)}/><circle cx="-28" cy="-92" r="15" fill="{W}" {s(6)}/><circle cx="28" cy="-92" r="15" fill="{W}" {s(6)}/><circle cx="-26" cy="-88" r="6" fill="{K}"/><circle cx="26" cy="-88" r="6" fill="{K}"/><path d="M-46-112H-10M10-112H46" {s(9)}/><path d="M-42-74q14 8 28 0M14-74q14 8 28 0" fill="none" stroke="#3b2a66" stroke-width="7"/><path d="M-38-20Q0-34 38-20" fill="none" {s(7)}/><path d="M-26-24V-44L-14-26ZM26-24V-44L14-26Z" fill="{W}" {s(4)}/><path d="M-100 20C-150 40-140 100-96 104M100 20C150 40 140 100 96 104" fill="none" {s(40)}/><path d="M-100 20C-150 40-140 100-96 104M100 20C150 40 140 100 96 104" fill="none" stroke="#5f8f4a" stroke-width="24"/></g>'
+def mum(x, y, k):
+    t = troll(0, 0, 1).replace('#6fa356', '#8f6fc0').replace('#5f8f4a', '#5b3f96').replace('#a9c47c', '#e8b7d8').replace('#8dbb6b', '#a98ad8')
+    scarf = f'<path d="M-72-62C-104-150-50-206 0-206S104-150 72-62C64-110 44-132 0-134S-64-110-72-62Z" fill="{R}" {s(9)}/><path d="M-66-40Q-30 14 0 14T66-40Q40-4 0-2T-66-40Z" fill="{R}" {s(8)}/><path d="M0 8L-34 44L-8 38L0 14L8 38L34 44Z" fill="{R}" {s(7)}/>' + ''.join(f'<circle cx="{a}" cy="{b}" r="8" fill="{W}"/>' for a, b in [(-62, -128), (-36, -168), (0, -182), (36, -168), (62, -128)])
+    pin = f'<g transform="translate(112 74) rotate(28)"><path d="M0-128V96" {s(20)}/><path d="M0-128V96" stroke="{W}" stroke-width="9"/><path d="M-20-96H20V54H-20Z" fill="#d99a4e" {s(8)}/></g><circle cx="106" cy="100" r="24" fill="#5b3f96" {s(8)}/>'
+    return f'<g transform="translate({x} {y}) scale({k})">{t}{scarf}{pin}</g>'
 def bridge(over=0):
-    o = mountains('#1d2f7a', '#56649e', '#27345f') if not over else mountains('#8fd0f0', '#7e9bd0', '#4fa04a')
-    o += moon(90, 70, 30).replace(N, '#1d2f7a') + stars([(180, 40), (330, 50), (540, 60), (420, 90)]) if not over else f'<circle cx="500" cy="86" r="44" fill="{G}" {s(7)}/>' + ''.join(f'<path d="M500 86L{500 + 82 * math.cos(a):.0f} {86 + 82 * math.sin(a):.0f}" {s(0)}/>' for a in [0])
+    o = mountains('#1d2f7a', '#56649e', '#27345f') if not over else mountains('#e8641b', '#8a3a7a', '#4a1f5e') if over == 2 else mountains('#8fd0f0', '#7e9bd0', '#4fa04a')
+    o += moon(90, 70, 30).replace(N, '#1d2f7a') + stars([(180, 40), (330, 50), (540, 60), (420, 90)]) if not over else f'<circle cx="{84 if over == 2 else 500}" cy="86" r="44" fill="{G}" {s(7)}/>'
     o += f'<path d="M150 440Q300 330 450 440Z" fill="#2f6fc0" {s()}/><path d="M220 424q20-10 40 0M320 430q20-10 40 0" fill="none" stroke="{W}" stroke-width="5"/>'
     o += f'<path d="M-20 330C120 330 180 280 300 280S480 330 640 330V460H470C460 380 400 352 300 352S140 380 130 460H-20Z" fill="#b8a27a" {s(8)}/><path d="M-20 318C120 318 180 266 300 266S480 318 640 318" fill="none" {s(24)}/><path d="M-20 318C120 318 180 266 300 266S480 318 640 318" fill="none" stroke="#d9c391" stroke-width="13"/><path d="M160 340l30-14M240 322l34-4M330 318l34 6M420 330l28 14M80 380h40M60 420h44M490 380h40M520 420h40" {s(5)}/>'
-    if over: o += troll(120, 246, .5) + f'<g transform="translate(300 -20) scale(.55)">{DOCTOR}</g>' + at(150, 30, .42, fly())
+    if over == 2: o += mum(300, 192, .84)
+    elif over: o += troll(150, 246, .42) + mum(66, 250, .5) + f'<g transform="translate(300 -20) scale(.55)">{DOCTOR}</g>' + at(150, 30, .42, fly())
     else: o += troll(300, 176, .88)
     return o
 def reteto():
@@ -132,12 +131,12 @@ def reteto():
 def leonarda():
     ln = lambda p, w=5: f'<path d="{p}" fill="none" stroke="#6b2d12" stroke-width="{w}"/>'
     return ln('M150 200V60H270V200ZM150 76H270M210 76V200M200 130v14M220 130v14M140 60L210 36L280 60Z', 6) + ln('M160 200v14M260 200v14', 8) + f'<g transform="translate(210 262) scale(.42)">{T["tooth"]}</g>' + ln('M120 230V120M120 120l-12 22M120 120l12 22M300 230V120M300 120l-12 22M300 120l12 22', 6) + ln('M60 306H360M90 316H330') + ln('M170 236q8-10 16-4M234 236q8-6 16 2') + ln('M36 70q12-10 20 0t20 0M36 90q12-10 20 0t20 0M36 110q12-10 20 0M330 60q12-10 20 0t20 0M330 80q12-10 20 0M44 200q12-10 20 0t20 0M340 180q12-10 20 0t18 0', 4)
-SHOTS = {'hut': ((0, 0, 600, 440), hut), 'pica-fly': ((10, -30, 510, 330), fly), 'map': ((0, 0, 600, 430), themap), 'bridge': ((0, 0, 600, 440), bridge), 'bridge-over': ((0, 0, 600, 440), lambda: bridge(1)), 'reteto': ((0, 0, 370, 290), reteto), 'leonarda': ((20, 20, 380, 310), leonarda),
-         'pica': ((570, 150, 960, 1790), lambda: PICA), 'vine': ((-10, 290, 580, 450), vines), 'vine-rope': ((-10, 290, 580, 450), lambda: vines(1))}
+SHOTS = {'bridge-mother': ((0, 0, 600, 440), lambda: bridge(2)), 'hut': ((0, 0, 600, 440), hut), 'pica-fly': ((10, -30, 510, 330), fly), 'map': ((0, 0, 600, 430), themap), 'bridge': ((0, 0, 600, 440), bridge), 'bridge-over': ((0, 0, 600, 440), lambda: bridge(1)), 'reteto': ((0, 0, 370, 290), reteto), 'leonarda': ((20, 20, 380, 310), leonarda),
+         'pica': ((570, 150, 960, 1790), lambda: PICA)}
 for k in T: SHOTS['thing-' + k] = ((-112, -118, 224, 224), lambda k=k: T[k])
 for k, f in SONG.items():
     for v in (0, 1): SHOTS[f'song-{k}-{v}'] = ((36, -4, 490, 352), lambda f=f, v=v: f(v))
-WIDTH = {'hut': 900, 'map': 900, 'bridge': 900, 'bridge-over': 900, 'pica': 300, 'pica-fly': 460, 'reteto': 560, 'leonarda': 560, 'vine': 900, 'vine-rope': 900}
+WIDTH = {'hut': 900, 'map': 900, 'bridge': 900, 'bridge-mother': 900, 'bridge-over': 900, 'pica': 300, 'pica-fly': 460, 'reteto': 560, 'leonarda': 560}
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:

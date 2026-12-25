@@ -1,4 +1,4 @@
-import { HOWS, isDo, LEAVES, POTIONS, SONGS, SOUP, THING_IDS, THINGS, thingsOf, type BookId, type Do, type How, type Potion, type Region, type ThingId, type Word } from './words';
+import { HOWS, isDo, LEAVES, mother, POTIONS, SONGS, SOUP, THING_IDS, THINGS, thingsOf, type BookId, type Do, type How, type Potion, type Region, type ThingId, type Word } from './words';
 
 export type View = 'letter' | 'hut' | 'catch' | 'thing' | 'songs' | 'books' | 'pot' | 'drink' | 'bridge' | 'over';
 export type Food = 'crust' | 'cheese';
@@ -11,6 +11,8 @@ export interface Save {
   guess: Partial<Record<ThingId, Word>>; sure: ThingId[]; wit: ThingId[];
   catch: { region: Region; things: ThingId[]; leaf?: BookId; cheese: number }; pot: ThingId[]; bottles: { does: Do; how: How }[]; known: string[];
   open?: ThingId; book?: BookId; page: number; tasted?: Tasted; troll?: { text: string; over: boolean }; tries: number;
+  /** The bottle that got him past the troll. His mother is still ahead. */
+  past?: { does: Do; how: How };
 }
 export const key = (p: { does: Do; how: How }) => p.does + '+' + p.how;
 export const potion = (p: { does: Do; how: How }): Potion => POTIONS[p.does][p.how];
@@ -70,8 +72,9 @@ export class Game {
   }
   /** Hand a bottle to the evening on the bridge. */
   cross(i: number) {
-    const s = this.s, p = s.bottles[i]; if (!p) return; s.bottles.splice(i, 1); const q = potion(p);
-    s.troll = { text: q.troll, over: !!q.over }; if (q.over) s.open = undefined;
+    const s = this.s, p = s.bottles[i]; if (!p) return; s.bottles.splice(i, 1);
+    if (s.past) { s.troll = mother(p, s.past); return; }
+    const q = potion(p); s.troll = { text: q.troll, over: false }; if (q.over) s.past = p;
   }
   get done() { return !!this.s.troll?.over; }
   get songs() { return THING_IDS.filter(t => this.s.heard.includes(t)); }

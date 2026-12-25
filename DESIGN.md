@@ -131,3 +131,8 @@ New here: pages where vines, pictures and verse grow into each other.
 See [the sample page](docs/song-page-candle.png).
 
 Text the player must read is always set in plain book type.
+
+## Changed while building
+
+- **The troll has a mother.** Two abbey things alone could end the trial on the first day. Behind the troll now sits his mother: she never falls for the same trick twice, does not sleep, and smells the invisible. Only *fly long* or *lift much* gets past her, and it has to be a different one from the trick used on her son.
+- **Bottles carry their ingredients, not their words.** The words would give the answer away.

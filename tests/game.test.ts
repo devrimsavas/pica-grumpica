@@ -31,9 +31,10 @@ describe('the pencil and the pot', () => {
 });
 
 describe('the bridge', () => {
-  it('a good bottle gets him over, a bad one is used up and told', () => { const g = new Game(undefined, 1); g.s.bottles = [{ does: 'lift', how: 'not' }, { does: 'fly', how: 'long' }]; g.cross(0); expect(g.done).toBe(false); expect(g.s.troll?.text).toContain('heavy'); g.cross(0); expect(g.done).toBe(true); expect(g.s.bottles).toHaveLength(0); });
+  it('a good bottle gets him over, a bad one is used up and told', () => { const g = new Game(undefined, 1); g.s.bottles = [{ does: 'lift', how: 'not' }, { does: 'fly', how: 'long' }]; g.cross(0); expect(g.done).toBe(false); expect(g.s.troll?.text).toContain('heavy'); g.cross(0); expect(g.s.past).toEqual({ does: 'fly', how: 'long' }); expect(g.done).toBe(false); expect(g.s.bottles).toHaveLength(0); });
+  it('his mother wants a second trick, and nothing the abbey alone can brew will move her', () => { const g = new Game(undefined, 1); g.s.past = { does: 'fly', how: 'long' }; g.s.bottles = [{ does: 'fly', how: 'long' }, { does: 'sleep', how: 'long' }, { does: 'see', how: 'not' }, { does: 'lift', how: 'much' }]; for (let i = 0; i < 3; i++) { g.cross(0); expect(g.done).toBe(false); } g.cross(0); expect(g.done).toBe(true); });
   it('has no dead end: a penniless player with an empty shelf still gets over', () => {
-    for (let seed = 1; seed < 60; seed++) { const g = new Game(undefined, seed); for (let d = 0; d < 60 && !g.done; d++) {
+    for (let seed = 1; seed < 60; seed++) { const g = new Game(undefined, seed); for (let d = 0; d < 200 && !g.done; d++) {
       g.feed(g.can('cheese') && d % 2 ? 'cheese' : 'crust'); const own = THING_IDS.filter(t => (g.s.bag[t] ?? 0) > 0), r = (n: number) => (seed * 7 + d * 13) % n; const a = own[r(own.length)], b = own.filter(t => t !== a)[r(own.length - 1)];
       if (a && b) { g.put(a); g.put(b); g.brew(); while (g.s.bottles.length && !g.done) g.cross(0); } g.sleep(); } expect(g.done).toBe(true); } });
   it('survives being written down and read again', () => { const g = new Game(undefined, 4); g.feed('crust'); const h = new Game(JSON.parse(JSON.stringify(g.s))); g.sleep(); h.sleep(); g.feed('crust'); h.feed('crust'); expect(h.s).toEqual(g.s); });

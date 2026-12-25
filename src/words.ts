@@ -56,6 +56,15 @@ export const POTIONS: Record<Do, Record<How, Potion>> = {
     backwards: { name: 'Down It Goes', taste: 'I tried to pick up the bucket. The bucket is now a well.', troll: 'You try to lift him, and he sinks in up to the knees. Now he is a wall. He makes a good wall.' },
   },
 };
+/** Behind the troll sits his mother. She has brought up nine of them, and she never falls for a trick twice. */
+export function mother(p: { does: Do; how: How }, past?: { does: Do; how: How }): { text: string; over: boolean } {
+  if (past && past.does === p.does && past.how === p.how) return { text: '“That is what you did to my boy,” says his mother. “I was watching. Now show me something new.”', over: false };
+  if (p.does === 'fly' && p.how === 'long') return { text: 'You go up, and over her, and on. She does not try to catch you. She throws you a sandwich. “It is a long way, dear,” she calls. It is.', over: true };
+  if (p.does === 'lift' && p.how === 'much') return { text: 'You pick her up, chair and all, and turn her to face the sunset. “Nobody has carried me since my wedding,” says his mother, and waves you through.', over: true };
+  if (p.does === 'see' && p.how === 'not') return { text: '“I cannot see you, dear,” says his mother, “but I can smell you. You smell of magpie. Come out from in front of me.”', over: false };
+  if (p.does === 'sleep') return { text: 'She has brought up nine trolls. She has not slept since the first one, and nothing in a bottle is going to change that.', over: false };
+  return { text: { see: 'You look at her. She looks at you. She is much better at it.', fly: '“Come down from there,” says his mother, “before you hurt yourself.” It is good advice. You were already down.', lift: 'You try your best. She pats you on the hat and says you should eat more.' }[p.does], over: false };
+}
 /** Two of a kind make no sentence. */
 export const SOUP: Record<'do' | 'how', string> = {
   do: 'It is soup. It wanted to do two things at once, and did neither. Two of these must be the same kind of word.',
