@@ -55,8 +55,8 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .food:not(:disabled):hover, .got:hover, .bot:hover, button.cell:not(:disabled):hover, .rib:not(:disabled):hover { transform: translateY(-3px) } .food:not(:disabled):active, .got:active, .bot:active, button.cell:not(:disabled):active, .rib:not(:disabled):active { transform: scale(.96) }
 
 /* the cover */
-.book.v-title { left: 0; top: 0; width: 1500px; height: 1070px; background: url(/art/title.webp) 0 0 / 100% 100%; box-shadow: 0 24px 60px #000c } .one .book.v-title { left: 0; width: 750px; height: 1200px; background-image: url(/art/cover.webp) }
-.menu { position: absolute; left: 90px; top: 590px; width: 480px; display: flex; flex-direction: column; gap: 4px } .menu .rib { flex: none } .one .menu { left: 175px; top: 900px; width: 400px; gap: 0 } .flip[hidden] { display: none !important } .v-title ~ .snd { top: 976px; right: 60px } .one .v-title ~ .snd { left: 32px; top: 36px; flex-direction: column; gap: 5px } .one .v-title ~ .snd button { height: 48px }
+.book.v-title { left: 0; top: 0; width: 1500px; height: 1070px; background: url(/art/title.webp) 0 0 / 100% 100%; box-shadow: 0 0 70px 10px #000 } .one .book.v-title { left: 0; width: 750px; height: 1200px; background-image: url(/art/cover.webp) }
+.menu { position: absolute; left: 90px; top: 590px; width: 480px; display: flex; flex-direction: column; gap: 4px } .menu .rib { flex: none } .one .menu { left: 175px; top: 900px; width: 400px; gap: 0 } .flip[hidden] { display: none !important } .v-title ~ .snd { top: 962px; right: 72px; gap: 12px } .v-title ~ .snd button { width: auto; padding: 0 18px; font-size: 32px } .v-title ~ .snd span { display: inline } .one .v-title ~ .snd { left: 40px; right: auto; top: 640px; flex-direction: column; gap: 10px } .one .v-title ~ .snd button { width: 72px; padding: 0; height: 66px } .one .v-title ~ .snd span { display: none }
 .how { display: flex; align-items: center; gap: 24px; min-height: 200px } .how img { flex: none } .how p { font-size: 29px } .how b { display: block; font: 36px/1.1 B } .gap { height: 40px }
 
 /* the big map lies over both pages */
@@ -71,13 +71,17 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 /* the chimney keeps its place in the picture, however the window cuts it */
 .smoke, .smoke::before, .smoke::after { --u: max(.05208vw, .09259vh); content: ''; width: calc(30 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: #fff; border: calc(5 * var(--u)) solid #1d120a; box-sizing: border-box; animation: puff 4.5s linear infinite } .smoke { left: calc(50% + 890 * var(--u)); bottom: calc(392 * var(--u)); background: none; border-color: #0000; animation: none } .smoke::before, .smoke::after { position: absolute; left: 0; top: 0 } .smoke::after { animation-delay: -2.2s }
 @keyframes puff { from { transform: scale(.3) } 70% { opacity: 1 } to { transform: translate(50%, -520%) scale(1.5); opacity: 0 } }
+/* the picture outside steps back, so that the book stands in front */
+.dim { inset: 0; background: #070a1cb0 } .far { filter: blur(1.5px) } .glow { display: none; inset: 0 }
+[data-theme=leather] .far { background: url(/art/leather.webp) center / cover; filter: none } [data-theme=stars] .far { background: url(/art/heavens.webp) center / cover; filter: none } [data-theme=leather] :is(.cl, .smoke, .flyer, .dim), [data-theme=stars] :is(.cl, .smoke, .dim) { display: none }
+[data-theme=leather] .glow { display: block; background: radial-gradient(circle at 50% 45%, #ff9a2a55, #0000 62%), radial-gradient(circle, #0000 45%, #0c0402cc 100%); animation: flick 3.2s ease-in-out infinite alternate } @keyframes flick { 0% { opacity: .8 } 30% { opacity: 1 } 45% { opacity: .86 } 70% { opacity: .97 } 100% { opacity: .84 } }
 @media (prefers-reduced-motion: reduce) { #sky i { animation-play-state: paused } .flyer { display: none } }
 
 /* below the book */
-nav { position: absolute; left: 40px; top: 982px; width: 1056px; display: flex; gap: 6px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 26px/1 B; white-space: nowrap } nav button { flex: 1 } nav .on { background: #ffc81f; color: #1d120a }
-.snd { position: absolute; right: 40px; top: 982px; display: flex; gap: 8px } .snd button { font: 20px/1 "IM Fell English", serif; padding: 0 10px; background: #2b170a } .flip { display: none }
+nav { position: absolute; left: 40px; top: 982px; width: 1082px; display: flex; gap: 6px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 26px/1 B; white-space: nowrap } nav button { flex: 1 } nav .on { background: #ffc81f; color: #1d120a }
+.snd { position: absolute; right: 40px; top: 982px; display: flex; gap: 8px } .snd button { width: 74px; display: flex; align-items: center; justify-content: center; gap: 12px } .snd svg { width: 42px; flex: none } .snd span { display: none } .flip { display: none }
 .one nav { left: 20px; width: 710px; top: 1052px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px } .one nav button { height: 60px; font-size: 28px }
-.one .flip { display: block; position: absolute; right: 20px; top: 982px; width: 390px; height: 60px; background: #b3130c } .one .snd { right: auto; left: 20px; top: 982px } .one .snd button { height: 60px; font-size: 22px; padding: 0 9px }
+.one .flip { display: block; position: absolute; right: 20px; top: 982px; width: 390px; height: 60px; background: #b3130c } .one .snd { right: auto; left: 20px; top: 982px } .one .snd button { height: 60px; width: 70px } .one .snd svg { width: 38px }
 
 /* the leaf in the air */
 .turning { position: absolute; height: 930px; perspective: 3000px; perspective-origin: 50% 40%; z-index: 3; pointer-events: none } .turning * { animation: none !important; transition: none !important }

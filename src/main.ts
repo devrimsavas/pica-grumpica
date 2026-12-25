@@ -15,6 +15,13 @@ let game = new Game(), stored = load();
 let leaf: 0 | 1 = 0;
 /** The place on the big map that was touched last. */
 let say = '';
+/** What lies behind the book. */
+const THEMES = ['mountains', 'leather', 'stars'] as const; type Theme = typeof THEMES[number];
+let theme: Theme = 'mountains'; try { theme = THEMES.find(t => t === localStorage.getItem('pica-theme')) ?? theme; } catch { /* private window */ }
+document.body.dataset.theme = theme;
+/** A round button with its picture: something switched off is crossed out. */
+const ICON = { book: '<path d="M8 12Q20 6 32 14Q44 6 56 12V50Q44 44 32 52Q20 44 8 50ZM32 14V52"/>', music: '<path d="M22 48V14L50 8V42"/><ellipse cx="15" cy="48" rx="8" ry="6" fill="currentColor"/><ellipse cx="43" cy="42" rx="8" ry="6" fill="currentColor"/>', effects: '<path d="M32 8C18 8 18 24 16 34L9 44H55L48 34C46 24 46 8 32 8ZM26 50Q32 58 38 50"/>', mountains: '<path d="M4 50L22 20L32 36L42 14L60 50Z"/>', leather: '<path d="M32 6L56 32L32 58L8 32ZM32 20L43 32L32 44L21 32Z"/>', stars: '<path d="M32 5L39 25H59L43 37L49 57L32 45L15 57L21 37L5 25H25Z"/>' };
+const tool = (act: string, icon: keyof typeof ICON, name: string, on?: boolean) => `<button data-act="${act}" title="${name}${on === undefined ? '' : on ? ': on' : ': off'}" aria-label="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} class="${on === false ? 'mute' : ''}"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[icon]}${on === false ? '<path d="M6 58L58 6" stroke="#1d120a" stroke-width="13"/><path d="M6 58L58 6" stroke="#ffc81f" stroke-width="6"/>' : ''}</svg><span>${name}</span></button>`;
 const one = () => innerWidth < innerHeight;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -34,7 +41,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
     <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
-    <div class="snd">${v === 'title' ? '' : '<button data-act="go:title">cover</button>'}<button data-act="music" aria-pressed="${sound.music}">music ${sound.music ? 'on' : 'off'}</button><button data-act="effects" aria-pressed="${sound.effects}">sounds ${sound.effects ? 'on' : 'off'}</button></div>`;
+    <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) { old.style.visibility = 'hidden'; stage.append(old); turnLeaf(stage, old, next, turn, one()); old.remove(); }
   sound.scene(v === 'pot' || v === 'drink' ? 'cauldron-dance' : 'candle-hours', v === 'pot' ? 'fire' : '', v === 'songs');
@@ -60,6 +67,7 @@ function act(a: string) {
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
     case 'cross': game.cross(+arg); ring = game.done ? 'cured' : 'uncured'; if (game.done) game.s.view = 'over'; break;
     case 'stay': s.troll = undefined; game.go('hut'); break;
+    case 'theme': theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; document.body.dataset.theme = theme; try { localStorage.setItem('pica-theme', theme); } catch { /* private window */ } leaf = wasLeaf; draw(); return;
     case 'music': case 'effects': sound.toggle(what); leaf = wasLeaf; draw(); return;
     default: leaf = wasLeaf; return;
   }

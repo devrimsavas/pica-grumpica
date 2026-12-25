@@ -128,6 +128,27 @@ def road_scene():
     o += '<g transform="translate(44 -66)">' + L('M452 545L770 392', K, 16) + L('M452 545L770 392', '#b0672a', 8) + P('M716 420C660 460 676 560 744 566C820 566 836 470 780 420Z', R, 8) + P('M728 420L700 384L748 400L772 372L786 424Z', R, 7) + ''.join(C(x, y, 8, W, 0) for x, y in [(712, 480), (750, 520), (790, 470), (742, 462), (782, 528)]) + '</g>'
     o += f'<g transform="translate(330 176) scale(.92)">{DOCTOR}</g>' + pica(526, 252, .125)
     return (w, h), o + f'<path d="M5 5H1195V895H5Z" fill="none" {s(18)}/><path d="M13 13H1187V887H13Z" fill="none" stroke="{G}" stroke-width="6"/>'
+def frame(w, h):
+    """A gilded frame with a curl in every corner, as on the lid of an old book."""
+    q = P('M0 0H150C132 8 128 24 108 26C92 28 88 16 96 10C70 12 54 26 44 44C26 54 12 70 10 96C16 88 28 92 26 108C24 128 8 132 0 150Z', G, 5) + L('M22 60C40 30 60 22 84 20', '#8a5a00', 5) + C(34, 34, 11, R, 5)
+    c = ''.join(f'<g transform="translate({x} {y}) scale({a} {b})">{q}</g>' for x, y, a, b in [(12, 12, 1, 1), (w - 12, 12, -1, 1), (12, h - 12, 1, -1), (w - 12, h - 12, -1, -1)])
+    r = lambda i, c, s: f'<rect x="{i}" y="{i}" width="{w - 2 * i}" height="{h - 2 * i}" fill="none" stroke="{c}" stroke-width="{s}"/>'
+    return r(12, K, 26) + r(14, G, 12) + r(14, '#8a5a00', 3) + r(30, K, 5) + c
+def leather():
+    """The table of a bookbinder: dark hide, stamped with diamonds and little magpie feet."""
+    o = '<path d="M0 0H1920V1080H0Z" fill="#3a1a0c"/>'; foot = L('M0 14V-12M0 0L-10-12M0 0L10-12', '#7a3f1a', 4)
+    for j in range(-1, 10):
+        for i in range(-1, 14):
+            x, y = i * 160 + (j % 2) * 80, j * 120; o += L(f'M{x} {y - 120}L{x + 80} {y}L{x} {y + 120}L{x - 80} {y}Z', '#241007', 7) + L(f'M{x} {y - 106}L{x + 70} {y}', '#6b3416', 3) + f'<g transform="translate({x} {y}) rotate({(i * 37 + j * 53) % 50 - 25})">{foot}</g>'
+    return (1920, 1080), o
+def heavens():
+    """The doctor's own star signs: the Bottle, the Fork and the Magpie."""
+    r = random.Random(8); o = '<path d="M0 0H1920V1080H0Z" fill="#0d1026"/>' + ''.join(f'<circle cx="{r.randint(0, 1920)}" cy="{r.randint(0, 1080)}" r="{r.choice([1.5, 2, 2.5, 3.5])}" fill="{r.choice(["#fff", "#cfd8ff", "#ffe9b0"])}"/>' for _ in range(230))
+    signs = [([(70, 250), (150, 250), (150, 330), (215, 430), (170, 520), (50, 520), (5, 430), (70, 330), (70, 250)], 'the Bottle', 110, 580), ([(60, 700), (60, 800), (120, 850), (180, 800), (180, 690), (120, 690), (120, 850), (120, 1000)], 'the Fork', 112, 1056), ([(1690, 330), (1740, 270), (1810, 290), (1880, 320), (1815, 340), (1820, 430), (1770, 510), (1700, 640), (1705, 480), (1690, 330)], 'the Magpie', 1830, 700), ([(1720, 860), (1780, 800), (1850, 860), (1850, 930), (1720, 930), (1720, 860)], 'the Leaking Hut', 1818, 990)]
+    for p, n, x, y in signs:
+        if x > 960: p = [(a + 32, b) for a, b in p]
+        o += L('M' + 'L'.join(f'{a} {b}' for a, b in p), '#b98a1e', 3, 'stroke-dasharray="10 9"') + ''.join(f'<path d="M{a} {b - 13}L{a + 4} {b - 4}L{a + 13} {b}L{a + 4} {b + 4}L{a} {b + 13}L{a - 4} {b + 4}L{a - 13} {b}L{a - 4} {b - 4}Z" fill="#ffd21f"/>' for a, b in p) + f'<text x="{x}" y="{y}" text-anchor="middle" font-family="B" font-size="30" fill="#d9a520">{n}</text>'
+    return (1920, 1080), o
 def cover():
     """The same cover for an upright phone."""
     o = f'<path d="M0 0H750V1200H0Z" fill="{N}"/>' + C(400, 560, 215, G, 10) + ''.join(C(x, y, q, '#e39300', 0) for x, y, q in [(300, 470, 22), (500, 660, 32), (520, 460, 14)]) + stars([(60, 60), (690, 90), (640, 40), (60, 420), (700, 400), (110, 540)])
@@ -135,7 +156,7 @@ def cover():
     o += f'<g transform="translate(150 380) scale(.86)">{DOCTOR}</g>' + pica(322, 452, .123)
     o += cloud(90, 1130, 1.3) + cloud(330, 1170, 1.4) + cloud(620, 1150, 1.4)
     for x, y, t, z in ((150, 190, 'Pica', 200), (62, 330, 'Grumpica', 160)): o += f'<text x="{x}" y="{y}" font-family="B" font-size="{z}" fill="{G}" stroke="{K}" stroke-width="22" paint-order="stroke">{t}</text>'
-    return (750, 1200), o + f'<path d="M6 6H744V1194H6Z" fill="none" {s(20)}/><path d="M15 15H735V1185H15Z" fill="none" stroke="{R}" stroke-width="7"/>'
+    return (750, 1200), o + frame(750, 1200)
 def title():
     w, h = 1500, 1070; o = f'<path d="M0 0H1500V1070H0Z" fill="{N}"/>' + C(1060, 380, 250, G, 10) + ''.join(C(x, y, q, '#e39300', 0) for x, y, q in [(950, 280, 26), (1160, 500, 40), (1190, 270, 16), (930, 470, 18), (1080, 210, 12)])
     o += stars([(80, 90), (190, 210), (70, 380), (330, 60), (560, 80), (700, 40), (820, 110), (1380, 80), (1440, 250), (1330, 180), (620, 420), (90, 560)]) + slopes(['#3350a8', '#223580'])
@@ -145,7 +166,7 @@ def title():
     o += cloud(120, 960, 1.5) + cloud(420, 1010, 1.7) + cloud(700, 1000, 1.3) + cloud(1450, 1030, 1.4)
     tx = lambda x, y, t, z: f'<text x="{x}" y="{y}" font-family="B" font-size="{z}" fill="{G}" stroke="{K}" stroke-width="26" paint-order="stroke">{t}</text><text x="{x}" y="{y}" font-family="B" font-size="{z}" fill="{G}">{t}</text>'
     o += tx(84, 260, 'Pica', 250) + tx(70, 460, 'Grumpica', 210) + f'<text x="96" y="536" font-family="B" font-size="44" fill="#fff0c8">A Doctor, a Magpie and a Good Deal of Weather</text>'.replace('font-size="44"', 'font-size="36"')
-    return (w, h), o + f'<path d="M6 6H1494V1064H6Z" fill="none" {s(22)}/><path d="M16 16H1484V1054H16Z" fill="none" stroke="{R}" stroke-width="8"/>'
+    return (w, h), o + frame(1500, 1070)
 
 # ---------------------------------------------------------------- one creature from the margin for every word, box 150 x 110
 snail = lambda c: P('M-52 40C-70 38-72 14-58 8C-50 20-40 24-26 24H52Q64 36 48 42Z', '#ffd9a0', 5) + C(12, 6, 32, c, 5) + L('M12 6c-8-10 10-18 16-6s-8 28-24 20s-10-38 12-38', K, 4) + L('M-62 10L-72-12M-54 8L-54-16', K, 5)
@@ -162,7 +183,7 @@ def far(bare=0):
     o = f'<path d="M0 0H1920V1080H0Z" fill="{N}"/>' + ('' if bare else C(1700, 190, 120, G, 9) + ''.join(C(x, y, q, '#e39300', 0) for x, y, q in [(1660, 150, 16), (1740, 230, 24), (1730, 130, 9)])) + stars([(60, 90), (190, 210), (110, 380), (420, 60), (760, 50), (1100, 70), (1450, 60), (1860, 380), (1560, 300), (40, 560)]) + '<g transform="scale(1.28 1)">' + slopes(['#3350a8', '#223580']) + '</g>'
     o += P('M-20 1100V860L60 830L120 880L240 960L300 1100ZM1940 1100V820L1840 850L1760 940L1700 1100Z', '#7d62b5', 9) + ('' if bare else at(1836, 856, .8, hut(0))) + at(60, 846, 1.4, pine()) + at(130, 900, 1.2, pine('#2f9a4a'))
     return (1920, 1080), o
-SHOTS = {'cover': cover, 'map-swamp': lambda: world(2), 'cloud': lambda: ((260, 130), cloud(126, 78, 1)), 'far': far, 'behind': lambda: far(1), 'title': title, 'road': road_scene, 'map-known': known, 'map-start': world, 'map-open': lambda: world(1)}
+SHOTS = {'leather': leather, 'heavens': heavens, 'cover': cover, 'map-swamp': lambda: world(2), 'cloud': lambda: ((260, 130), cloud(126, 78, 1)), 'far': far, 'behind': lambda: far(1), 'title': title, 'road': road_scene, 'map-known': known, 'map-start': world, 'map-open': lambda: world(1)}
 for k in F: SHOTS['word-' + k] = lambda k=k: ((160, 120), f'<g transform="translate(80 68)">{F[k]}</g>')
 EXT = 'webp'
 if __name__ == '__main__':
