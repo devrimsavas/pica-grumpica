@@ -1,6 +1,6 @@
 import { HOWS, isDo, LEAVES, mother, POTIONS, SONGS, SOUP, THING_IDS, THINGS, thingsOf, type BookId, type Do, type How, type Potion, type Region, type ThingId, type Word } from './words';
 
-export type View = 'letter' | 'hut' | 'catch' | 'thing' | 'songs' | 'books' | 'pot' | 'drink' | 'bridge' | 'over';
+export type View = 'title' | 'how' | 'letter' | 'map' | 'hut' | 'catch' | 'thing' | 'songs' | 'books' | 'pot' | 'drink' | 'bridge' | 'over';
 export type Food = 'crust' | 'cheese';
 export const FLIES_TO: Record<Food, Region> = { crust: 'abbey', cheese: 'quarry' };
 /** What a tasted potion told: how many of the two pencilled words were right. */
@@ -13,6 +13,8 @@ export interface Save {
   open?: ThingId; book?: BookId; page: number; tasted?: Tasted; troll?: { text: string; over: boolean }; tries: number;
   /** The bottle that got him past the troll. His mother is still ahead. */
   past?: { does: Do; how: How };
+  /** Once he has been over the bridge, the first cloud is gone from the map for good. */
+  crossed?: boolean;
 }
 export const key = (p: { does: Do; how: How }) => p.does + '+' + p.how;
 export const potion = (p: { does: Do; how: How }): Potion => POTIONS[p.does][p.how];
@@ -22,7 +24,7 @@ const PIECES = 2, FULL = 6;
 export class Game {
   s: Save;
   constructor(from?: Save, seed = (Math.random() * 2 ** 31) | 0) {
-    this.s = from ?? { v: 1, seed, day: 1, view: 'letter', flown: false, bag: {}, seen: [], heard: [], leaves: [], cheese: 0, guess: {}, sure: [], wit: [], catch: { region: 'abbey', things: [], cheese: 0 }, pot: [], bottles: [], known: [], page: 0, tries: 0 };
+    this.s = from ?? { v: 1, seed, day: 1, view: 'title', flown: false, bag: {}, seen: [], heard: [], leaves: [], cheese: 0, guess: {}, sure: [], wit: [], catch: { region: 'abbey', things: [], cheese: 0 }, pot: [], bottles: [], known: [], page: 0, tries: 0 };
   }
   private rnd() { let t = (this.s.seed = (this.s.seed + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), 1 | t); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; }
 
@@ -73,7 +75,7 @@ export class Game {
   /** Hand a bottle to the evening on the bridge. */
   cross(i: number) {
     const s = this.s, p = s.bottles[i]; if (!p) return; s.bottles.splice(i, 1);
-    if (s.past) { s.troll = mother(p, s.past); return; }
+    if (s.past) { s.troll = mother(p, s.past); if (s.troll.over) s.crossed = true; return; }
     const q = potion(p); s.troll = { text: q.troll, over: false }; if (q.over) s.past = p;
   }
   get done() { return !!this.s.troll?.over; }

@@ -92,24 +92,9 @@ def hut():
     o += f'<g transform="translate(190 10) scale(.66)">{DOCTOR}</g>'
     o += f'<path d="M66 380C50 420 70 432 104 432S156 420 142 380Z" fill="#3b4a63" {s(7)}/><path d="M58 378H150" {s(12)}/><path d="M104 300V318M104 336v12" stroke="#7fb0ff" stroke-width="7"/>'
     return o
-def fly():
+def fly(down=0):
     wing = f'<path d="M-6-8C-60-70-150-100-230-76C-216-58-200-52-190-50C-204-44-212-34-214-26C-190-24-176-26-168-28C-176-18-178-8-176 0C-130 10-60 14 6 22Z" fill="{B}" {s(9)}/><path d="M-6-8C-40-50-80-66-120-70C-110-30-60-2 6 16Z" fill="{W}" {s(8)}/><path d="M-196-60L-110-34M-200-30L-104-14M-166-4L-90 0" {s(5)}/>'
-    return f'<g transform="translate(262 150)"><path d="M-60 26L-210 86L-190 104L-214 124L-36 56Z" fill="#12a08c" {s(9)}/><g transform="translate(20 6) rotate(14) scale(1 .8)">{wing}</g><path d="M-80 34C-50-14 40-26 90-6C104 30 40 66-10 62C-46 60-70 50-80 34Z" fill="{K}" {s(8)}/><path d="M-40 46C0 66 50 54 80 24C60 60 10 74-40 46Z" fill="{W}" {s(6)}/><g transform="translate(70 0) rotate(-6) scale(.3) translate(-900 -640)">{PICA[PICA.rindex(chr(60) + "path d=" + chr(34) + "M760 660"):]}</g><g transform="translate(0 0) rotate(26)">{wing}</g></g>'
-def themap():
-    o = f'<path d="M20 34Q150 14 300 30T580 26Q596 200 580 400Q440 424 300 408T22 412Q6 210 20 34Z" fill="#f0dcae" {s(7)}/>'
-    hill = lambda x, y, k=1: f'<g transform="translate({x} {y}) scale({k})"><path d="M-40 26L0-34L40 26Z" fill="#c9a25e" {s(6)}/><path d="M-12-16L0-34L13-14L4-8L-3-16Z" fill="{W}" {s(3)}/><path d="M6 0L16 18" {s(4)}/></g>'
-    o += ''.join(hill(*a) for a in [(236, 120, .9), (196, 150, .8), (366, 106, .8), (404, 140, .9), (250, 190, .7)])
-    o += f'<path d="M420 30C400 90 470 130 446 190C430 230 500 260 480 330C472 370 500 390 506 412" fill="none" {s(26)}/><path d="M420 30C400 90 470 130 446 190C430 230 500 260 480 330C472 370 500 390 506 412" fill="none" stroke="#4f9fe0" stroke-width="16"/>'
-    # hut
-    o += f'<g transform="translate(300 200)"><path d="M-30 30V-4H30V30Z" fill="{BR}" {s(6)}/><path d="M-42 0L0-40L42 0Z" fill="{R}" {s(6)}/><path d="M-8 30V8H10V30Z" fill="{K}"/><path d="M20-26V-46" {s(9)}/></g>'
-    # abbey
-    o += f'<g transform="translate(118 312)"><path d="M-52 40V-10H20V40Z" fill="#d9c391" {s(6)}/><path d="M-60-8L-16-40L28-8Z" fill="{B}" {s(6)}/><path d="M20 40V-40H54V40Z" fill="#d9c391" {s(6)}/><path d="M12-38L37-84L62-38Z" fill="{B}" {s(6)}/><path d="M37-84V-104M28-96H46" {s(5)}/><path d="M-30 40V16Q-18 4-6 16V40ZM30-6V-20Q37-28 44-20V-6Z" fill="{K}"/></g>'
-    # quarry
-    o += f'<g transform="translate(384 320)"><path d="M-56 44L-44-20L-8-44L36-34L58 44Z" fill="#8f8a86" {s(6)}/><path d="M-22 44V6Q0-20 24 6V44Z" fill="{K}"/><path d="M-22 44V6M24 44V6M-28 4H30" {s(14)}/><path d="M-22 44V6M24 44V6M-28 4H30" stroke="{BR}" stroke-width="6"/><path d="M-46 0l12 8M40-8l8 20" {s(4)}/><path d="M44-30L70-62M54-66Q74-70 84-48" fill="none" {s(7)}/></g>'
-    # bridge and the unknown
-    o += f'<g transform="translate(452 172) rotate(14)"><path d="M-46 14Q0-34 46 14" fill="none" {s(26)}/><path d="M-46 14Q0-34 46 14" fill="none" stroke="#c9b48a" stroke-width="15"/></g>'
-    for x, y, k in [(520, 80, 1), (546, 150, .8), (540, 230, .9), (548, 310, .8), (90, 90, 1), (60, 170, .8)]: o += f'<g transform="translate({x} {y}) scale({k})"><path d="M-44 20C-64 0-40-22-24-14C-18-38 18-38 22-14C44-22 60 4 40 20Z" fill="#fff" {s(5)}/><path d="M-16 6q12-12 22 0M10 4q10-8 18 2" fill="none" {s(3)}/></g>'
-    return o
+    return f'<g transform="translate(262 150)"><path d="M-60 26L-210 86L-190 104L-214 124L-36 56Z" fill="#12a08c" {s(9)}/><g transform="translate(20 6) rotate({-20 if down else 14}) scale(1 {-.8 if down else .8})">{wing}</g><path d="M-80 34C-50-14 40-26 90-6C104 30 40 66-10 62C-46 60-70 50-80 34Z" fill="{K}" {s(8)}/><path d="M-40 46C0 66 50 54 80 24C60 60 10 74-40 46Z" fill="{W}" {s(6)}/><g transform="translate(70 0) rotate(-6) scale(.3) translate(-900 -640)">{PICA[PICA.rindex(chr(60) + "path d=" + chr(34) + "M760 660"):]}</g><g transform="rotate({-30 if down else 26}) scale(1 {-1 if down else 1})">{wing}</g></g>'
 def troll(x, y, k):
     return f'<g transform="translate({x} {y}) scale({k})"><path d="M-110 120C-140 20-90-40 0-44C90-40 140 20 110 120Z" fill="#5f8f4a" {s(9)}/><path d="M-70 120C-60 60 60 60 70 120Z" fill="#a9c47c" {s(6)}/><path d="M-60-30C-80-110-40-150 0-150S80-110 60-30C50 10-50 10-60-30Z" fill="#6fa356" {s(9)}/><path d="M-58-90L-110-116L-62-56M58-90L110-116L62-56" fill="#6fa356" {s(8)}/><path d="M-36-146L-52-190L-14-152M36-146L52-190L14-152" fill="{W}" {s(6)}/><path d="M0-92C-26-70-30-44 0-40S26-70 0-92Z" fill="#8dbb6b" {s(6)}/><circle cx="-28" cy="-92" r="15" fill="{W}" {s(6)}/><circle cx="28" cy="-92" r="15" fill="{W}" {s(6)}/><circle cx="-26" cy="-88" r="6" fill="{K}"/><circle cx="26" cy="-88" r="6" fill="{K}"/><path d="M-46-112H-10M10-112H46" {s(9)}/><path d="M-42-74q14 8 28 0M14-74q14 8 28 0" fill="none" stroke="#3b2a66" stroke-width="7"/><path d="M-38-20Q0-34 38-20" fill="none" {s(7)}/><path d="M-26-24V-44L-14-26ZM26-24V-44L14-26Z" fill="{W}" {s(4)}/><path d="M-100 20C-150 40-140 100-96 104M100 20C150 40 140 100 96 104" fill="none" {s(40)}/><path d="M-100 20C-150 40-140 100-96 104M100 20C150 40 140 100 96 104" fill="none" stroke="#5f8f4a" stroke-width="24"/></g>'
 def mum(x, y, k):
@@ -131,12 +116,12 @@ def reteto():
 def leonarda():
     ln = lambda p, w=5: f'<path d="{p}" fill="none" stroke="#6b2d12" stroke-width="{w}"/>'
     return ln('M150 200V60H270V200ZM150 76H270M210 76V200M200 130v14M220 130v14M140 60L210 36L280 60Z', 6) + ln('M160 200v14M260 200v14', 8) + f'<g transform="translate(210 262) scale(.42)">{T["tooth"]}</g>' + ln('M120 230V120M120 120l-12 22M120 120l12 22M300 230V120M300 120l-12 22M300 120l12 22', 6) + ln('M60 306H360M90 316H330') + ln('M170 236q8-10 16-4M234 236q8-6 16 2') + ln('M36 70q12-10 20 0t20 0M36 90q12-10 20 0t20 0M36 110q12-10 20 0M330 60q12-10 20 0t20 0M330 80q12-10 20 0M44 200q12-10 20 0t20 0M340 180q12-10 20 0t18 0', 4)
-SHOTS = {'bridge-mother': ((0, 0, 600, 440), lambda: bridge(2)), 'hut': ((0, 0, 600, 440), hut), 'pica-fly': ((10, -30, 510, 330), fly), 'map': ((0, 0, 600, 430), themap), 'bridge': ((0, 0, 600, 440), bridge), 'bridge-over': ((0, 0, 600, 440), lambda: bridge(1)), 'reteto': ((0, 0, 370, 290), reteto), 'leonarda': ((20, 20, 380, 310), leonarda),
+SHOTS = {'bridge-mother': ((0, 0, 600, 440), lambda: bridge(2)), 'hut': ((0, 0, 600, 440), hut), 'pica-fly': ((10, -30, 510, 330), fly), 'flap': ((10, -40, 1040, 420), lambda: fly() + at(520, 0, 1, fly(1))), 'bridge': ((0, 0, 600, 440), bridge), 'bridge-over': ((0, 0, 600, 440), lambda: bridge(1)), 'reteto': ((0, 0, 370, 290), reteto), 'leonarda': ((20, 20, 380, 310), leonarda),
          'pica': ((570, 150, 960, 1790), lambda: PICA)}
 for k in T: SHOTS['thing-' + k] = ((-112, -118, 224, 224), lambda k=k: T[k])
 for k, f in SONG.items():
     for v in (0, 1): SHOTS[f'song-{k}-{v}'] = ((36, -4, 490, 352), lambda f=f, v=v: f(v))
-WIDTH = {'hut': 900, 'map': 900, 'bridge': 900, 'bridge-mother': 900, 'bridge-over': 900, 'pica': 300, 'pica-fly': 460, 'reteto': 560, 'leonarda': 560}
+WIDTH = {'hut': 900, 'flap': 640, 'bridge': 900, 'bridge-mother': 900, 'bridge-over': 900, 'pica': 300, 'pica-fly': 460, 'reteto': 560, 'leonarda': 560}
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
@@ -144,7 +129,7 @@ if __name__ == '__main__':
         for n, ((x, y, w, h), f) in SHOTS.items():
             if len(sys.argv) > 1 and not any(n.startswith(a) for a in sys.argv[1:]): continue
             pw = WIDTH.get(n, 760 if n.startswith('song') else 300); ph = round(pw * h / w)
-            flt = '' if n.startswith('pica') or n.startswith('thing') else 'filter:url(#ink)'
+            flt = '' if n.startswith(('pica', 'flap')) or n.startswith('thing') else 'filter:url(#ink)'
             g.set_content(f'<body style="margin:0;background:none">{INK}<svg id="x" viewBox="{x} {y} {w} {h}" width="{pw}" height="{ph}" style="display:block;{flt}" stroke-linejoin="round" stroke-linecap="round">{f()}</svg>')
             im = Image.open(io.BytesIO(g.locator('#x').screenshot(omit_background=True))); im.save(OUT / f'{n}.webp', quality=86, method=6); done.append((n, im))
         b.close()

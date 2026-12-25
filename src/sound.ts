@@ -5,7 +5,7 @@
 export type Tune = 'candle-hours' | 'cauldron-dance';
 export type Place = 'fire' | '';
 const LEVEL: Record<string, number> = { 'candle-hours': .62, 'cauldron-dance': .42, fire: .42 };
-const SMALL = ['knock', 'page', 'coin', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt'];
+const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt'];
 
 const url = (f: string) => `./sound/${f}.mp3`;
 const recall = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };

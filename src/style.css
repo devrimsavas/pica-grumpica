@@ -3,8 +3,7 @@
 @font-face { font-family: B; src: url(@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2) }
 :root { color-scheme: only light } @media (prefers-color-scheme: dark) { :root { color-scheme: only light } }
 * { box-sizing: border-box; margin: 0 }
-/* the wall of the hut: planks */
-html, body { height: 100%; overflow: hidden; touch-action: manipulation; background: #7a3f16 repeating-linear-gradient(#0000 0 74px, #1d120a 74px 79px) }
+html, body { height: 100%; overflow: hidden; touch-action: manipulation; background: #14235c }
 body { font: 28px/1.26 "IM Fell English", Georgia, serif; color: #1d120a; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation }
 button:disabled { cursor: default } button:focus-visible { outline: 5px solid #1b3f9a; outline-offset: 3px; border-radius: 12px }
@@ -22,12 +21,12 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .txt p + p, .txt * + .pica { margin-top: 14px } .txt.low, .low { margin-top: 90px }
 .mine { font-style: italic; color: #14327f; text-align: center; text-wrap: balance; font-size: 29px; padding: 0 10px } .fine { text-align: center; font-style: italic }
 .pica { display: flex; align-items: center; gap: 18px } .pica img { width: 62px !important; flex: none } .pica p { margin: 0; font-size: 29px }
-.two { display: flex; gap: 8px; margin: auto -8px 48px } .two .rib:only-child { max-width: 380px; margin: 0 auto } .page > .one { padding: 0 110px; margin-top: auto; margin-bottom: 14px } .page > .one.tight { margin: 0 }
+.two { display: flex; gap: 8px; margin: auto -8px 48px } .v-songs .page.r, .v-thing .page.r { gap: 7px } .v-thing .page > .one { padding: 0 150px; margin-bottom: 6px } .v-songs .two { margin: auto 26px 26px } .two .rib:only-child { max-width: 380px; margin: 0 auto } .page > .one { padding: 0 110px; margin-top: auto; margin-bottom: 14px } .page > .one.tight { margin: 0 }
 .rib { flex: 1; min-width: 0; width: 100%; transition: transform .15s } .rib svg { display: block; width: 100%; overflow: visible } .rib:disabled { opacity: .4; filter: grayscale(1) }
 
 /* the hut and the map */
 .hut { position: relative; margin: 0 -3px } .hut > img:first-child, .scene img { border: 7px solid #1d120a; border-radius: 10px } .perch { position: absolute; left: 77.500%; top: 26% }
-.map { position: relative; width: 540px; margin: 0 auto } .map img { width: 100% !important } .map i { position: absolute; font-size: 25px; line-height: 1; white-space: nowrap; font-style: normal; font-weight: bold; text-shadow: 0 0 5px #f0dcae, 0 0 5px #f0dcae, 0 0 5px #f0dcae }
+.map { display: block; width: 530px; margin: 0 auto; transition: transform .15s } .map:hover { transform: rotate(-1deg) scale(1.02) } .map img { width: 100% !important } .map i { position: absolute; font-size: 25px; line-height: 1; white-space: nowrap; font-style: normal; font-weight: bold; text-shadow: 0 0 5px #f0dcae, 0 0 5px #f0dcae, 0 0 5px #f0dcae }
 .foods { display: flex; flex-direction: column; gap: 12px; margin: auto 0 44px }
 .food, .got, .bot { display: flex; align-items: center; gap: 22px; border: 5px solid #1d120a; border-radius: 16px; background: #ffd34d; padding: 10px 20px; line-height: 1.16; transition: transform .12s } .food svg { width: 116px; flex: none } .food b, .got b, .bot b { display: block; font: 34px/1.05 B }
 .food:disabled { background: #d8c08c; color: #1d120acc } .food:disabled svg { filter: grayscale(1) }
@@ -40,7 +39,7 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .cell em { position: absolute; right: 6px; top: 4px; font-style: normal; font-weight: bold; font-size: 25px; background: #f8e6b4cc; border-radius: 8px; padding: 0 5px } .cell:disabled { opacity: .5 }
 .tag { font-size: 24px; line-height: 1.1; white-space: nowrap } .none .tag { white-space: normal } .tag.pen { font-style: italic; color: #14327f } .tag.sure { font: 27px/1.05 B }
 .chips { display: grid; grid-template-columns: auto; gap: 6px } .chips > b { font-weight: normal; font-style: italic; font-size: 25px; line-height: 1 } .chips > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 -10px }
-.chip { height: 62px; border: 4px solid #1d120a; border-radius: 12px; background: #f8e6b4; text-align: center; font-size: 28px; line-height: .95 } .chip small { display: block; font-size: 19px; font-style: italic; color: #14327f }
+.chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 112px; padding: 2px 0 5px; position: relative; border: 4px solid #1d120a; border-radius: 12px; background: #f8e6b4; text-align: center; font-size: 28px; line-height: .95 } .chip .at { position: absolute; right: 3px; top: 3px }
 .chip.pen { background: #ffd34d; box-shadow: 0 0 0 4px #b3130c; font-weight: bold } .chip.sure { background: #1b3f9a; color: #fff0c8 } .chip.gone { text-decoration: line-through; text-decoration-thickness: 4px; opacity: .45 }
 
 /* songs and books */
@@ -55,10 +54,29 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .bottles { display: grid; grid-template-columns: 1fr; gap: 10px; overflow-y: auto; padding: 4px } .bot { background: #f8e6b4; padding: 4px 18px; flex: none } .bot i { color: #14327f }
 .food:not(:disabled):hover, .got:hover, .bot:hover, button.cell:not(:disabled):hover, .rib:not(:disabled):hover { transform: translateY(-3px) } .food:not(:disabled):active, .got:active, .bot:active, button.cell:not(:disabled):active, .rib:not(:disabled):active { transform: scale(.96) }
 
+/* the cover */
+.book.v-title { left: 0; top: 0; width: 1500px; height: 1070px; background: url(/art/title.webp) 0 0 / 100% 100%; box-shadow: 0 24px 60px #000c } .one .book.v-title { left: 0; width: 750px; height: 1200px; background-image: url(/art/cover.webp) }
+.menu { position: absolute; left: 90px; top: 590px; width: 480px; display: flex; flex-direction: column; gap: 4px } .menu .rib { flex: none } .one .menu { left: 175px; top: 900px; width: 400px; gap: 0 } .flip[hidden] { display: none !important } .v-title ~ .snd { top: 976px; right: 60px } .one .v-title ~ .snd { left: 32px; top: 36px; flex-direction: column; gap: 5px } .one .v-title ~ .snd button { height: 48px }
+.how { display: flex; align-items: center; gap: 24px; min-height: 200px } .how img { flex: none } .how p { font-size: 29px } .how b { display: block; font: 36px/1.1 B } .gap { height: 40px }
+
+/* the big map lies over both pages */
+.v-map .page { padding: 0; overflow: hidden; background: #1f74d0 } .sheet { position: absolute; left: 0; top: 0; width: 1420px; height: 930px } .r .sheet { left: -710px } .one .l .sheet { left: -110px } .sheet button { position: absolute; border-radius: 40px } .sheet button:hover { box-shadow: 0 0 0 5px #b3130c, 0 0 0 9px #fff0c8 }
+.remark { position: absolute; left: 196px; bottom: 26px; width: 494px; min-height: 92px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffe9b0; border: 5px solid #1d120a; border-radius: 14px; padding: 6px 16px; font: italic 26px/1.12 "IM Fell English", serif } .one .remark { left: 60px; width: 590px } .r .remark { display: none } .one .r .remark { display: flex }
+
+/* the night outside the book */
+#sky, #sky i { position: absolute } #sky { inset: 0; overflow: hidden } .far { inset: 0; background: url(/art/far.webp) center bottom / cover }
+.cl { width: 24vmax; aspect-ratio: 2; background: url(/art/cloud.webp) center / contain no-repeat; bottom: -3vmax; left: 0; animation: drift 150s linear infinite } .b { animation-delay: -34s; width: 19vmax; bottom: -2vmax } .c { animation-delay: -66s; width: 27vmax; bottom: -5vmax } .d { animation-delay: -95s; width: 21vmax; bottom: -2vmax } .e { animation-delay: -125s; width: 25vmax; bottom: -4vmax } @keyframes drift { from { transform: translateX(-30vmax) } to { transform: translateX(106vw) } }
+.flyer { width: 11vmax; aspect-ratio: 520 / 420; top: 6%; left: 0; background: url(/art/flap.webp) 0 0 / 200% 100%; animation: flap .5s steps(1) infinite, cross 70s linear 6s infinite both } @keyframes flap { 50% { background-position: 100% 0 } } @keyframes cross { 0% { transform: translate(-14vmax, 9vh) } 7% { transform: translate(24vw, 0) } 14% { transform: translate(60vw, 7vh) } 22%, 100% { transform: translate(110vw, -4vh) } }
+.cover .far { background-image: url(/art/behind.webp) } .cover .smoke { display: none }
+/* the chimney keeps its place in the picture, however the window cuts it */
+.smoke, .smoke::before, .smoke::after { --u: max(.05208vw, .09259vh); content: ''; width: calc(30 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: #fff; border: calc(5 * var(--u)) solid #1d120a; box-sizing: border-box; animation: puff 4.5s linear infinite } .smoke { left: calc(50% + 890 * var(--u)); bottom: calc(392 * var(--u)); background: none; border-color: #0000; animation: none } .smoke::before, .smoke::after { position: absolute; left: 0; top: 0 } .smoke::after { animation-delay: -2.2s }
+@keyframes puff { from { transform: scale(.3) } 70% { opacity: 1 } to { transform: translate(50%, -520%) scale(1.5); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { #sky i { animation-play-state: paused } .flyer { display: none } }
+
 /* below the book */
-nav { position: absolute; left: 40px; top: 982px; width: 1130px; display: flex; gap: 10px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 30px/1 B; white-space: nowrap } nav button { flex: 1 } nav .on { background: #ffc81f; color: #1d120a }
+nav { position: absolute; left: 40px; top: 982px; width: 1056px; display: flex; gap: 6px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 26px/1 B; white-space: nowrap } nav button { flex: 1 } nav .on { background: #ffc81f; color: #1d120a }
 .snd { position: absolute; right: 40px; top: 982px; display: flex; gap: 8px } .snd button { font: 20px/1 "IM Fell English", serif; padding: 0 10px; background: #2b170a } .flip { display: none }
-.one nav { left: 20px; width: 710px; top: 1052px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px } .one nav button { height: 60px; font-size: 32px }
+.one nav { left: 20px; width: 710px; top: 1052px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px } .one nav button { height: 60px; font-size: 28px }
 .one .flip { display: block; position: absolute; right: 20px; top: 982px; width: 390px; height: 60px; background: #b3130c } .one .snd { right: auto; left: 20px; top: 982px } .one .snd button { height: 60px; font-size: 22px; padding: 0 9px }
 
 /* the leaf in the air */
