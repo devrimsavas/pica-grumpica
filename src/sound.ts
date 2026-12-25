@@ -2,9 +2,9 @@
  * Two tunes, the fire under the cauldron, an owl now and then, and the small sounds.
  * Browsers allow no sound before the first touch, so everything is fetched ahead and begins with it.
  */
-export type Tune = 'candle-hours' | 'cauldron-dance';
+export type Tune = 'pica-dance' | 'pica-theme';
 export type Place = 'fire' | '';
-const LEVEL: Record<string, number> = { 'candle-hours': .62, 'cauldron-dance': .42, fire: .42 };
+const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, fire: .42 };
 const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt'];
 
 const url = (f: string) => `./sound/${f}.mp3`;
@@ -47,11 +47,11 @@ export class Sound {
   private bytes = new Map<string, Promise<ArrayBuffer | undefined>>();
   private ready = new Map<string, Promise<AudioBuffer | undefined>>();
   private loops = new Map<string, Loop>();
-  private tune: Tune = 'candle-hours'; private place: Place = ''; private low = false;
+  private tune: Tune = 'pica-dance'; private place: Place = ''; private low = false;
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
-    void Promise.all(['candle-hours', ...SMALL].map(f => this.get(f))).then(() => ['cauldron-dance', 'fire'].forEach(f => void this.get(f)));
+    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire'].forEach(f => void this.get(f)));
   }
   private get(f: string) {
     if (!this.bytes.has(f)) this.bytes.set(f, fetch(url(f)).then(r => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined));
@@ -63,7 +63,7 @@ export class Sound {
   }
   /** Somewhere over the roofs, when nobody expects it. */
   private owl() {
-    setTimeout(() => { if (this.tune === 'candle-hours' && !this.low && !document.hidden) this.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .22 + Math.random() * .16); this.owl(); }, 22000 + Math.random() * 48000);
+    setTimeout(() => { if (this.tune === 'pica-theme' && !this.low && !document.hidden) this.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .22 + Math.random() * .16); this.owl(); }, 22000 + Math.random() * 48000);
   }
   /** Call from the first touch or key. */
   start() {

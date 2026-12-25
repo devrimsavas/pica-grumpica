@@ -7,6 +7,8 @@ import type { BookId, ThingId, Word } from './words';
 
 /** Pages that do not belong to a game in progress. */
 const OUTSIDE: View[] = ['title', 'how', 'letter'];
+/** Pages to read and think on have the slow tune, all the others the dance. */
+const CALM: View[] = ['letter', 'thing', 'songs', 'books'];
 const KEY = 'pica-grumpica-1', stage = document.getElementById('stage')!, sound = new Sound();
 const load = (): Save | undefined => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? s : undefined; } catch { return undefined; } };
 const save = () => { if (!OUTSIDE.includes(game.s.view)) try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } };
@@ -44,7 +46,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
     <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) { old.style.visibility = 'hidden'; stage.append(old); turnLeaf(stage, old, next, turn, one()); old.remove(); }
-  sound.scene(v === 'pot' || v === 'drink' ? 'cauldron-dance' : 'candle-hours', v === 'pot' ? 'fire' : '', v === 'songs');
+  sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : '');
 }
 
 function act(a: string) {
