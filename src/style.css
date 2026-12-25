@@ -86,3 +86,12 @@ nav { position: absolute; left: 40px; top: 982px; width: 1082px; display: flex; 
 /* the leaf in the air */
 .turning { position: absolute; height: 930px; perspective: 3000px; perspective-origin: 50% 40%; z-index: 3; pointer-events: none } .turning * { animation: none !important; transition: none !important }
 .pane { position: absolute; top: 0; height: 930px; overflow: hidden } .pane > .book { box-shadow: none !important } .strip { position: absolute; top: 0; height: 930px; transform-style: preserve-3d; will-change: transform } .face { left: 0; backface-visibility: hidden } .back { transform: rotateY(180deg) } .blank { background: #dcc48e url(/art/page-title.webp) center / 710px 930px } .face > i { position: absolute; inset: 0 }
+
+/* Rimbaud, before anything else */
+#epigraph { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; background: #080604; color: #efe2c2; cursor: pointer; transition: opacity 1.7s ease-in .8s; --s: min(6vw, 5.8vh, 50px) } #epigraph.away, #epigraph.away blockquote { opacity: 0 }
+#epigraph blockquote { transition: opacity .9s ease-in; font: italic var(--s)/1.62 "IM Fell English", Georgia, serif } #epigraph p { white-space: nowrap; opacity: 0; animation: speak 1.9s ease-out forwards } #epigraph p:nth-child(even) { padding-left: 1.6em }
+#epigraph p i { transition: color .9s } #epigraph p:first-child::first-letter { font-size: 1.9em; line-height: .8 }
+#epigraph footer { margin-top: 1.9em; text-align: right; font-style: normal; font-size: .62em; line-height: 1.5; opacity: 0; animation: speak 2s ease-out 5.6s forwards } #epigraph footer b { display: block; font-weight: normal; letter-spacing: .09em; font-size: 1.12em } #epigraph cite { font-style: italic; color: #b9a67c }
+#epigraph button { position: absolute; left: 50%; bottom: 7vh; translate: -50%; font: italic max(17px, calc(var(--s) * .52))/1 "IM Fell English", serif; color: #b9a67c; opacity: 0; animation: speak 1.6s 7s forwards, wait 3.4s ease-in-out 8.6s infinite alternate; outline: none } @keyframes speak { from { opacity: 0; filter: blur(5px) } to { opacity: 1; filter: none } } @keyframes wait { from { opacity: 1 } to { opacity: .35 } }
+#epigraph.lit :is(p, footer) { animation: none; opacity: 1 } #epigraph.lit button { visibility: hidden } .lit .a { color: #080604 } .lit .e { color: #fff } .lit .i { color: #f0281c } .lit .u { color: #2fbf4a } .lit .o { color: #3f86ff }
+@media (prefers-reduced-motion: reduce) { #epigraph :is(p, footer, button) { animation: none; opacity: 1 } }

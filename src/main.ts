@@ -1,5 +1,6 @@
 import './style.css';
 import { Game, type Food, type Save, type View } from './game';
+import { epigraph } from './epigraph';
 import { NAV, spread } from './pages';
 import { Sound } from './sound';
 import { stopTurn, turnLeaf } from './turn';
@@ -83,4 +84,4 @@ addEventListener('click', e => { const b = (e.target as Element).closest<HTMLBut
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', () => { fit(); });
-fit(); draw();
+fit(); draw(); epigraph(stage);
