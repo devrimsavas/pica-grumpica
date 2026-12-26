@@ -164,4 +164,8 @@ Every stolen thing has a movement and a noise of its own. Noises, sea, swamp and
 **Her voice.** Every song sings itself once, then the round button on the picture sings it again. Eight of her grumbles are
 spoken when they stand on the page. The bell switches it all off. Cut and made beaky by `tools/voice.py`.
 
+**Everybody else.** Two readers, one recording: `tools/cast.py` cuts it and makes forty people of them, each with a size, a pace and
+a throat of his own. Who says what, and when, stands in `src/cast.ts`. The words also stand in a balloon, for those who play without sound.
+Touch somebody on the road, and he says something else.
+
 Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyond the bridge: `tools/art/east.py`.

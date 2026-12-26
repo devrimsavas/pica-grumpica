@@ -18,7 +18,7 @@ export function ribbon(t: string, act: string, c: 'red' | 'blue' = 'red', off = 
 const bit = (pic: keyof typeof LIVE, n: string) => { const [l, t, w, h] = (LIVE[pic] as Record<string, number[]>)[n]; return `<img class="bit" data-bit="${pic}-${n}" src="./art/bit-${pic}-${n}.webp" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%" alt="" draggable="false">`; };
 const bits = (pic: string) => (pic in LIVE ? Object.keys(LIVE[pic as keyof typeof LIVE]).map(n => bit(pic as keyof typeof LIVE, n)).join('') : '');
 /** A big picture that is not quite still. */
-const live = (pic: string, alt: string, more = '') => `<div class="scene"><div class="live" ${pic === 'mountain' ? 'data-bit="hup"' : ''}>${img(pic, 580, alt)}${bits(pic)}${more}</div></div>`;
+const live = (pic: string, alt: string, more = '', talks = false) => { const e = talks ? 'button' : 'div'; return `<div class="scene"><${e} class="live" ${talks ? 'data-act="poke"' : ''} ${pic === 'mountain' ? 'data-bit="hup"' : ''}>${img(pic, 580, alt)}${bits(pic)}${more}</${e}></div>`; };
 /** How every thing moves when it is touched. */
 const MOVE: Record<ThingId, string> = { glasses: 'nod', nightcap: 'breath', candle: 'shiver', rope: 'swing', feather: 'float', tooth: 'drop', comb: 'shiver', boot: 'hop', pipe: 'nod', sock: 'squash', slipper: 'slip', jar: 'hop', knob: 'turn', joke: 'shiver', ladder: 'drop', jack: 'squash', hanky: 'float', leg: 'hop', clock: 'swing', gloves: 'nod', toast: 'shiver', bellows: 'breath', pocket: 'turn', spur: 'slip' };
 const toy = (t: ThingId, w: number) => img('thing-' + t, w, '', 'toy ' + MOVE[t]);
@@ -185,7 +185,7 @@ const PLACE: Record<Gate, Place> = {
 };
 function road(g: Game): Spread {
   const s = g.s, said = s.said, gate = said?.by ?? g.gate; if (!gate) return over(g); const p = PLACE[gate], won = said?.over, pic = gate === 'guard' ? `guard-${s.disguise}` : won && gate === 'mountain' ? 'mountain-calm' : p.pic;
-  const left = `${head(p.name, p.sub)}${live(pic, p.alt, pic === 'frog' ? '<img class="midge" src="./art/bit-fly.webp" alt="">' : '')}<div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
+  const left = `${head(p.name, p.sub)}${live(pic, p.alt, pic === 'frog' ? '<img class="midge" src="./art/bit-fly.webp" alt="">' : '', true)}<div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
   if (won) return { nav: false, gold: true, left, right: `${head(gate === 'mountain' ? 'Nobody Says Hup' : gate === 'troll' ? 'One Down' : 'The Way Is Open', gate === 'troll' ? 'but who is that behind him?' : 'I do not know which of us is more surprised')}${gate === 'guard' ? `<div class="txt"><p>${said.text}</p></div>` : ''}${said.lifted ? img('seal-' + SIGN[said.lifted], 300, '', 'mid') + mine(`The clouds are gone over ${LAND[said.lifted].to.slice(3)}. Pica could fly there now, if somebody gave her ${LAND[said.lifted].dish.toLowerCase()}. I have one.`) : `<div class="txt low">${pica(gate === 'mountain' ? 'It is so quiet. I do not like it. I do like it.' : 'I have seen better. I have done better. Go on.')}</div>`}<div class="two">${gate === 'mountain' ? ribbon('Listen', 'on') : `${said.lifted ? ribbon('See the map', 'seen:' + said.lifted, 'blue') : ''}${ribbon('Go on', 'on')}`}</div>` };
   if (gate === 'guard') {
     const q = s.guard; if (!q) return { nav: true, left, right: '' };
@@ -199,7 +199,7 @@ function road(g: Game): Spread {
 const SIGN: Record<Region, string> = { abbey: 'books', quarry: 'thing', swamp: 'frog', market: 'stall', tower: 'collector', fire: 'mountain' };
 
 /** Lanterns, bubbles, and people who have not come to the doctor. They only happen to be passing. */
-const FAIR = [28, 72].map(x => `<i class="lamp" style="left:${x}%"></i>`).join('') + [23.3, 30.7, 68.7, 76].map((x, i) => `<i class="bubble" style="left:${x}%;--w:${i * .7}s"></i>`).join('') + [0, 1, 2, 3].map(i => `<img class="folk f${i}" src="./art/folk-${i}.webp" alt="">`).join('');
+const FAIR = '<i data-bit="seller"></i>' + [28, 72].map(x => `<i class="lamp" style="left:${x}%"></i>`).join('') + [23.3, 30.7, 68.7, 76].map((x, i) => `<i class="bubble" style="left:${x}%;--w:${i * .7}s"></i>`).join('') + [0, 1, 2, 3].map(i => `<img class="folk f${i}" src="./art/folk-${i}.webp" alt="">`).join('');
 function stall(g: Game): Spread {
   const s = g.s, S = s.stall, where = s.lands.includes('market') ? 'at the Market of Halves, by night' : 'in a village where nobody asks, by night', at = S.at, left = S.done.filter(d => !d).length;
   const l = `${head('Not a Doctor', where)}${live(`stall-${s.day % 3}`, 'The doctor in disguise behind a stall with bottles. The sign says: Not a Doctor.', FAIR)}${mine(`In my shoe: ${coins(s.coins)}.`)}<div class="txt">${pica(!s.bottles.length ? 'You have nothing to sell. You have a hat. Sell the hat.' : left ? 'If anybody asks, I am a hat.' : 'That was everybody. Count it again. I like the noise.')}</div>`;

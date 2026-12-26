@@ -1,6 +1,7 @@
 import './style.css';
 import { Game, type Save, type View } from './game';
 import { awake, fidget, trick } from './alive';
+import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
 import { epigraph, firstTime } from './epigraph';
 import { chapter, NAV, num, ribbon, spread } from './pages';
 import { Sound } from './sound';
@@ -75,6 +76,16 @@ function aloud() {
   const text = [...stage.querySelectorAll(':scope > .book:not(.seal) :is(.pica p, .remark span)')].filter(seen).map(e => e.textContent!), line = ALOUD.find(([s]) => text.some(x => x.startsWith(s))); if (line) void sound.speak(line[1], .9);
 }
 
+/** Somebody on the road or at the stall opens his mouth. */
+let hush = 0;
+function tell(id: string | undefined, wait: number) {
+  clearTimeout(hush); if (!id) return; sound.shut(); const pic = [...stage.querySelectorAll<HTMLElement>(':scope > .book:not(.seal) .live')].pop(), text = LINES[id];
+  if (pic && text) { const p = document.createElement('p'); p.className = 'says'; p.textContent = text; p.style.animationDelay = wait + 's'; pic.querySelector('.says')?.remove(); pic.append(p); }
+  const end = () => { pic?.classList.remove('talks'); pic?.querySelector('.says')?.remove(); };
+  if (!sound.effects) { if (text) hush = window.setTimeout(end, wait * 1000 + 1500 + text.length * 55); return; }
+  void sound.speak(id, wait, end); hush = window.setTimeout(() => pic?.querySelector('.says') && pic.classList.add('talks'), wait * 1000);
+}
+
 /** Nothing is thrown away without asking first. */
 function ask(yes: () => void) {
   const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, d = document.createElement('div'), ink = s.sure.length, back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'ask');
@@ -95,13 +106,13 @@ function act(a: string) {
   if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
   const [what, arg = ''] = a.split(':'), s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
   leaf = 0; wood();
-  if (what !== 'say') say = '';
+  let served = 0; if (what !== 'say') say = '';
   const shelve = (t: ThingId) => { s.shelf = { abbey: 0, quarry: 0, swamp: 1, market: 1, tower: 2, fire: 2 }[THINGS[t].region]; };
   switch (what) {
     case 'fresh': game = new Game(); game.go('letter'); ring = 'book'; break;
     case 'resume': if (stored) game = new Game(stored); ring = 'book'; break;
     case 'say': say = arg; leaf = wasLeaf; break;
-    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'road') { if (game.gate === 'frog') sound.croak(); if (game.gate === 'mountain') sound.play('hup', .8, .5); } if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
+    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
     case 'feed': game.feed(arg as Food); ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
     case 'sleep': game.sleep(); ring = Math.random() < .5 ? 'owl-1' : 'owl-2'; break;
@@ -113,14 +124,15 @@ function act(a: string) {
     case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
     case 'put': { const n = s.pot.length; game.put(arg as ThingId); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
-    case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog') sound.croak(s.said.over); if (s.said?.by === 'mountain' && !s.said.over) sound.play('hup', .8, .7); break;
+    case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog' && s.said.over) sound.croak(true); break;
+    case 'poke': tell(onTheRoad(game, true), .05); return;
     case 'answer': game.answer(+arg); ring = s.said?.over ? 'cured' : s.guard?.shut ? 'uncured' : ''; leaf = 1; break;
     case 'hat': game.questions(); break;
     case 'on': s.said = undefined; if (game.done) game.go('over'); break;
     case 'seen': game.go('map'); say = 'new-' + arg; leaf = 1; ring = 'charm'; break;
     case 'buy': if (game.buy(arg as Region)) { say = 'new-' + arg; ring = 'charm'; } leaf = wasLeaf; break;
     case 'whom': s.stall.at = +arg < 0 ? undefined : +arg; leaf = 1; break;
-    case 'serve': { const c = s.coins; game.serve(+arg); if (s.coins > c) ring = 'coins'; leaf = 1; break; }
+    case 'serve': { const c = s.coins; served = s.stall.at ?? 0; game.serve(+arg); if (s.coins > c) ring = 'coins'; leaf = 1; break; }
     case 'dinner': if (game.dinner()) ring = 'coins'; leaf = wasLeaf; break;
     case 'stay': game.go('hut'); break;
     case 'theme': theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; document.body.dataset.theme = theme; try { localStorage.setItem('pica-theme', theme); } catch { /* private window */ } leaf = wasLeaf; draw(); return;
@@ -130,9 +142,13 @@ function act(a: string) {
   const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = one() ? leaf - wasLeaf : 0;
   const turn = (was === 'title' || now === 'title' ? 0 : moved ? Math.sign(moved) : page) as 0 | 1 | -1;
   if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
+  if (['whom', 'serve', 'hand', 'answer', 'hat', 'on'].includes(what)) sound.shut();
   const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
   save(); draw(turn); if (other) aloud();
   if (what === 'look') { sound.play('thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
+  const v = s.view, late = turn ? 1.1 : .5;
+  if (v === 'road' && ['go', 'on', 'hat', 'hand', 'answer', 'resume'].includes(what)) tell(onTheRoad(game), what === 'hand' ? late + .5 : late);
+  if (v === 'stall') { if (what === 'whom') tell(atTheStall(game), .15); if (what === 'serve') tell(afterwards(game, served), 1); }
   if (a === 'say:sea') trick(stage, sound, 'serpent-tongue', .8); if (a === 'say:ship') sound.play('ship', .5, .1);
 }
 
