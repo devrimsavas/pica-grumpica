@@ -63,6 +63,20 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .v-map .page { padding: 0; overflow: hidden; background: #1f74d0 } .sheet { position: absolute; left: 0; top: 0; width: 1420px; height: 930px } .r .sheet { left: -710px } .one .l .sheet { left: -110px } .sheet button { position: absolute; border-radius: 40px } .sheet button:hover { box-shadow: 0 0 0 5px #b3130c, 0 0 0 9px #fff0c8 }
 .remark { position: absolute; left: 196px; bottom: 26px; width: 494px; min-height: 92px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffe9b0; border: 5px solid #1d120a; border-radius: 14px; padding: 6px 16px; font: italic 26px/1.12 "IM Fell English", serif } .one .remark { left: 60px; width: 590px } .r .remark { display: none } .one .r .remark { display: flex }
 
+/* the clouds over the parts he does not know */
+.veil { position: absolute; left: 740px; top: 0; width: 680px; pointer-events: none } .veil.lifts { animation: lifts 2.6s .9s ease-in both } @keyframes lifts { 30% { transform: translate(10px, -14px) scale(1.03); opacity: 1 } to { transform: translate(120px, -190px) scale(1.35); opacity: 0 } }
+.buy { flex: none; margin-left: 14px; padding: 12px 18px; background: #b3130c; color: #fff0c8; border: 4px solid #1d120a; border-radius: 12px; font: 28px/1 B } .buy:hover { background: #d81a10 }
+.foods.six { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: auto -22px 30px } .six .food { padding: 8px 10px; gap: 10px; font-size: 23px; line-height: 1.08 } .six .food svg { width: 78px } .six .food b { font-size: 27px }
+
+body .book:has(.six .food:nth-child(5)) .map { width: 385px } .book:has(.six .food:nth-child(5)) .map i { font-size: 18px }
+
+/* three shelves, more words, the stall and the road */
+.tabs { display: flex; gap: 8px; justify-content: center } .tabs button { padding: 9px 20px; border: 4px solid #1d120a; border-radius: 12px; background: #f8e6b4; font: 26px/1 B } .tabs .on { background: #1b3f9a; color: #fff0c8 }
+.most > div { grid-template-columns: repeat(6, 1fr); gap: 5px } .most .chip { height: 74px; font-size: 21px } .most .chip > img:first-child { width: 56px !important } .v-thing .page.r:has(.most) > img, .v-songs .page.r:has(.most) > img { width: 96px !important } .most .chip .at { width: 30px !important } .most.chips { gap: 4px } .v-songs .page.r:has(.most) .pica { display: none }
+.two-up { grid-template-columns: 1fr 1fr; margin: 0 -24px } .two-up .bot { padding: 6px 10px; gap: 10px; font-size: 24px; line-height: 1.05 } .two-up .bot img { width: 48px !important } .two-up .bot b { font-size: 25px }
+.ask-me { font-size: 33px; font-style: italic; color: #14327f } .answers { display: flex; flex-direction: column; gap: 14px; margin: auto 0 60px } .answers .food { padding: 18px 24px } .answers .food b { font: 31px/1.15 "IM Fell English", serif }
+.v-stall .got { font-size: 26px } .got.paid { background: #d8c08c; cursor: default } .got.paid:hover { transform: none } .got em { margin-left: auto; font: normal 46px/1 B; color: #a80f08 }
+
 /* the night outside the book */
 #sky, #sky i { position: absolute } #sky { inset: 0; overflow: hidden } .far { inset: -8px; background: url(/art/far.webp) center bottom / cover }
 .cl { width: 24vmax; aspect-ratio: 2; background: url(/art/cloud.webp) center / contain no-repeat; bottom: -3vmax; left: 0; animation: drift 150s linear infinite } .b { animation-delay: -34s; width: 19vmax; bottom: -2vmax } .c { animation-delay: -66s; width: 27vmax; bottom: -5vmax } .d { animation-delay: -95s; width: 21vmax; bottom: -2vmax } .e { animation-delay: -125s; width: 25vmax; bottom: -4vmax } @keyframes drift { from { transform: translateX(-30vmax) } to { transform: translateX(106vw) } }
@@ -78,7 +92,7 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 @media (prefers-reduced-motion: reduce) { #sky i { animation-play-state: paused } .flyer { display: none } }
 
 /* below the book */
-nav { position: absolute; left: 40px; top: 982px; width: 998px; display: flex; gap: 6px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 24.5px/1 B; white-space: nowrap } nav button { flex: 1 } nav .on { background: #ffc81f; color: #1d120a }
+nav { position: absolute; left: 40px; top: 982px; width: 998px; display: flex; gap: 6px } nav button, .snd button, .flip { height: 66px; border: 5px solid #1d120a; border-radius: 14px; background: #1b3f9a; color: #fff0c8; text-align: center; font: 24.5px/1 B; white-space: nowrap } nav button { flex: 1 1 auto } nav .on { background: #ffc81f; color: #1d120a }
 .snd { position: absolute; right: 40px; top: 982px; display: flex; gap: 8px } .snd button { width: 74px; display: flex; align-items: center; justify-content: center; gap: 12px } .snd svg { width: 42px; flex: none } .snd span { display: none } .flip { display: none }
 .one nav { left: 20px; width: 710px; top: 1052px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px } .one nav button { height: 60px; font-size: 28px }
 .one .flip { display: block; position: absolute; right: 20px; top: 982px; width: 346px; height: 60px; background: #b3130c } .one .snd { right: auto; left: 20px; top: 982px } .one .snd { gap: 6px } .one .snd button { height: 60px; width: 64px } .one .snd svg { width: 36px }

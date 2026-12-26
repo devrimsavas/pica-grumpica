@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/game';
-import { DOES, HOWS, isDo, POTIONS, SONGS, THING_IDS, THINGS, thingsOf, type ThingId, type Word } from '../src/words';
+import { attempt, BUYERS, QUESTIONS, ROAD } from '../src/world';
+import { potion } from '../src/potions';
+import { DOES, HOWS, isDo, SONGS, THING_IDS, THINGS, thingsOf, type ThingId, type Word } from '../src/words';
 
 const solved = (g: Game, a: ThingId, b: ThingId) => { for (const t of [a, b]) if (!g.s.sure.includes(t)) { if (g.s.guess[t] !== THINGS[t].word) g.pencil(t, THINGS[t].word); } g.put(a); g.put(b); g.brew(); };
 
 describe('the words', () => {
   it('every word hides in exactly one object', () => { const w = THING_IDS.map(t => THINGS[t].word).sort(); expect(w).toEqual([...DOES, ...HOWS].sort()); });
-  it('all sixteen potions do something, on the tongue and on the bridge', () => { for (const d of DOES) for (const h of HOWS) { const p = POTIONS[d][h]; expect(p.taste.length).toBeGreaterThan(30); expect(p.troll.length).toBeGreaterThan(30); } });
-  it('there are four ways over the bridge, with four different words for how much', () => { const over = DOES.flatMap(d => HOWS.filter(h => POTIONS[d][h].over).map(h => d + h)); expect(over).toEqual(['seenot', 'sleeplong', 'flylong', 'liftmuch']); });
-  it('every riddle word has a song, and the song contains the word it underlines', () => { for (const t of THING_IDS) { expect(!!SONGS[t]).toBe(!isDo(THINGS[t].word)); const s = SONGS[t]; if (s) { expect(s.verse).toHaveLength(4); expect(s.verse.join(' ')).toContain(s.mark); } } });
+  it('every potion does something, everywhere, and no two taste the same', () => { const all = DOES.flatMap(d => HOWS.map(h => ({ does: d, how: h }))); expect(all).toHaveLength(144); for (const p of all) { const q = potion(p); expect(q.taste).not.toMatch(/undefined|\{/); expect(q.taste.length).toBeGreaterThan(30); for (const g of ROAD) expect(attempt(g, p).text.length).toBeGreaterThan(15); } expect(new Set(all.map(p => potion(p).taste)).size).toBe(144); expect(new Set(all.map(p => potion(p).name)).size).toBe(144); });
+  it('a sip of a made-up potion never says the two words themselves', () => { for (const d of DOES.slice(4)) for (const h of HOWS) { const x = potion({ does: d, how: h }); expect(x.taste.toLowerCase()).not.toMatch(new RegExp(`\\b${d}\\b`)); if (h !== 'not' && h !== 'long') expect(x.taste.toLowerCase()).not.toMatch(new RegExp(`\\b${h}\\b`)); } });
+  it('every song has four lines, and holds what it underlines', () => { expect(Object.keys(SONGS)).toHaveLength(12); for (const s of Object.values(SONGS)) { expect(s.verse).toHaveLength(4); expect(s.verse.join(' ')).toContain(s.mark); } });
 });
 
 describe('Pica', () => {
@@ -21,7 +23,7 @@ describe('Pica', () => {
 });
 
 describe('the pencil and the pot', () => {
-  const full = () => { const g = new Game(undefined, 1); for (const t of THING_IDS) { g.s.bag[t] = 2; g.s.seen.push(t); } return g; };
+  const full = () => { const g = new Game(undefined, 1); for (const t of THING_IDS.slice(0, 8)) { g.s.bag[t] = 2; g.s.seen.push(t); } return g; };
   it('a word stands at one object only, and the same word rubs it out', () => { const g = full(); g.pencil('candle', 'not'); g.pencil('rope', 'not'); expect(g.s.guess).toEqual({ rope: 'not' }); g.pencil('rope', 'not'); expect(g.s.guess).toEqual({}); });
   it('two right words become sure, and nobody else may have them', () => { const g = full(); solved(g, 'glasses', 'candle'); expect(g.s.sure.sort()).toEqual(['candle', 'glasses']); expect(g.s.bottles).toEqual([{ does: 'see', how: 'not' }]); g.pencil('rope', 'not'); expect(g.s.guess.rope).toBeUndefined(); });
   it('one right word is only told, not shown', () => { const g = full(); g.pencil('glasses', 'see'); g.pencil('candle', 'much'); g.put('glasses'); g.put('candle'); g.brew(); expect(g.s.tasted).toMatchObject({ right: 1, pencilled: 2 }); expect(g.s.sure).toEqual([]); expect(g.s.bottles).toHaveLength(1); });
@@ -30,13 +32,27 @@ describe('the pencil and the pot', () => {
   it('works out every word by reason: four brews settle all eight', () => { const g = full(); (['glasses', 'candle', 'nightcap', 'rope', 'tooth', 'comb', 'feather', 'boot'] as ThingId[]).forEach((t, i, a) => { if (i % 2) solved(g, a[i - 1], t); }); expect(g.s.sure).toHaveLength(8); expect(g.s.wit).toHaveLength(8); });
 });
 
-describe('the bridge', () => {
-  it('a good bottle gets him over, a bad one is used up and told', () => { const g = new Game(undefined, 1); g.s.bottles = [{ does: 'lift', how: 'not' }, { does: 'fly', how: 'long' }]; g.cross(0); expect(g.done).toBe(false); expect(g.s.troll?.text).toContain('heavy'); g.cross(0); expect(g.s.past).toEqual({ does: 'fly', how: 'long' }); expect(g.done).toBe(false); expect(g.s.bottles).toHaveLength(0); });
-  it('his mother wants a second trick, and nothing the abbey alone can brew will move her', () => { const g = new Game(undefined, 1); g.s.past = { does: 'fly', how: 'long' }; g.s.bottles = [{ does: 'fly', how: 'long' }, { does: 'sleep', how: 'long' }, { does: 'see', how: 'not' }, { does: 'lift', how: 'much' }]; for (let i = 0; i < 3; i++) { g.cross(0); expect(g.done).toBe(false); } g.cross(0); expect(g.done).toBe(true); });
-  it('has no dead end: a penniless player with an empty shelf still gets over', () => {
-    for (let seed = 1; seed < 60; seed++) { const g = new Game(undefined, seed); for (let d = 0; d < 200 && !g.done; d++) {
-      g.feed(g.can('cheese') && d % 2 ? 'cheese' : 'crust'); const own = THING_IDS.filter(t => (g.s.bag[t] ?? 0) > 0), r = (n: number) => (seed * 7 + d * 13) % n; const a = own[r(own.length)], b = own.filter(t => t !== a)[r(own.length - 1)];
-      if (a && b) { g.put(a); g.put(b); g.brew(); while (g.s.bottles.length && !g.done) g.cross(0); } g.sleep(); } expect(g.done).toBe(true); } });
-  it('survives being written down and read again', () => { const g = new Game(undefined, 4); g.feed('crust'); const h = new Game(JSON.parse(JSON.stringify(g.s))); g.sleep(); h.sleep(); g.feed('crust'); h.feed('crust'); expect(h.s).toEqual(g.s); });
+describe('the road', () => {
+  const at = (n: number, ...b: [string, string][]) => { const g = new Game(undefined, 1); g.s.gate = n; g.s.bottles = b.map(([does, how]) => ({ does, how }) as never); return g; };
+  it('a good bottle gets him past the troll, a bad one is used up and told', () => { const g = at(0, ['lift', 'not'], ['fly', 'long']); g.hand(0); expect(g.s.gate).toBe(0); expect(g.s.said?.text).toContain('heavy'); g.hand(0); expect(g.gate).toBe('mother'); expect(g.s.bottles).toHaveLength(0); });
+  it('his mother wants a second trick, and behind her lies the swamp', () => { const g = at(1, ['fly', 'long'], ['sleep', 'long'], ['lift', 'much']); g.s.past = { does: 'fly', how: 'long' }; g.hand(0); g.hand(0); expect(g.gate).toBe('mother'); g.hand(0); expect(g.gate).toBe('frog'); expect(g.s.lands).toContain('swamp'); expect(g.can('flies')).toBe(true); });
+  it('everybody on the road can be moved by something from the country that is open by then', () => { const open = [['abbey', 'quarry'], ['abbey', 'quarry'], ['abbey', 'quarry', 'swamp'], [], ['abbey', 'quarry', 'swamp', 'market', 'tower'], ['fire', 'abbey']]; ROAD.forEach((gate, i) => { if (gate === 'guard') return; const w = THING_IDS.filter(t => open[i].includes(THINGS[t].region)).map(t => THINGS[t].word); expect(DOES.filter(d => w.includes(d)).flatMap(d => HOWS.filter(h => w.includes(h) && attempt(gate, { does: d, how: h }).over)).length).toBeGreaterThan(1); }); });
+  it('the guard: yes is a foolish answer, and he can be asked again', () => { const g = at(3); g.go('road'); expect(g.s.guard?.ask).toHaveLength(3); g.answer(0); expect(g.s.guard?.shut).toBe(true); expect(g.gate).toBe('guard'); g.go('road'); while (g.gate === 'guard') { const q = QUESTIONS[g.s.guard!.ask[g.s.guard!.at]]; expect(q.answers.filter(a => a.fool)).toHaveLength(1); g.answer(q.answers.findIndex(a => !a.fool)); } expect(g.s.lands).toContain('tower'); });
+  it('has no dead end: whoever mixes without thinking still cures the mountain in the end', () => {
+    const days: number[] = []; for (let seed = 1; seed < 40; seed++) { const g = new Game(undefined, seed); let d = 0, x = seed * 7919; const dice = () => ((x = (x * 48271) % 2147483647) / 2147483647); for (; d < 4000 && !g.done; d++) {
+      const can = (['cheese', 'flies', 'sausage', 'biscuit', 'pepper'] as const).filter(f => g.can(f)); g.feed(can.length && d % 2 ? can[Math.floor(dice() * can.length)] : 'crust'); const own = THING_IDS.filter(t => (g.s.bag[t] ?? 0) > 0), r = (n: number) => Math.floor(dice() * n), a = own[r(own.length)], b = own.filter(t => t !== a)[r(Math.max(1, own.length - 1))];
+      if (a && b) { g.put(a); g.put(b); g.brew(); } g.go('road'); while (g.s.bottles.length && !g.done && g.gate !== 'guard') g.hand(0); if (g.gate === 'guard') g.answer(Math.floor(dice() * 3)); g.sleep(); } days.push(d); expect(g.done).toBe(true); } });
+});
+
+describe('the stall', () => {
+  it('three people a night, whom the open country can help, and no one twice in a row', () => { const g = new Game(undefined, 2); g.go('stall'); const one = [...g.s.stall.who]; expect(one).toHaveLength(3); g.go('hut'); g.go('stall'); expect(g.s.stall.who).toEqual(one); g.s.flown = true; g.sleep(); g.go('stall'); expect(g.s.stall.who.some(i => one.includes(i))).toBe(false); });
+  it('pays four for the right thing, two for half of it, and one for a surprise', () => { const g = new Game(undefined, 2); g.go('stall'); const c = g.s.stall.who.map(i => BUYERS[i]); g.s.bottles = [{ does: c[0].does[0], how: c[0].how[0] }, { does: c[1].does[0], how: HOWS.find(h => !c[1].how.includes(h))! }, { does: DOES.find(x => !c[2].does.includes(x))!, how: HOWS.find(h => !c[2].how.includes(h))! }]; for (const i of [0, 1, 2]) { g.s.stall.at = i; g.serve(0); } expect(g.s.stall.done.map(d => d!.pay)).toEqual([4, 2, 1]); expect(g.s.coins).toBe(7); g.s.stall.at = 0; g.s.bottles = [{ does: 'see', how: 'not' }]; g.serve(0); expect(g.s.coins).toBe(7); });
+  it('sells a piece of the map to those who can pay, and a dinner', () => { const g = new Game(undefined, 2); expect(g.buy('swamp')).toBe(false); g.s.coins = 5; expect(g.buy('swamp')).toBe(true); expect(g.s.coins).toBe(1); expect(g.can('flies')).toBe(true); expect(g.dinner()).toBe(true); expect(g.can('cheese')).toBe(true); expect(g.dinner()).toBe(false); });
+  it('every buyer can be made perfectly happy', () => { for (const b of BUYERS) { for (const d of b.does) expect(isDo(d)).toBe(true); for (const h of b.how) expect(isDo(h)).toBe(false); } });
+});
+
+describe('saved games', () => {
+  it('survive being written down and read again', () => { const g = new Game(undefined, 4); g.feed('crust'); const h = new Game(JSON.parse(JSON.stringify(g.s))); g.sleep(); h.sleep(); g.feed('crust'); h.feed('crust'); expect(JSON.parse(JSON.stringify(h.s))).toEqual(JSON.parse(JSON.stringify(g.s))); });
+  it('from before the road was built go on beyond the bridge', () => { const g = new Game({ v: 1, seed: 1, day: 7, view: 'over', bag: { rope: 1 }, seen: ['rope'], sure: ['rope'], cheese: 2, crossed: true } as never); expect(g.gate).toBe('frog'); expect(g.can('cheese')).toBe(true); expect(g.s.lands).toContain('swamp'); g.go('stall'); expect(g.s.stall.who).toHaveLength(3); });
 });
 export type { Word };

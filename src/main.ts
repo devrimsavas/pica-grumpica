@@ -1,10 +1,11 @@
 import './style.css';
-import { Game, type Food, type Save, type View } from './game';
+import { Game, type Save, type View } from './game';
 import { epigraph, firstTime } from './epigraph';
-import { CHAPTER, NAV, num, ribbon, spread } from './pages';
+import { chapter, NAV, num, ribbon, spread } from './pages';
 import { Sound } from './sound';
 import { LEAF, stopTurn, turnLeaf } from './turn';
-import type { BookId, ThingId, Word } from './words';
+import type { Food } from './world';
+import { THINGS, type BookId, type Region, type ThingId, type Word } from './words';
 
 /** Pages that do not belong to a game in progress. */
 const OUTSIDE: View[] = ['title', 'how', 'letter'];
@@ -35,23 +36,24 @@ function fit() {
 }
 
 /** What waits on the other page, for phones. */
-const NEXT: Partial<Record<View, string>> = { how: 'read on', letter: 'read on', map: 'under the clouds', hut: 'feed the magpie', catch: 'on the table', songs: 'what is she singing?', pot: 'put things in', drink: 'what I learned', bridge: 'my bottles' };
-const ORDER: View[] = ['title', 'how', 'letter', 'map', 'hut', 'catch', 'thing', 'songs', 'books', 'pot', 'drink', 'bridge', 'over'];
+const NEXT: Partial<Record<View, string>> = { how: 'read on', letter: 'read on', map: 'under the clouds', hut: 'feed the magpie', catch: 'on the table', songs: 'what is she singing?', pot: 'put things in', drink: 'what I learned', road: 'what would help?', stall: 'who is there?' };
+const ORDER: View[] = ['title', 'how', 'letter', 'map', 'hut', 'catch', 'thing', 'songs', 'books', 'pot', 'drink', 'stall', 'road', 'over'];
 function draw(turn: 0 | 1 | -1 = 0) {
   const old = stage.querySelector<HTMLElement>(':scope > .book'); stopTurn();
   const p = spread(game, !!stored, say), v = game.s.view;
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
-    <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
+    <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
     <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) {
     // another chapter: the leaf falls on its seal first, and the page opens over that
     const changed = old.dataset.view !== v; let to = next;
-    if (changed && CHAPTER[v]) {
+    const sign = chapter(game);
+    if (changed && sign) {
       to = document.createElement('div'); to.className = 'book seal'; to.setAttribute('aria-hidden', 'true');
-      const face = `<img src="./art/seal-${v}.webp" alt=""><b>${CHAPTER[v]}</b>`; to.innerHTML = one() ? `<section class="page r">${face}</section>` : `<section class="page l"></section><section class="page r">${face}</section>`;
+      const face = `<img src="./art/seal-${sign.pic}.webp" alt=""><b>${sign.name}</b>`; to.innerHTML = one() ? `<section class="page r">${face}</section>` : `<section class="page l"></section><section class="page r">${face}</section>`;
       stage.append(to); setTimeout(() => to.classList.add('opens'), LEAF + 60); setTimeout(() => to.remove(), LEAF + 700);
     }
     stage.append(old); turnLeaf(stage, old, to, turn, one()); old.remove();
@@ -80,22 +82,32 @@ function act(a: string) {
   const [what, arg = ''] = a.split(':'), s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
   leaf = 0; wood();
   if (what !== 'say') say = '';
+  const shelve = (t: ThingId) => { s.shelf = { abbey: 0, quarry: 0, swamp: 1, market: 1, tower: 2, fire: 2 }[THINGS[t].region]; };
   switch (what) {
     case 'fresh': game = new Game(); game.go('letter'); ring = 'book'; break;
     case 'resume': if (stored) game = new Game(stored); ring = 'book'; break;
     case 'say': say = arg; leaf = wasLeaf; break;
-    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
+    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'road') { if (game.gate === 'frog') sound.croak(); if (game.gate === 'mountain') sound.play('hup', .8, .5); } if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
     case 'feed': game.feed(arg as Food); ring = 'charm'; break;
     case 'sleep': game.sleep(); ring = Math.random() < .5 ? 'owl-1' : 'owl-2'; break;
-    case 'look': s.open = arg as ThingId; game.go('thing'); leaf = 1; break;
+    case 'shelf': s.shelf = +arg; if (s.view === 'thing') s.open = undefined; leaf = s.view === 'pot' ? wasLeaf : 0; break;
+    case 'look': s.open = arg as ThingId; shelve(s.open); game.go('thing'); leaf = 1; break;
     case 'song': s.open = arg as ThingId; game.go('songs'); ring = 'note-honey'; break;
     case 'read': s.book = arg as BookId; game.go('books'); break;
-    case 'pen': { const t = s.open && s.seen.includes(s.open) && (s.view !== 'songs' || game.songs.includes(s.open)) ? s.open : s.view === 'songs' ? game.songs[0] : s.seen[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
+    case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
     case 'put': { const n = s.pot.length; game.put(arg as ThingId); leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
-    case 'cross': game.cross(+arg); ring = game.done ? 'cured' : 'uncured'; if (game.done) game.s.view = 'over'; break;
-    case 'stay': s.troll = undefined; game.go('hut'); break;
+    case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog') sound.croak(s.said.over); if (s.said?.by === 'mountain' && !s.said.over) sound.play('hup', .8, .7); break;
+    case 'answer': game.answer(+arg); ring = s.said?.over ? 'cured' : s.guard?.shut ? 'uncured' : ''; leaf = 1; break;
+    case 'hat': game.questions(); break;
+    case 'on': s.said = undefined; if (game.done) game.go('over'); break;
+    case 'seen': game.go('map'); say = 'new-' + arg; leaf = 1; ring = 'charm'; break;
+    case 'buy': if (game.buy(arg as Region)) { say = 'new-' + arg; ring = 'charm'; } leaf = wasLeaf; break;
+    case 'whom': s.stall.at = +arg < 0 ? undefined : +arg; leaf = 1; break;
+    case 'serve': { const c = s.coins; game.serve(+arg); if (s.coins > c) ring = 'coins'; leaf = 1; break; }
+    case 'dinner': if (game.dinner()) ring = 'coins'; leaf = wasLeaf; break;
+    case 'stay': game.go('hut'); break;
     case 'theme': theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; document.body.dataset.theme = theme; try { localStorage.setItem('pica-theme', theme); } catch { /* private window */ } leaf = wasLeaf; draw(); return;
     case 'music': case 'effects': sound.toggle(what); leaf = wasLeaf; draw(); return;
     default: leaf = wasLeaf; return;

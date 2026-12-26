@@ -136,3 +136,25 @@ Text the player must read is always set in plain book type.
 
 - **The troll has a mother.** Two abbey things alone could end the trial on the first day. Behind the troll now sits his mother: she never falls for the same trick twice, does not sleep, and smells the invisible. Only *fly long* or *lift much* gets past her, and it has to be a different one from the trick used on her son.
 - **Bottles carry their ingredients, not their words.** The words would give the answer away.
+
+## The whole country
+
+The trial was fun, so the big map came. 6 regions, 24 objects, 24 words, 12 songs, 144 potions.
+
+| Region | Food | In the way | What helps |
+|---|---|---|---|
+| Abbey, troll quarry | crust, cheese | the troll, then his mother | see above |
+| Swamp of the Frog King | a spoon of flies | the King, afraid of being kissed into a prince | he is lonely, or too large |
+| Market of Halves | half a sausage | a guard with three questions | anything but "yes" |
+| Tower of the Collector of Names | an alphabet biscuit | the Collector | he has to forget, or the jars have to open |
+| Mount Hiccup | a red pepper | the mountain itself | what helps against any hiccup |
+
+- **Clouds** lie over what the doctor does not know. They lift when he gets past somebody, or when he buys the piece of the map.
+- **The stall.** At night he sells bottles in disguise. The right potion pays 4 coins, half right 2, anything else 1.
+  Coins buy pieces of the map (4, 6, 9, 12) and dinner for Pica (1). Money is a shortcut, never a wall.
+- **The guard** can be asked again at once, in another disguise.
+- **Words** to choose from are only those of open regions that are not in ink yet.
+- **No dead end.** The abbey needs only a crust, and every trip there brings food for all the other places. A test plays 39 careless games to the end.
+- **The end.** The mountain breathes, Doloresburg is saved, and they come up the hill with forks. There is cake on them.
+
+Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyond the bridge: `tools/art/east.py`.

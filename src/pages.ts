@@ -1,9 +1,11 @@
-import { isDo, DOES, HOWS, LEAVES, SONGS, THING_IDS, THINGS, type ThingId, type Word } from './words';
-import { potion, type Game, type View } from './game';
+import { HOWS, isDo, LEAVES, SONGS, THING_IDS, THINGS, thingsOf, type BookId, type Region, type ThingId, type Word } from './words';
+import { potion, type Mix } from './potions';
+import { BUYERS, FOODS, LAND, QUESTIONS, type Food, type Gate } from './world';
+import { type Game, type View } from './game';
 
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#f0ac00';
 const img = (n: string, w: number, alt = '', c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px" alt="${alt}" draggable="false">`;
-const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
 export const num = (n: number) => NUM[n] ?? String(n);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -14,19 +16,21 @@ export function ribbon(t: string, act: string, c: 'red' | 'blue' = 'red', off = 
 const head = (t: string, sub: string) => `<h1>${t}</h1><h2>${sub}</h2>`;
 /** What Pica says always comes with her picture. */
 const pica = (t: string) => `<div class="pica">${img('pica', 104, 'Pica')}<p>“${t}”</p></div>`;
+const coins = (n: number) => `${num(n)} ${n === 1 ? 'coin' : 'coins'}`;
 const mine = (t: string) => `<p class="mine">${t}</p>`;
 
 /** The word written at a thing: pencil while it is a guess, ink with a tick once the taste has proved it. */
 const tag = (g: Game, t: ThingId) => { const w = g.word(t), sure = g.s.sure.includes(t); return `<span class="tag ${sure ? 'sure' : w ? 'pen' : ''}">${sure ? '✓ ' : ''}${w ? w + (sure ? '' : ' ?') : '. . .'}</span>`; };
 function chips(g: Game, t: ThingId) {
   if (g.s.sure.includes(t)) return `<div class="orn" aria-hidden="true"></div><h2 class="big">✓ ${THINGS[t].word}</h2>`;
-  const row = (ws: Word[]) => ws.map(w => {
-    const on = g.word(t) === w, sure = g.s.sure.includes(t), gone = g.taken(w) && !on, at = THING_IDS.find(o => o !== t && g.s.guess[o] === w);
-    return `<button class="chip ${on ? (sure ? 'sure' : 'pen') : ''} ${gone ? 'gone' : ''}" data-act="pen:${w}" ${gone || sure ? 'disabled' : ''} aria-pressed="${on}">${img('word-' + w, 104)}<span>${w}</span>${at ? img('thing-' + at, 44, 'pencilled at the ' + short(at), 'at') : ''}</button>`;
+  const open = g.words, row = (ws: Word[]) => ws.map(w => {
+    const on = g.word(t) === w, at = THING_IDS.find(o => o !== t && g.s.guess[o] === w);
+    return `<button class="chip ${on ? 'pen' : ''}" data-act="pen:${w}" aria-pressed="${on}">${img('word-' + w.replace(' ', '-'), 104)}<span>${w}</span>${at ? img('thing-' + at, 44, 'pencilled at the ' + short(at), 'at') : ''}</button>`;
   }).join('');
-  return `<div class="chips"><b>it does</b><div>${row(DOES)}</div><b>or it is how</b><div>${row(HOWS)}</div></div>`;
+  const does = open.filter(isDo), hows = HOWS.filter(w => open.includes(w)), n = Math.max(does.length, hows.length);
+  return `<div class="chips ${n > 4 ? 'most' : ''}"><b>it does</b><div>${row(does)}</div><b>or it is how</b><div>${row(hows)}</div></div>`;
 }
-const SHORT: Record<ThingId, string> = { glasses: 'spectacles', nightcap: 'nightcap', candle: 'candle', rope: 'rope', feather: 'feather', tooth: 'tooth', comb: 'comb', boot: 'boot' };
+const SHORT: Record<ThingId, string> = { glasses: 'spectacles', nightcap: 'nightcap', candle: 'candle', rope: 'rope', feather: 'feather', tooth: 'tooth', comb: 'comb', boot: 'boot', pipe: 'pipe', sock: 'sock', slipper: 'slipper', jar: 'jar', knob: 'door knob', joke: 'joke', ladder: 'ladder', jack: 'box', hanky: 'handkerchief', leg: 'wooden leg', clock: 'clock', gloves: 'gloves', toast: 'toast', bellows: 'bellows', pocket: 'pocket', spur: 'spur' };
 const short = (t: ThingId) => SHORT[t];
 
 export interface Spread { left: string; right: string; wide?: string; nav: boolean; gold?: boolean }
@@ -44,7 +48,8 @@ export function spread(g: Game, saved: boolean, say = ''): Spread {
     case 'books': return books(g);
     case 'pot': return pot(g);
     case 'drink': return drink(g);
-    case 'bridge': return bridge(g);
+    case 'stall': return stall(g);
+    case 'road': return road(g);
     case 'over': return over(g);
   }
 }
@@ -54,25 +59,29 @@ const title = (saved: boolean): Spread => ({ nav: false, left: '', right: '', wi
 function how(): Spread {
   const row = (pic: string, w: number, t: string, p: string) => `<div class="how">${img(pic, w)}<p><b>${t}</b>${p}</p></div>`;
   return { nav: false,
-    left: `${head('How to Play', 'in the doctor’s own words')}${row('pica', 74, 'Feed her', 'A crust sends Pica to the abbey, cheese sends her to the quarry. She brings what she likes, not what I like.')}${row('song-candle-0', 190, 'Hear her sing', 'In every thing hides one word. Look where the song and my picture do not agree.')}${row('word-fly', 150, 'Guess the word', 'Pencil it in. It can be rubbed out as often as you like.')}`,
-    right: `<div class="gap"></div>${row('pot-bare', 160, 'Brew two', 'One word that does, and one that says how: fly and long, see and not. A sip tells the truth about both.')}${row('word-see', 150, 'Two right? Ink!', 'Then the words are certain, and her song turns to gold.')}${row('bridge', 190, 'Cross the bridge', 'Try the bottles on the troll. A wrong one costs nothing but dignity. There is always more bread.')}<div class="one">${ribbon('Back to the cover', 'go:title')}</div>` };
+    left: `${head('How to Play', 'in the doctor’s own words')}${row('pica', 74, 'Feed her', 'What she eats decides where she flies. A crust means the abbey, and there is always another crust.')}${row('song-candle-0', 190, 'Hear her sing', 'In every thing hides one word. Look where the song and my picture do not agree.')}${row('word-fly', 150, 'Guess the word', 'Pencil it in. It can be rubbed out as often as you like.')}`,
+    right: `<div class="gap"></div>${row('pot-bare', 150, 'Brew two', 'One word that does, and one that says how. A sip tells the truth about both.')}${row('word-see', 150, 'Two right? Ink!', 'Then the words are certain, and her song turns to gold.')}${row('bridge', 190, 'Take the road', 'Try the bottles on whoever is in the way. A wrong one costs nothing but dignity.')}${row('seal-stall', 150, 'Mind the stall', 'At night I sell what is left, in a hat. Coins buy her dinner, and pieces of the map.')}<div class="one">${ribbon('Back to the cover', 'go:title')}</div>` };
 }
 
 function letter(): Spread {
   return { nav: false,
     left: `${head('Out of Town', 'one of us is looking back')}<div class="scene">${img('road', 594, 'The doctor walks a lonely mountain road with a sack on a stick. Pica sits on his back and glares at the town behind them.')}</div><div class="txt">${pica('I was not thrown out. I left at the same time, in the same direction.')}</div>`,
-    right: `<h1>The Day After</h1><div class="txt"><p>They used forks. I had cured most of them, but “most” is a word that people hold against you.</p><p>So now I live on a mountain, in a hut with a hole in it, with a magpie called Pica. I feed her. She steals for me. I never asked her to, and she never asks me what I want.</p><p>I have found out one thing. <b>In everything she steals there hides one word.</b> Put two of them in a pot, one that <b>does</b> and one that says <b>how</b>, and you have a potion.</p><p>There is a bridge, and behind it a country where nobody knows my name. On the bridge there is a troll.</p></div><div class="two">${ribbon('Unroll the map', 'go:map')}</div>` };
+    right: `<h1>The Day After</h1><div class="txt"><p>The people of Doloresburg used forks. I had cured most of them, but “most” is a word that people hold against you.</p><p>So now I live on a mountain, in a hut with a hole in it, with a magpie called Pica. I feed her. She steals for me. I never asked her to, and she never asks me what I want.</p><p>I have found out one thing. <b>In everything she steals there hides one word.</b> Put two of them in a pot, one that <b>does</b> and one that says <b>how</b>, and you have a potion.</p><p>There is a bridge, and behind it a country where nobody knows my name. On the bridge there is a troll.</p></div><div class="two">${ribbon('Unroll the map', 'go:map')}</div>` };
 }
 
 /** Places on the big map: x, y, width and height on the sheet of 1420 by 930. */
-const SPOTS: [string, string, number, number, number, number][] = [['go:hut', 'Our hut', 515, 330, 150, 150], ['say:abbey', 'The abbey', 330, 440, 190, 170], ['say:quarry', 'The troll quarry', 600, 490, 180, 140], ['go:bridge', 'The bridge', 742, 395, 140, 110], ['say:town', 'The Town of Forks', 420, 670, 200, 160], ['say:sea', 'A sea serpent', 130, 780, 180, 150], ['say:swamp', 'Behind the clouds, near by', 1010, 420, 150, 110], ['say:tower', 'Behind the clouds, far north', 1210, 280, 150, 110], ['say:market', 'Behind the clouds, south', 1010, 660, 150, 110], ['say:fire', 'Behind the clouds, far south', 1240, 720, 150, 110]];
+const SPOTS: [string, string, number, number, number, number][] = [['go:hut', 'Our hut', 515, 330, 150, 150], ['say:abbey', 'The abbey', 330, 440, 190, 170], ['say:quarry', 'The troll quarry', 600, 490, 180, 140], ['go:road', 'The bridge', 742, 395, 140, 110], ['say:town', 'Doloresburg', 420, 670, 200, 160], ['say:sea', 'A sea serpent', 130, 780, 180, 150], ['say:swamp', 'the Frog King’s swamp', 975, 415, 200, 150], ['say:tower', 'the Collector’s tower', 1205, 270, 170, 210], ['say:market', 'the Market of Halves', 1020, 680, 210, 150], ['say:fire', 'Mount Hiccup', 1240, 710, 200, 180]];
 const REMARK: Record<string, string> = {
-  abbey: 'Pica flies there for a crust of bread. They pray, they sleep, they leave things lying about.', quarry: 'Pica flies there for a piece of cheese. Dwarfs dig, trolls lose teeth.', town: 'No. Never again. They still have the forks.', sea: 'I drew it because the corner was empty. Then it moved.',
-  swamp: 'Four coins for this piece of the map. They kept my purse. Across the bridge I could look for myself.', tower: 'Nine coins. For nine coins I would want to know my own way home as well.', market: 'Six coins. I hear music through the clouds, and somebody haggling.', fire: 'Twelve coins, and the paper is warm. I am not sure I want to know.',
-  open: 'So that is what was behind it. It croaks. This is as far as the trial goes.', '': 'What I know, I drew myself. The clouds lift for those who go there, or for those who pay.',
+  abbey: 'Pica flies there for a crust of bread. They pray, they sleep, they leave things lying about.', quarry: 'Pica flies there for a piece of cheese. Dwarfs dig, trolls lose teeth.', town: 'The town of forks. On other maps it is called Doloresburg. No. Never again.', sea: 'I drew it because the corner was empty. Then it moved.',
+  swamp: 'Four hundred frogs and one King, who is afraid of being kissed. She flies there for a spoon of flies.', market: 'Everything here is sold in halves, and nobody asks where the other half is. She flies there for half a sausage.', tower: 'He collects names, and keeps them in jars. She flies there for an alphabet biscuit.', fire: 'It has had the hiccups since the spring. She flies there for a red pepper, and comes back quickly.',
+  '': 'What I know, I drew myself. The clouds lift for those who go there, or for those who pay.',
 };
+const CLOUDED: Partial<Record<Region, string>> = { swamp: 'Under these clouds something croaks.', market: 'I hear music through the clouds, and somebody haggling.', tower: 'Under these clouds it is very quiet, and somebody is counting.', fire: 'The paper is warm here. I am not sure I want to know.' };
 function map(g: Game, say: string): Spread {
-  const past = g.s.crossed, half = (r: boolean) => `<div class="sheet">${img(past ? 'map-swamp' : 'map-start', 1420, r ? '' : 'The big map. The west is drawn, the east lies under clouds.')}${SPOTS.map(([a, n, x, y, w, h]) => `<button data-act="${past && a === 'say:swamp' ? 'say:open' : a}" aria-label="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('')}</div><p class="remark">${REMARK[say]}</p>`;
+  const s = g.s, fresh = say.startsWith('new-') ? say.slice(4) as Region : undefined, at = (fresh ?? say) as Region, shut = CLOUDED[at] && !s.lands.includes(at), price = shut ? LAND[at].price : 0;
+  const text = fresh ? `<span>The clouds are gone. ${REMARK[fresh]}</span>` : shut ? `<span>${CLOUDED[at]} The piece costs ${coins(price)}. I have ${coins(s.coins)}.</span>${s.coins >= price ? `<button class="buy" data-act="buy:${at}">Buy it</button>` : ''}` : `<span>${REMARK[say] ?? REMARK['']}</span>`;
+  const veils = (Object.keys(CLOUDED) as Region[]).filter(r => !s.lands.includes(r) || r === fresh).map(r => `<img class="veil ${r === fresh ? 'lifts' : ''}" src="./art/veil-${r}.webp" alt="" draggable="false">`).join('');
+  const half = (right: boolean) => `<div class="sheet">${img('map-open', 1420, right ? '' : 'The big map')}${veils}${SPOTS.map(([a, n, x, y, w, h]) => `<button data-act="${a}" aria-label="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('')}</div><div class="remark">${text}</div>`;
   return { nav: true, left: half(false), right: half(true) };
 }
 
@@ -83,23 +92,30 @@ function hut(g: Game): Spread {
     left: `${head('The Hut', `day ${num(s.day)} on the mountain`)}<div class="hut">${img('hut', 600, 'The doctor in his hut, rain in the window')}${img('pica', 92, 'Pica on her perch', 'perch')}</div><div class="txt">${pica(say)}</div>`,
     right: `${head(full ? 'She Has Eaten' : 'Feed the Magpie', full ? 'nothing more will be stolen today' : 'what she eats decides where she flies')}<button class="map" data-act="go:map" aria-label="Open the big map">${img('map-known', 594, 'A map of what I know: our hut, the abbey, the troll quarry and the bridge')}</button>${full
       ? `<div class="txt"><p>${nothing(g) ? 'The shelf is empty, and so am I. Better sleep.' : 'I can still read, think and brew. When I am done, the night will do the rest.'}</p></div><div class="one">${ribbon('Sleep', 'sleep', 'blue')}</div>`
-      : `<div class="foods">${food('crust', 'A crust of bread', 'she flies to the abbey', 'there is always another crust', g.can('crust'))}${food('cheese', 'A piece of cheese', 'she flies to the quarry', s.cheese ? `I have ${num(s.cheese)}` : 'none left. The abbey has cheese.', g.can('cheese'))}</div>`}` };
+      : `<div class="foods ${s.lands.length > 2 ? 'six' : ''}">${FOODS.filter(f => s.lands.includes(g.region(f))).map(f => food(g, f)).join('')}</div>`}` };
 }
 const nothing = (g: Game) => Object.values(g.s.bag).reduce((a, b) => a + b!, 0) < 2;
-const FOOD = { crust: `<path d="M8 44C4 18 34 6 58 12C84 16 88 36 80 50C60 60 26 60 8 44Z" fill="#c9822e"/><path d="M26 22l8 14M44 18l8 16M62 20l6 14" fill="none"/>`, cheese: `<path d="M6 40L62 8L84 28V54H6Z" fill="#ffc81f"/><path d="M6 40L84 28" fill="none"/><circle cx="30" cy="46" r="5" fill="#d98a00"/><circle cx="62" cy="42" r="6" fill="#d98a00"/>` };
-const food = (f: 'crust' | 'cheese', n: string, to: string, left: string, can: boolean) => `<button class="food" data-act="feed:${f}" ${can ? '' : 'disabled'}><svg viewBox="0 0 92 64" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${FOOD[f]}</svg><span><b>${n}</b>${to}<br><i>${left}</i></span></button>`;
+const FOOD: Record<Food, string> = { crust: `<path d="M8 44C4 18 34 6 58 12C84 16 88 36 80 50C60 60 26 60 8 44Z" fill="#c9822e"/><path d="M26 22l8 14M44 18l8 16M62 20l6 14" fill="none"/>`, cheese: `<path d="M6 40L62 8L84 28V54H6Z" fill="#ffc81f"/><path d="M6 40L84 28" fill="none"/><circle cx="30" cy="46" r="5" fill="#d98a00"/><circle cx="62" cy="42" r="6" fill="#d98a00"/>`,
+  flies: `<path d="M86 18L52 34" fill="none" stroke-width="9"/><ellipse cx="34" cy="40" rx="28" ry="17" fill="#c9d2ea"/><circle cx="26" cy="34" r="7" fill="#1d120a"/><circle cx="42" cy="38" r="7" fill="#1d120a"/><circle cx="30" cy="46" r="6" fill="#1d120a"/><path d="M22 26l-8-8M30 26l4-10M46 30l8-6" fill="none"/>`, sausage: `<path d="M10 22C28 34 46 36 66 26L80 48C54 64 18 60 4 42C0 32 4 22 10 22Z" fill="#b3130c"/><path d="M66 26C76 26 84 38 80 48C72 48 64 36 66 26Z" fill="#ff9fb0"/><path d="M20 36l10 12M38 40l8 12" fill="none" stroke="#fff4d6"/>`,
+  biscuit: `<path d="M20 8H72V56H20Z" fill="#e0a24a"/><path d="M32 46L46 16L60 46M37 36H55" fill="none" stroke-width="7"/><circle cx="27" cy="15" r="2"/><circle cx="65" cy="15" r="2"/><circle cx="27" cy="49" r="2"/><circle cx="65" cy="49" r="2"/>`, pepper: `<path d="M22 14C44 8 58 20 60 32C62 44 74 48 86 50C66 62 34 58 24 42C18 32 16 20 22 14Z" fill="#e0190f"/><path d="M22 16C14 14 8 8 6 4" fill="none" stroke="#1f7a35" stroke-width="8"/><path d="M34 22C40 28 42 34 46 40" fill="none" stroke="#fff4d6"/>` };
+const food = (g: Game, f: Food) => { const L = LAND[g.region(f)], n = g.s.food[f] ?? 0; return `<button class="food" data-act="feed:${f}" ${g.can(f) ? '' : 'disabled'}><svg viewBox="0 0 92 64" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${FOOD[f]}</svg><span><b>${L.dish}</b>${g.s.lands.length > 2 ? '' : 'she flies '}${L.to}<br><i>${f === 'crust' ? 'always another crust' : n ? `I have ${num(n)}` : 'none left'}</i></span></button>`; };
 
+const list = (a: string[]) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function caught(g: Game): Spread {
   const c = g.s.catch, fresh = c.things.filter(t => SONGS[t] && !g.s.sure.includes(t));
   return { nav: true,
-    left: `${head('Pica Is Back', c.region === 'abbey' ? 'from the abbey, smelling of incense' : 'from the quarry, black with coal')}${img('pica-fly', 470, 'Pica flying', 'mid fly')}<div class="txt">${pica(c.region === 'abbey' ? 'Do not thank me. They were asleep. It was hardly even stealing.' : 'Do not thank me. It was dark, it was deep, and somebody there hums.')}${c.cheese ? '<p>Under her wing: <b>a piece of cheese</b>. She looks at it as if I had stolen it from her.</p>' : ''}${c.leaf ? `<p>And stuck to her foot: <b>a page out of a book</b>.</p>` : ''}</div>`,
+    left: `${head('Pica Is Back', LAND[c.region].from)}${img('pica-fly', 470, 'Pica flying', 'mid fly')}<div class="txt">${pica(LAND[c.region].proud)}${c.more.length ? `<p>Under her wing: <b>${list(c.more.map(f => LAND[g.region(f)].dish.toLowerCase()))}</b>. She looks at ${c.more.length > 1 ? 'them' : 'it'} as if I had stolen ${c.more.length > 1 ? 'them' : 'it'} from her.</p>` : ''}${c.leaf ? `<p>And stuck to her foot: <b>a page out of a book</b>.</p>` : ''}</div>`,
     right: `${head('On the Table', 'enough of each for two brews')}<div class="loot">${c.things.map(t => `<button class="got" data-act="look:${t}">${img('thing-' + t, 168)}<span><b>${THINGS[t].name}</b>“${THINGS[t].proud}”<br><i>${fresh.includes(t) ? 'she sings about this one' : 'look closer'}</i></span></button>`).join('')}</div><div class="two">${fresh.length ? ribbon('Hear her sing', 'song:' + fresh[0]) : ''}${c.leaf ? ribbon('Read the page', 'read:' + c.leaf, 'blue') : ''}${!fresh.length && !c.leaf ? ribbon('To the table', 'look:' + c.things[0]) : ''}</div>` };
 }
 
+/** The things lie on three shelves of eight. */
+const SHELVES: [string, Region[]][] = [['near', ['abbey', 'quarry']], ['over the bridge', ['swamp', 'market']], ['far away', ['tower', 'fire']]];
+const shelfOf = (g: Game) => Math.min(g.s.shelf ?? 0, SHELVES.length - 1);
+const tabs = (g: Game) => g.s.lands.length < 3 ? '' : `<div class="tabs">${SHELVES.map(([n, r], i) => r.some(x => g.s.lands.includes(x)) ? `<button data-act="shelf:${i}" class="${i === shelfOf(g) ? 'on' : ''}">${n}</button>` : '').join('')}</div>`;
 function table(g: Game): Spread {
   const s = g.s, t = s.open && s.seen.includes(s.open) ? s.open : s.seen[0];
-  const grid = THING_IDS.map(k => s.seen.includes(k) ? `<button class="cell ${k === t ? 'on' : ''}" data-act="look:${k}" aria-label="${THINGS[k].name}">${img('thing-' + k, 118)}${tag(g, k)}</button>` : `<div class="cell none"><u>?</u><span class="tag">not yet stolen</span></div>`).join('');
-  const left = `${head('The Table', 'eight things, eight words')}<div class="grid">${grid}</div>${mine(!t ? 'Nothing here yet. She has to eat first.' : s.sure.length === 8 ? 'All eight. I shall never get bored again, or sleep.' : 'Pencil is a guess. When two guesses are right in one pot, I write them in ink.')}`;
+  const shelf = SHELVES[shelfOf(g)][1].flatMap(thingsOf), grid = shelf.map(k => s.seen.includes(k) ? `<button class="cell ${k === t ? 'on' : ''}" data-act="look:${k}" aria-label="${THINGS[k].name}">${img('thing-' + k, 118)}${tag(g, k)}</button>` : `<div class="cell none"><u>?</u><span class="tag">not yet stolen</span></div>`).join('');
+  const left = `${head('The Table', 'in every thing hides one word')}${tabs(g)}<div class="grid">${grid}</div>${mine(!t ? 'Nothing here yet. She has to eat first.' : s.sure.length === THING_IDS.length ? 'All twenty-four. I shall never get bored again, or sleep.' : 'Pencil is a guess. When two guesses are right in one pot, I write them in ink.')}`;
   if (!t) return { nav: true, left, right: `${head('Nothing', 'and a good deal of it')}<div class="one low">${ribbon('Feed the magpie', 'go:hut')}</div>` };
   const T = THINGS[t], sure = s.sure.includes(t);
   return { nav: true, left, right: `${head(T.name, sure ? 'I know what it says' : 'which word is hiding in it?')}${img('thing-' + t, 150, '', 'mid')}<div class="txt"><p>${T.look}</p>${pica(T.proud)}</div>${chips(g, t)}${SONGS[t] ? `<div class="one">${ribbon('Her song about it', 'song:' + t, 'blue')}</div>` : ''}` };
@@ -118,17 +134,17 @@ function songs(g: Game): Spread {
 function books(g: Game): Spread {
   const s = g.s, b = s.book && s.leaves.includes(s.book) ? s.book : s.leaves[0];
   if (!b) return { nav: true, left: head('The Books', 'they burned most of them'), right: `<div class="txt low"><p>I saved none. But the wind up here is full of loose pages, and so are Pica’s feet.</p><p>Perhaps tomorrow.</p></div>` };
-  const L = LEAVES[b], other = s.leaves.find(o => o !== b);
+  const L = LEAVES[b], other: BookId | undefined = s.leaves.length > 1 ? s.leaves[(s.leaves.indexOf(b) + 1) % s.leaves.length] : undefined;
   return { nav: true, left: `${head(L.title, L.author)}<div class="plate">${img(b, 540, `A drawing from ${L.title}`)}</div>${mine('My note on the author: ' + L.about + '.')}`,
-    right: `<div class="txt book-text">${L.text.map(p => `<p>${p}</p>`).join('')}</div><div class="orn" aria-hidden="true"></div>${mine(L.note)}${other ? `<div class="one">${ribbon('The other page', 'read:' + other, 'blue')}</div>` : ''}` };
+    right: `<div class="txt book-text">${L.text.map(p => `<p>${p}</p>`).join('')}</div><div class="orn" aria-hidden="true"></div>${mine(L.note)}${other ? `<div class="one">${ribbon('Another page', 'read:' + other, 'blue')}</div>` : ''}` };
 }
 
 function pot(g: Game): Spread {
-  const s = g.s, have = THING_IDS.filter(t => s.seen.includes(t)), [a, b] = s.pot, w = s.pot.map(t => g.word(t));
+  const s = g.s, have = SHELVES[shelfOf(g)][1].flatMap(thingsOf).filter(t => s.seen.includes(t)), [a, b] = s.pot, w = s.pot.map(t => g.word(t));
   const hint = !a ? 'Two things go in: one that does, and one that says how.' : !b ? `${cap(short(a))}. And what else?` : w[0] && w[1] ? (isDo(w[0]) === isDo(w[1]) ? 'If my pencil is right, these are the same kind of word, and I am making soup.' : `If my pencil is right, this will say <b>${isDo(w[0]) ? w[0] + ' ' + w[1] : w[1] + ' ' + w[0]}</b>.`) : 'I have not guessed both words yet. I could think first. I could also just drink it.';
   return { nav: true,
     left: `${head('The Cauldron', 'two things, one sentence')}<div class="potbox">${img('pot-bare', 476, 'A cauldron over a fire')}${s.pot.map((t, i) => `<button class="in i${i}" data-act="put:${t}" aria-label="Take out the ${short(t)}">${img('thing-' + t, 158)}</button>`).join('')}</div>${mine(hint)}<div class="one tight">${ribbon('Boil it and taste', 'brew', 'red', s.pot.length < 2)}</div>`,
-    right: `${head('What There Is', 'touch a thing to put it in')}${have.length ? `<div class="grid shelf">${have.map(t => { const n = s.bag[t] ?? 0, on = s.pot.includes(t); return `<button class="cell ${on ? 'on' : ''}" data-act="put:${t}" ${!on && (n < 1 || s.pot.length > 1) ? 'disabled' : ''} aria-label="${THINGS[t].name}, ${n} left">${img('thing-' + t, 118)}<em>${n ? '×' + n : 'gone'}</em>${tag(g, t)}</button>`; }).join('')}</div>` : `<div class="txt"><p>Nothing yet. She has to eat first.</p></div>`}${s.bottles.length ? `<p class="mine">On the shelf: ${s.bottles.map(p => potion(p).name).join(', ')}.</p>` : ''}${nothing(g) && have.length ? `<div class="one">${ribbon(s.flown ? 'Sleep' : 'Feed the magpie', s.flown ? 'sleep' : 'go:hut', 'blue')}</div>` : ''}` };
+    right: `${head('What There Is', 'touch a thing to put it in')}${tabs(g)}${have.length ? `<div class="grid shelf">${have.map(t => { const n = s.bag[t] ?? 0, on = s.pot.includes(t); return `<button class="cell ${on ? 'on' : ''}" data-act="put:${t}" ${!on && (n < 1 || s.pot.length > 1) ? 'disabled' : ''} aria-label="${THINGS[t].name}, ${n} left">${img('thing-' + t, 118)}<em>${n ? '×' + n : 'gone'}</em>${tag(g, t)}</button>`; }).join('')}</div>` : `<div class="txt"><p>Nothing yet. She has to eat first.</p></div>`}${s.bottles.length ? `<p class="mine">${cap(num(s.bottles.length))} ${s.bottles.length === 1 ? 'bottle stands' : 'bottles stand'} on the shelf.</p>` : ''}${nothing(g) && have.length ? `<div class="one">${ribbon(s.flown ? 'Sleep' : 'Feed the magpie', s.flown ? 'sleep' : 'go:hut', 'blue')}</div>` : ''}` };
 }
 
 function drink(g: Game): Spread {
@@ -137,25 +153,59 @@ function drink(g: Game): Spread {
   const verdict = P && both ? (r.news.length ? 'Both words were right. I write them in ink, and I do not even need to pretend I knew.' : 'As I knew it would.') : r.pencilled < 2 ? 'I had not guessed both words. But the drink has told me both. What did it do to me, and how?' : r.right === 1 ? 'One of my two words is right, and one is not. What did it do to me, and how?' : P ? 'Neither of my words is right. The drink is, though. What did it do to me, and how?' : 'My pencil was wrong about this one.';
   return { nav: true, gold: both && !!P,
     left: `${head(P ? P.name : 'Soup', P ? 'a new bottle for the shelf' : 'a new spoon for the sink')}${P ? img('bottle', 400, 'A bottle', 'mid') : img('pot-bare', 380, 'A cauldron of soup', 'mid')}<div class="txt"><p>${P ? P.taste : r.soup}</p></div>`,
-    right: `${head('What I Learned', 'by drinking it, like a fool')}<div class="pair">${r.pair.map(t => `<button class="cell ${s.sure.includes(t) ? 'ink' : ''}" data-act="look:${t}" aria-label="${THINGS[t].name}">${img('thing-' + t, 190)}${tag(g, t)}</button>`).join('<b>+</b>')}</div>${mine(verdict)}<div class="txt">${pica(P ? (both ? 'I could have told you. I did tell you. I sang it.' : 'You are drinking things again. Somebody should watch you. Not me.') : 'I bring you wonders, and you make soup.')}</div><div class="two">${both && P ? ribbon('Brew again', 'go:pot', 'blue') : ribbon('Mend my guess', 'look:' + (r.pair.find(t => !s.sure.includes(t)) ?? r.pair[0]))}${P ? ribbon('To the bridge', 'go:bridge', both ? 'red' : 'blue') : ribbon('Back to the pot', 'go:pot', 'blue')}</div>` };
+    right: `${head('What I Learned', 'by drinking it, like a fool')}<div class="pair">${r.pair.map(t => `<button class="cell ${s.sure.includes(t) ? 'ink' : ''}" data-act="look:${t}" aria-label="${THINGS[t].name}">${img('thing-' + t, 190)}${tag(g, t)}</button>`).join('<b>+</b>')}</div>${mine(verdict)}<div class="txt">${pica(P ? (both ? 'I could have told you. I did tell you. I sang it.' : 'You are drinking things again. Somebody should watch you. Not me.') : 'I bring you wonders, and you make soup.')}</div><div class="two">${both && P ? ribbon('Brew again', 'go:pot', 'blue') : ribbon('Mend my guess', 'look:' + (r.pair.find(t => !s.sure.includes(t)) ?? r.pair[0]))}${P ? ribbon('Take the road', 'go:road', both ? 'red' : 'blue') : ribbon('Back to the pot', 'go:pot', 'blue')}</div>` };
 }
 
 /** What is in a bottle is written on it. What it says, he has to remember himself. */
-const inside = (p: { does: Word; how: Word }) => THING_IDS.filter(t => THINGS[t].word === p.does || THINGS[t].word === p.how).map(short).join(' and ');
-function bridge(g: Game): Spread {
-  const s = g.s, mum = !!s.past, just = mum && !!s.troll && s.troll.text === potion(s.past!).troll, bad = s.troll && !just;
-  return { nav: true,
-    left: `${head(mum ? 'His Mother' : 'The Bridge', mum ? 'she sat behind him all the time' : 'and what sits on it')}<div class="scene">${img(mum ? 'bridge-mother' : 'bridge', 594, mum ? 'A bigger troll in a headscarf, with a rolling pin' : 'A troll on a stone bridge at night')}</div><div class="txt"><p>${bad || just ? s.troll!.text : mum ? 'The troll is dealt with. She is not. She has a rolling pin, nine sons, and all evening.' : 'He has sat here for a week without sleeping. He is not a bad troll. He is a tired troll, he is very large, and he is in the way.'}</p>${bad ? '' : pica(mum ? 'Now there is a woman I could work with.' : 'Ask him nicely. I will watch from over here. From very over here.')}</div>`,
-    right: `${head(bad ? 'That Did Not Help' : just ? 'One Down' : 'What Would Help?', bad ? 'the bottle is empty, the bridge is not' : mum ? 'she will not fall for the same trick' : 'more than one thing would')}${s.bottles.length ? `<div class="bottles">${s.bottles.map((p, i) => `<button class="bot" data-act="cross:${i}">${img('bottle', 78)}<span><b>${potion(p).name}</b><i>${inside(p)}</i></span></button>`).join('')}</div>` : `<div class="txt low"><p>I have no bottle with me. I could throw my hat at him. I like my hat.</p></div><div class="one">${ribbon('To the cauldron', 'go:pot')}</div>`}` };
+const inside = (p: Mix) => THING_IDS.filter(t => THINGS[t].word === p.does || THINGS[t].word === p.how).map(short).join(' and ');
+/** Equal bottles stand behind one another. */
+function bottles(g: Game, act: string) {
+  const rows = new Map<string, { i: number; n: number; p: Mix }>(); g.s.bottles.forEach((p, i) => { const k = p.does + p.how, r = rows.get(k); if (r) r.n++; else rows.set(k, { i, n: 1, p }); });
+  return `<div class="bottles ${rows.size > 5 ? 'two-up' : ''}">${[...rows.values()].map(({ i, n, p }) => `<button class="bot" data-act="${act}:${i}">${img('bottle', 78)}<span><b>${potion(p).name}${n > 1 ? ` ×${n}` : ''}</b><i>${inside(p)}</i></span></button>`).join('')}</div>`;
+}
+
+interface Place { name: string; sub: string; pic: string; alt: string; idle: string; pica: string; hint: string; bare: string }
+const PLACE: Record<Gate, Place> = {
+  troll: { name: 'The Bridge', sub: 'and what sits on it', pic: 'bridge', alt: 'A troll on a stone bridge at night', idle: 'He has sat here for a week without sleeping. He is not a bad troll. He is a tired troll, he is very large, and he is in the way.', pica: 'Ask him nicely. I will watch from over here. From very over here.', hint: 'more than one thing would', bare: 'I have no bottle with me. I could throw my hat at him. I like my hat.' },
+  mother: { name: 'His Mother', sub: 'she sat behind him all the time', pic: 'bridge-mother', alt: 'A bigger troll in a headscarf, with a rolling pin', idle: 'The troll is dealt with. She is not. She has a rolling pin, nine sons, and all evening.', pica: 'Now there is a woman I could work with.', hint: 'she will not fall for the same trick', bare: 'I have no bottle with me. She has a rolling pin with her.' },
+  frog: { name: 'The Frog King', sub: 'who does not wish to be kissed', pic: 'frog', alt: 'A frog with a crown on a throne, hiding behind a lily leaf', idle: 'The gate to the east is behind his throne. “Not one step nearer,” says the King. “I know what you want. They all want it. I will not be a prince. I have seen their shoes.”', pica: 'I would not kiss him either. I would not kiss anybody. I have a beak.', hint: 'he is afraid, and he is lonely', bare: 'I have no bottle with me, and I am not going to kiss him.' },
+  guard: { name: 'The Gate', sub: 'three questions, and a very thorough man', pic: 'guard-0', alt: 'The doctor in disguise before a guard who holds up his picture', idle: 'The tower is behind this gate. I am wearing something, so that nobody knows me. The guard is holding a poster. It is a good likeness.', pica: 'Say nothing. Or say something. But do not say yes.', hint: '', bare: '' },
+  collector: { name: 'The Collector', sub: 'of names', pic: 'collector', alt: 'An old man among shelves of jars, each with a name in it, holding an empty one', idle: '“And you are?” says the Collector, and unscrews an empty jar. I would tell him, to get past. But I have not used it for years, and I cannot find it. He is prepared to wait.', pica: 'He may have mine. I have several.', hint: 'he never forgets, and nothing gets out', bare: 'I have no bottle with me. He has ten thousand.' },
+  mountain: { name: 'Mount Hiccup', sub: 'the patient', pic: 'mountain', alt: 'A frightened mountain with fire on its head says Hup. A little town lies at its foot.', idle: 'HUP. It has had this since the spring. The last piece flew right over Doloresburg. They live underneath, all of them, with their forks. I could go home now. HUP. Oh, sit still.', pica: 'They would not do it for you. I am only saying it once.', hint: 'it is a hiccup, only larger', bare: 'I have no bottle with me. I can hold its hand. It has no hand.' },
+};
+function road(g: Game): Spread {
+  const s = g.s, said = s.said, gate = said?.by ?? g.gate; if (!gate) return over(g); const p = PLACE[gate], won = said?.over, pic = gate === 'guard' ? `guard-${s.disguise}` : won && gate === 'mountain' ? 'mountain-calm' : p.pic;
+  const left = `${head(p.name, p.sub)}<div class="scene">${img(pic, 594, p.alt)}</div><div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
+  if (won) return { nav: false, gold: true, left, right: `${head(gate === 'mountain' ? 'Nobody Says Hup' : gate === 'troll' ? 'One Down' : 'The Way Is Open', gate === 'troll' ? 'but who is that behind him?' : 'I do not know which of us is more surprised')}${gate === 'guard' ? `<div class="txt"><p>${said.text}</p></div>` : ''}${said.lifted ? img('seal-' + SIGN[said.lifted], 300, '', 'mid') + mine(`The clouds are gone over ${LAND[said.lifted].to.slice(3)}. Pica could fly there now, if somebody gave her ${LAND[said.lifted].dish.toLowerCase()}. I have one.`) : `<div class="txt low">${pica(gate === 'mountain' ? 'It is so quiet. I do not like it. I do like it.' : 'I have seen better. I have done better. Go on.')}</div>`}<div class="two">${gate === 'mountain' ? ribbon('Listen', 'on') : `${said.lifted ? ribbon('See the map', 'seen:' + said.lifted, 'blue') : ''}${ribbon('Go on', 'on')}`}</div>` };
+  if (gate === 'guard') {
+    const q = s.guard; if (!q) return { nav: true, left, right: '' };
+    if (q.shut) return { nav: true, left, right: `${head('The Hatch Is Shut', 'that was not it')}<div class="txt"><p>${q.reply}</p>${pica('One thing. I told you one thing.')}</div><div class="one">${ribbon('Another disguise', 'hat')}</div>` };
+    const Q = QUESTIONS[q.ask[q.at]];
+    return { nav: true, left, right: `${head(`The ${['First', 'Second', 'Third'][q.at]} Question`, 'he reads it from a list')}<div class="txt">${q.reply ? `<p>${q.reply}</p>` : ''}<p class="ask-me">“${Q.ask}”</p></div><div class="answers">${Q.answers.map((a, i) => `<button class="food" data-act="answer:${i}"><span><b>${a.say}</b></span></button>`).join('')}</div>` };
+  }
+  return { nav: true, left, right: `${head(said ? 'That Did Not Help' : 'What Would Help?', said ? 'the bottle is empty, the way is not' : p.hint)}${s.bottles.length ? bottles(g, 'hand') : `<div class="txt low"><p>${p.bare}</p></div><div class="one">${ribbon('To the cauldron', 'go:pot')}</div>`}` };
+}
+/** The seal that stands for a country. */
+const SIGN: Record<Region, string> = { abbey: 'books', quarry: 'thing', swamp: 'frog', market: 'stall', tower: 'collector', fire: 'mountain' };
+
+function stall(g: Game): Spread {
+  const s = g.s, S = s.stall, where = s.lands.includes('market') ? 'at the Market of Halves, by night' : 'in a village where nobody asks, by night', at = S.at, left = S.done.filter(d => !d).length;
+  const l = `${head('Not a Doctor', where)}<div class="scene">${img(`stall-${s.day % 3}`, 594, 'The doctor in disguise behind a stall with bottles. The sign says: Not a Doctor.')}</div>${mine(`In my shoe: ${coins(s.coins)}.`)}<div class="txt">${pica(!s.bottles.length ? 'You have nothing to sell. You have a hat. Sell the hat.' : left ? 'If anybody asks, I am a hat.' : 'That was everybody. Count it again. I like the noise.')}</div>`;
+  if (at !== undefined && !S.done[at]) { const c = BUYERS[S.who[at]]; return { nav: true, left: l, right: `${head(c.who, 'needs something')}<div class="txt"><p class="ask-me">“${c.say}”</p></div>${s.bottles.length ? bottles(g, 'serve') : `<div class="txt low"><p>I have no bottle left.</p></div>`}<div class="one">${ribbon('Next, please', 'whom:-1', 'blue')}</div>` }; }
+  return { nav: true, left: l, right: `${head('Who Is It Tonight?', 'the right thing is worth four coins, half of it two')}<div class="loot">${S.who.map((w, i) => { const c = BUYERS[w], d = S.done[i]; return d ? `<div class="got paid"><span><b>${c.who}</b>${d.text}</span><em>+${d.pay}</em></div>` : `<button class="got" data-act="whom:${i}"><span><b>${c.who}</b>“${c.say}”</span></button>`; }).join('')}</div><div class="two">${ribbon('A dinner for Pica: 1 coin', 'dinner', 'blue', s.coins < 1 || !FOODS.some(f => f !== 'crust' && s.lands.includes(g.region(f)) && (s.food[f] ?? 0) < 6))}${s.bottles.length ? '' : ribbon('To the cauldron', 'go:pot')}</div>` };
 }
 
 function over(g: Game): Spread {
-  const s = g.s, w = s.wit.length, praise = w >= 6 ? 'Pica says nothing at all. It is the highest praise there is.' : w >= 3 ? 'Pica says I am less slow than I look.' : 'The rest I drank. My tongue is green.';
+  const s = g.s, w = s.wit.length, praise = w >= 18 ? 'Pica says nothing at all. It is the highest praise there is.' : w >= 9 ? 'Pica says I am less slow than I look.' : 'The rest I drank. My tongue is still green.';
   return { nav: false, gold: true,
-    left: `${head('Over the Bridge', `on day ${num(s.day)}`)}<div class="scene">${img('bridge-over', 594, 'The doctor and Pica on the far side, in the sun')}</div><div class="txt"><p>${s.troll?.text ?? ''}</p></div>`,
-    right: `<h1>The Map Goes On</h1><div class="txt"><p>I brewed <b>${num(s.tries)}</b> ${s.tries === 1 ? 'time' : 'times'}, and I know <b>${num(s.sure.length)}</b> of her eight words for certain.</p><p><b>${cap(num(w))}</b> of them I had right before I drank. ${praise}</p></div>${img('map-swamp', 560, 'The big map: the clouds over the swamp are gone', 'mid')}<div class="txt">${pica('One cloud less. I am hungry.')}</div><div class="two">${ribbon('Stay a while', 'stay', 'blue')}${ribbon('Begin again', 'fresh')}</div>` };
+    left: `${head('The Forks', `day ${num(s.day)}, towards evening`)}<div class="scene">${img('feast', 594, 'The people of Doloresburg come up the hill with their forks. There is cake on them.')}</div><div class="txt"><p>In the evening they came up the hill, all of them, with the forks. I had my hand on my hat. Then I saw what was on the forks.</p><p>It was cake.</p></div>`,
+    right: `<h1>Cured</h1><div class="txt"><p>So there it is in ink: one mountain. I had cured most people. I had never cured one all the way.</p><p>They asked me to come back. I said I would think about it. I live on a hill, in a hut with a hole in it. The hole looks out on a mountain that breathes.</p></div>${mine(`I brewed ${num(s.tries)} times, and know ${num(s.sure.length)} of her twenty-four words. ${w ? cap(num(w)) : 'None'} of them I had right before I drank. ${praise}`)}<div class="txt">${pica('They asked for my name as well. I told them. It is the first time that somebody wrote it down. … I am hungry.')}</div><div class="two">${ribbon('Stay a while', 'stay', 'blue')}${ribbon('Begin again', 'fresh')}</div>` };
 }
 
-/** The name of every chapter, for the leaf with its seal. */
-export const CHAPTER: Partial<Record<View, string>> = { how: 'How to Play', letter: 'The Day After', map: 'The Map', hut: 'The Hut', catch: 'Pica Is Back', thing: 'The Table', songs: 'Her Songs', books: 'The Books', pot: 'The Cauldron', drink: 'A Sip', bridge: 'The Bridge', over: 'Over the Bridge' };
-export const NAV: [View, string, View[]][] = [['map', 'the map', ['map']], ['hut', 'the hut', ['hut', 'catch']], ['thing', 'the table', ['thing']], ['songs', 'her songs', ['songs']], ['books', 'the books', ['books']], ['pot', 'the cauldron', ['pot', 'drink']], ['bridge', 'the bridge', ['bridge']]];
+/** The name of every chapter and its seal, for the leaf that falls before it opens. */
+const CHAPTER: Partial<Record<View, string>> = { how: 'How to Play', letter: 'The Day After', map: 'The Map', hut: 'The Hut', catch: 'Pica Is Back', thing: 'The Table', songs: 'Her Songs', books: 'The Books', pot: 'The Cauldron', drink: 'A Sip', stall: 'The Stall', over: 'The Forks' };
+export function chapter(g: Game): { pic: string; name: string } | undefined {
+  const v = g.s.view; if (v === 'road') { const by = g.gate; return by && { pic: by === 'troll' || by === 'mother' ? 'bridge' : by, name: PLACE[by].name }; }
+  const name = CHAPTER[v]; return name ? { pic: v, name } : undefined;
+}
+export const NAV: [View, string, View[]][] = [['map', 'map', ['map']], ['hut', 'hut', ['hut', 'catch']], ['thing', 'table', ['thing']], ['songs', 'songs', ['songs']], ['books', 'books', ['books']], ['pot', 'cauldron', ['pot', 'drink']], ['stall', 'stall', ['stall']], ['road', 'road', ['road']]];

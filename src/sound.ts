@@ -5,7 +5,7 @@
 export type Tune = 'pica-dance' | 'pica-theme';
 export type Place = 'fire' | '';
 const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, fire: .42 };
-const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt'];
+const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins'];
 
 const url = (f: string) => `./sound/${f}.mp3`;
 const recall = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
@@ -92,6 +92,8 @@ export class Sound {
       const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = gain; s.connect(g).connect(this.ctx.destination); s.start(this.ctx.currentTime + wait);
     });
   }
+  /** The King speaks; when he is happy, so does everybody. */
+  croak(happy = false) { this.play(happy ? 'croak-all' : Math.random() < .6 ? 'croak-king' : 'croak', .6, happy ? .5 : .35); }
   toggle(what: 'music' | 'effects') { this[what] = !this[what]; keep('pica-' + what, this[what]); this.start(); this.mix(.4); }
   hidden(h: boolean) { if (this.ctx) void (h ? this.ctx.suspend() : this.ctx.resume()); }
 }
