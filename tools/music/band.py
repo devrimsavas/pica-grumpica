@@ -54,7 +54,8 @@ def drone(notes,shape,every=4.6):
             x=samp('cel',m,seg*1.5,.15); n=len(x); f=int(seg*.5*SR); w=np.ones(n); w[:f]=np.sin(np.linspace(0,np.pi/2,f)); w[-f:]*=np.cos(np.linspace(0,np.pi/2,f))
             t=i*seg+(0,seg*.5,seg*.25)[j]; x=lp(x*w[:,None],2600)*v
             k=int(t*SR); y=bus.setdefault('drone',np.zeros((N,2))); idx=(k+np.arange(n))%L; g=np.interp((idx/SR)/tot*BARS,*shape); y[idx]+=x*g[:,None]*[1-p*.4,1+p*.4]
-def finish(name,gains,room=.36,loud=.85):
+def finish(name,gains,room=.36,loud=.85,wrap=True,rate='144k'):
+    # wrap: the last echo runs on into the first bar, for a loop without a seam; without it the piece ends, and rings out
     mix=sum(bus[k]*g for k,g in gains.items())
     mix=sosfilt(butter(2,32/(SR/2),'high',output='sos'),mix,axis=0)
     # a stone room
@@ -62,8 +63,10 @@ def finish(name,gains,room=.36,loud=.85):
     for lo,hi,rt in((120,500,2.3),(500,2000,1.9),(2000,6000,1.1)): ir+=sosfilt(butter(2,[lo/(SR/2),hi/(SR/2)],'band',output='sos'),rng.normal(size=(n,2)),axis=0)*np.exp(-6.9*t/rt)[:,None]
     ir*=np.clip(t/.03,0,1)[:,None]; ir=np.concatenate([np.zeros((int(.018*SR),2)),ir]); ir/=np.sqrt((ir**2).sum(0))
     mix=mix+room*np.stack([fftconvolve(mix[:,c],ir[:,c])[:N] for c in(0,1)],1)
-    out=mix[:L].copy(); out[:N-L]+=mix[L:]
-    env=np.sqrt(np.convolve((out**2).mean(1)[::50],np.ones(882)/882,'same')); g=(np.maximum(env,1e-5)/env.max())**-.18; out*=np.interp(np.arange(L),np.arange(len(g))*50,g)[:,None]
+    out=mix[:L if wrap else L+int(3.6*SR)].copy()
+    if wrap: out[:N-L]+=mix[L:]
+    else: out[-SR:]*=np.linspace(1,0,SR)[:,None]**2
+    env=np.sqrt(np.convolve((out**2).mean(1)[::50],np.ones(882)/882,'same')); g=(np.maximum(env,1e-5 if wrap else env.max()*.12)/env.max())**-.18; out*=np.interp(np.arange(len(out)),np.arange(len(g))*50,g)[:,None]
     pk=np.percentile(np.abs(out),99.97); out=np.tanh(out/pk*.9)*loud
-    wavfile.write(f'/tmp/{name}.wav',SR,(out*32767).astype(np.int16)); subprocess.run(['ffmpeg','-y','-v','error','-i',f'/tmp/{name}.wav','-b:a','144k',OUT+name+'.mp3'],check=True)
+    wavfile.write(f'/tmp/{name}.wav',SR,(out*32767).astype(np.int16)); subprocess.run(['ffmpeg','-y','-v','error','-i',f'/tmp/{name}.wav','-b:a',rate,OUT+name+'.mp3'],check=True)
     print(name,round(L/SR,1),'s rms',round(20*np.log10(out.std()),1),{k:round(20*np.log10(np.sqrt((v[:L]**2).mean())),1) for k,v in bus.items()})

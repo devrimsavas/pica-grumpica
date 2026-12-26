@@ -168,4 +168,9 @@ spoken when they stand on the page. The bell switches it all off. Cut and made b
 a throat of his own. Who says what, and when, stands in `src/cast.ts`. The words also stand in a balloon, for those who play without sound.
 Touch somebody on the road, and he says something else.
 
+**Music.** One tune, Pica's, in eleven dresses. The title keeps the dance, the hut, the table and the books the quiet theme.
+Map: in G major, on the way. Market: two recorders have half of it each. Cauldron: on tiptoe. Trolls: celli, half asleep. Frog King: a court
+dance in three. Tower: every time round some notes are missing. Mountain: hup in every fourth bar, and a lullaby when it is cured. The end: everybody.
+The pieces end properly, and for seven seconds there is only the place to be heard. Real recorders, organ, harp, celli: `tools/music/consort.py`.
+
 Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyond the bridge: `tools/art/east.py`.

@@ -1,11 +1,15 @@
 /**
- * Two tunes, the fire under the cauldron, an owl now and then, and the small sounds.
+ * A tune for every place, all of them Pica's; the fire, the sea, the swamp and the fair; an owl now and then, and the small sounds.
  * Browsers allow no sound before the first touch, so everything is fetched ahead and begins with it.
  */
-export type Tune = 'pica-dance' | 'pica-theme';
+const TUNES = ['road', 'fair', 'pot', 'troll', 'king', 'tower', 'mountain', 'lullaby', 'feast'] as const;
+export type Tune = 'pica-dance' | 'pica-theme' | `pica-${(typeof TUNES)[number]}`;
 export type Place = 'fire' | 'sea' | 'marsh' | 'fair' | '';
-const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, fire: .42, sea: .34, marsh: .3, fair: .6 };
+const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, ...Object.fromEntries(TUNES.map(t => ['pica-' + t, .5])), 'pica-lullaby': .6, 'pica-tower': .6, fire: .42, sea: .34, marsh: .3, fair: .6 };
 const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins', 'blep', 'raspberry', 'plop', 'ship'];
+
+/** These end properly; then there is only the place to be heard for a while, and then they begin again. */
+const REST = 7, ends = (n: string) => TUNES.some(t => n === 'pica-' + t);
 
 const url = (f: string) => `./sound/${f}.mp3`;
 const recall = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
@@ -14,11 +18,12 @@ const keep = (k: string, on: boolean) => { try { localStorage.setItem(k, on ? 'o
 /** One endless recording that can fade in and out, and goes on where it stopped. */
 class Loop {
   private gain?: GainNode; private src?: AudioBufferSourceNode; private el?: HTMLAudioElement;
-  private at = 0; private since = 0; private a = 0; private z = 0; private want = 0;
+  private at = 0; private since = 0; private a = 0; private z = 0; private want = 0; private rest = 0;
   constructor(private s: Sound, readonly name: string) {}
 
   async to(level: number, secs: number) {
     this.want = level; const ctx = this.s.ctx; if (!ctx) return;
+    if (!level) { clearTimeout(this.rest); this.rest = 0; } else if (this.rest) return;
     if (level > 0 && !this.src && !this.el) {
       const b = await this.s.buffer(this.name);
       if (this.src || this.el) return void this.to(this.want, secs);
@@ -26,7 +31,8 @@ class Loop {
       if (b) {
         // an mp3 carries a little silence at both ends: turn round inside it
         if (!this.z) { const d = b.getChannelData(0); let i = 0, j = d.length - 1; while (i < j && Math.abs(d[i]) < 1e-4) i++; while (j > i && Math.abs(d[j]) < 1e-4) j--; this.a = i / b.sampleRate; this.z = j / b.sampleRate; this.at = this.a; }
-        const n = this.src = ctx.createBufferSource(), g = this.gain = ctx.createGain(); n.buffer = b; n.loop = true; n.loopStart = this.a; n.loopEnd = this.z;
+        const n = this.src = ctx.createBufferSource(), g = this.gain = ctx.createGain(); n.buffer = b; if (!ends(this.name)) { n.loop = true; n.loopStart = this.a; n.loopEnd = this.z; }
+        else n.onended = () => { if (this.src !== n) return; this.src = this.gain = undefined; this.at = this.a; if (this.want) this.rest = window.setTimeout(() => { this.rest = 0; void this.to(this.want, .1); }, REST * 1000); };
         g.gain.value = 0; n.connect(g).connect(ctx.destination); n.start(0, this.at); this.since = ctx.currentTime;
       } else {
         // no decoded sound: let the browser play the file by itself
@@ -36,7 +42,7 @@ class Loop {
     }
     if (this.gain && this.src) {
       const g = this.gain.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level, t + secs);
-      if (!level) { const n = this.src; setTimeout(() => { if (!this.want && this.src === n) { const l = this.z - this.a; this.at = this.a + (this.at - this.a + ctx.currentTime - this.since) % l; n.stop(); this.src = this.gain = undefined; } }, secs * 1000 + 80); }
+      if (!level) { const n = this.src; setTimeout(() => { if (!this.want && this.src === n) { const l = this.z - this.a; this.at = this.a + (this.at - this.a + ctx.currentTime - this.since) % l; this.src = this.gain = undefined; n.stop(); this.s.forget(this.name); } }, secs * 1000 + 80); }
     } else if (this.el) { if (level) { this.el.volume = level; void this.el.play().catch(() => {}); } else this.el.pause(); }
   }
 }
@@ -51,7 +57,7 @@ export class Sound {
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
-    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire', 'sea', 'fair', 'marsh', ...['caw-1', 'caw-2', 'caw-3', 'hungry', 'thank', 'meeting', 'told', 'soup', 'hum', 'forget', 'cloud'].map(v => 'voice/' + v)].forEach(f => void this.get(f)));
+    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'pica-road', 'fire', 'sea', 'fair', 'marsh', ...['caw-1', 'caw-2', 'caw-3', 'hungry', 'thank', 'meeting', 'told', 'soup', 'hum', 'forget', 'cloud'].map(v => 'voice/' + v), ...TUNES.map(t => 'pica-' + t)].forEach(f => void this.get(f)));
   }
   private get(f: string) {
     if (!this.bytes.has(f)) this.bytes.set(f, fetch(url(f)).then(r => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined));
@@ -61,6 +67,8 @@ export class Sound {
     if (!this.ready.has(f)) this.ready.set(f, this.get(f).then(b => (b && this.ctx ? this.ctx.decodeAudioData(b.slice(0)) : undefined)).catch(() => undefined));
     return this.ready.get(f)!;
   }
+  /** A tune takes forty megabytes when it is unpacked: keep only the one that is played. */
+  forget(f: string) { if (f.startsWith('pica-')) this.ready.delete(f); }
   /** Somewhere over the roofs, when nobody expects it. */
   private owl() {
     setTimeout(() => { if (this.tune === 'pica-theme' && !this.low && !document.hidden) this.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .22 + Math.random() * .16); this.owl(); }, 22000 + Math.random() * 48000);

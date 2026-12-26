@@ -4,7 +4,7 @@ import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
 import { epigraph, firstTime } from './epigraph';
 import { chapter, NAV, num, ribbon, spread } from './pages';
-import { Sound } from './sound';
+import { Sound, type Tune } from './sound';
 import { LEAF, stopTurn, turnLeaf } from './turn';
 import type { Food } from './world';
 import { THINGS, type BookId, type Region, type ThingId, type Word } from './words';
@@ -12,7 +12,7 @@ import { THINGS, type BookId, type Region, type ThingId, type Word } from './wor
 /** Pages that do not belong to a game in progress. */
 const OUTSIDE: View[] = ['title', 'how', 'letter'];
 /** Pages to read and think on have the slow tune, all the others the dance. */
-const CALM: View[] = ['letter', 'thing', 'songs', 'books'];
+const CALM: View[] = ['letter', 'hut', 'catch', 'thing', 'songs', 'books'];
 const KEY = 'pica-grumpica-1', stage = document.getElementById('stage')!, sound = new Sound();
 const load = (): Save | undefined => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? s : undefined; } catch { return undefined; } };
 const save = () => { if (!OUTSIDE.includes(game.s.view)) try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } };
@@ -62,7 +62,9 @@ function draw(turn: 0 | 1 | -1 = 0) {
     }
     stage.append(old); turnLeaf(stage, old, to, turn, one()); old.remove();
   }
-  sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : v === 'map' ? 'sea' : v === 'stall' ? 'fair' : v === 'road' && (game.s.said?.by ?? game.gate) === 'frog' ? 'marsh' : '');
+  const by = game.s.said?.by ?? game.gate, tune: Tune = CALM.includes(v) ? 'pica-theme' : v === 'map' ? 'pica-road' : v === 'stall' ? 'pica-fair' : v === 'pot' || v === 'drink' ? 'pica-pot' : v === 'over' ? 'pica-feast' : v !== 'road' ? 'pica-dance'
+    : by === 'troll' || by === 'mother' ? 'pica-troll' : by === 'frog' ? 'pica-king' : by === 'mountain' ? (game.s.said?.over ? 'pica-lullaby' : 'pica-mountain') : by ? 'pica-tower' : 'pica-feast';
+  sound.scene(tune, v === 'pot' ? 'fire' : v === 'map' ? 'sea' : v === 'stall' ? 'fair' : v === 'road' && by === 'frog' ? 'marsh' : '');
 }
 
 /** What she says aloud, when it is written on the page. */
