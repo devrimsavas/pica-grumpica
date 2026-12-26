@@ -3,9 +3,9 @@
  * Browsers allow no sound before the first touch, so everything is fetched ahead and begins with it.
  */
 export type Tune = 'pica-dance' | 'pica-theme';
-export type Place = 'fire' | '';
-const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, fire: .42 };
-const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins'];
+export type Place = 'fire' | 'sea' | 'marsh' | 'fair' | '';
+const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, fire: .42, sea: .34, marsh: .3, fair: .6 };
+const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins', 'blep', 'raspberry', 'plop', 'ship'];
 
 const url = (f: string) => `./sound/${f}.mp3`;
 const recall = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
@@ -51,7 +51,7 @@ export class Sound {
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
-    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire', ...['caw-1', 'caw-2', 'caw-3', 'hungry', 'thank', 'meeting', 'told', 'soup', 'hum', 'forget', 'cloud'].map(v => 'voice/' + v)].forEach(f => void this.get(f)));
+    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire', 'sea', 'fair', 'marsh', ...['caw-1', 'caw-2', 'caw-3', 'hungry', 'thank', 'meeting', 'told', 'soup', 'hum', 'forget', 'cloud'].map(v => 'voice/' + v)].forEach(f => void this.get(f)));
   }
   private get(f: string) {
     if (!this.bytes.has(f)) this.bytes.set(f, fetch(url(f)).then(r => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined));
@@ -102,6 +102,7 @@ export class Sound {
     const b = await this.buffer('voice/' + f); if (!on) return; if (!b) return me.stop();
     node = this.ctx.createBufferSource(); node.buffer = b; node.connect(this.ctx.destination); node.onended = me.stop; node.start(this.ctx.currentTime + wait); this.mix(.5);
   }
+  get talking() { return !!this.beak; }
   shut() { this.beak?.stop(); }
   toggle(what: 'music' | 'effects') { this[what] = !this[what]; keep('pica-' + what, this[what]); if (!this.effects) this.shut(); this.start(); this.mix(.4); }
   hidden(h: boolean) { if (this.ctx) void (h ? this.ctx.suspend() : this.ctx.resume()); }

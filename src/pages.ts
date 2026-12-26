@@ -1,3 +1,4 @@
+import LIVE from './live.json';
 import { HOWS, isDo, LEAVES, SONGS, THING_IDS, THINGS, thingsOf, type BookId, type Region, type ThingId, type Word } from './words';
 import { potion, type Mix } from './potions';
 import { BUYERS, FOODS, LAND, QUESTIONS, type Food, type Gate } from './world';
@@ -13,6 +14,14 @@ export function ribbon(t: string, act: string, c: 'red' | 'blue' = 'red', off = 
   const f = c === 'red' ? RED : BLUE, d = c === 'red' ? '#6e0b07' : '#0f2563';
   return `<button class="rib" data-act="${act}" ${off ? 'disabled' : ''}><svg viewBox="0 0 400 96" stroke-linejoin="round" stroke="${INK}"><path d="M34 34C22 30 12 30 2 36L16 54L4 76C18 70 34 72 48 78V44ZM366 22C378 18 388 20 398 26L384 44L396 64C384 58 370 58 354 62V30Z" fill="${d}" stroke-width="4"/><path d="M24 22C90 2 160 6 210 14S330 26 376 8V60C330 78 260 68 210 62S94 54 24 74Z" fill="${f}" stroke-width="4.5"/><path d="M31 28C94 10 160 13 210 21S326 33 369 18M31 66C96 48 160 47 210 55S324 69 369 54" fill="none" stroke="${GOLD}" stroke-width="2.4"/><text x="200" y="49" text-anchor="middle" font-family="B" font-size="${t.length > 19 ? 27 : 32}" fill="#fff0c8" stroke="none" transform="rotate(2 200 40)">${t}</text></svg></button>`;
 }
+/** A lid, a tongue or a mouth, in its place on the picture. */
+const bit = (pic: keyof typeof LIVE, n: string) => { const [l, t, w, h] = (LIVE[pic] as Record<string, number[]>)[n]; return `<img class="bit" data-bit="${pic}-${n}" src="./art/bit-${pic}-${n}.webp" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%" alt="" draggable="false">`; };
+const bits = (pic: string) => (pic in LIVE ? Object.keys(LIVE[pic as keyof typeof LIVE]).map(n => bit(pic as keyof typeof LIVE, n)).join('') : '');
+/** A big picture that is not quite still. */
+const live = (pic: string, alt: string, more = '') => `<div class="scene"><div class="live" ${pic === 'mountain' ? 'data-bit="hup"' : ''}>${img(pic, 580, alt)}${bits(pic)}${more}</div></div>`;
+/** How every thing moves when it is touched. */
+const MOVE: Record<ThingId, string> = { glasses: 'nod', nightcap: 'breath', candle: 'shiver', rope: 'swing', feather: 'float', tooth: 'drop', comb: 'shiver', boot: 'hop', pipe: 'nod', sock: 'squash', slipper: 'slip', jar: 'hop', knob: 'turn', joke: 'shiver', ladder: 'drop', jack: 'squash', hanky: 'float', leg: 'hop', clock: 'swing', gloves: 'nod', toast: 'shiver', bellows: 'breath', pocket: 'turn', spur: 'slip' };
+const toy = (t: ThingId, w: number) => img('thing-' + t, w, '', 'toy ' + MOVE[t]);
 const head = (t: string, sub: string) => `<h1>${t}</h1><h2>${sub}</h2>`;
 /** What Pica says always comes with her picture. */
 const pica = (t: string) => `<div class="pica">${img('pica', 104, 'Pica')}<p>“${t}”</p></div>`;
@@ -73,6 +82,7 @@ function letter(): Spread {
 const SPOTS: [string, string, number, number, number, number][] = [['go:hut', 'Our hut', 515, 330, 150, 150], ['say:abbey', 'The abbey', 330, 440, 190, 170], ['say:quarry', 'The troll quarry', 600, 490, 180, 140], ['go:road', 'The bridge', 742, 395, 140, 110], ['say:town', 'Doloresburg', 420, 670, 200, 160], ['say:sea', 'A sea serpent', 130, 780, 180, 150], ['say:swamp', 'the Frog King’s swamp', 975, 415, 200, 150], ['say:tower', 'the Collector’s tower', 1205, 270, 170, 210], ['say:market', 'the Market of Halves', 1020, 680, 210, 150], ['say:fire', 'Mount Hiccup', 1240, 710, 200, 180]];
 const REMARK: Record<string, string> = {
   abbey: 'Pica flies there for a crust of bread. They pray, they sleep, they leave things lying about.', quarry: 'Pica flies there for a piece of cheese. Dwarfs dig, trolls lose teeth.', town: 'The town of forks. On other maps it is called Doloresburg. No. Never again.', sea: 'I drew it because the corner was empty. Then it moved.',
+  ship: 'It has been looking for the edge of the map for years. I could draw it one.',
   swamp: 'Four hundred frogs and one King, who is afraid of being kissed. She flies there for a spoon of flies.', market: 'Everything here is sold in halves, and nobody asks where the other half is. She flies there for half a sausage.', tower: 'He collects names, and keeps them in jars. She flies there for an alphabet biscuit.', fire: 'It has had the hiccups since the spring. She flies there for a red pepper, and comes back quickly.',
   '': 'What I know, I drew myself. The clouds lift for those who go there, or for those who pay.',
 };
@@ -81,7 +91,7 @@ function map(g: Game, say: string): Spread {
   const s = g.s, fresh = say.startsWith('new-') ? say.slice(4) as Region : undefined, at = (fresh ?? say) as Region, shut = CLOUDED[at] && !s.lands.includes(at), price = shut ? LAND[at].price : 0;
   const text = fresh ? `<span>“One cloud less. I am hungry.” ${REMARK[fresh]}</span>` : shut ? `<span>${CLOUDED[at]} The piece costs ${coins(price)}. I have ${coins(s.coins)}.</span>${s.coins >= price ? `<button class="buy" data-act="buy:${at}">Buy it</button>` : ''}` : `<span>${REMARK[say] ?? REMARK['']}</span>`;
   const veils = (Object.keys(CLOUDED) as Region[]).filter(r => !s.lands.includes(r) || r === fresh).map(r => `<img class="veil ${r === fresh ? 'lifts' : ''}" src="./art/veil-${r}.webp" alt="" draggable="false">`).join('');
-  const half = (right: boolean) => `<div class="sheet">${img('map-open', 1420, right ? '' : 'The big map')}${veils}${SPOTS.map(([a, n, x, y, w, h]) => `<button data-act="${a}" aria-label="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('')}</div><div class="remark">${text}</div>`;
+  const half = (right: boolean) => `<div class="sheet"><img class="wave" src="./art/map-waves-0.webp" alt=""><img class="wave two" src="./art/map-waves-1.webp" alt=""><button class="ship" data-act="say:ship" aria-label="A ship"><img src="./art/ship.webp" alt=""></button><div class="serpent">${img('serpent', 302)}${bits('serpent')}</div>${img('map-land', 1420, right ? '' : 'The big map', 'land')}${bit('map-land', 'troll-blink')}${bit('map-land', 'troll-tongue')}${s.lands.includes('swamp') ? bit('map-land', 'frog-blink') : ''}<i class="puff" style="left:528px;top:206px"></i>${s.lands.includes('fire') ? '<i class="puff big" style="left:1226px;top:618px"></i>' : ''}${veils}${SPOTS.map(([a, n, x, y, w, h]) => `<button data-act="${a}" aria-label="${n}" style="left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px"></button>`).join('')}</div><div class="remark">${text}</div>`;
   return { nav: true, left: half(false), right: half(true) };
 }
 
@@ -114,11 +124,11 @@ const shelfOf = (g: Game) => Math.min(g.s.shelf ?? 0, SHELVES.length - 1);
 const tabs = (g: Game) => g.s.lands.length < 3 ? '' : `<div class="tabs">${SHELVES.map(([n, r], i) => r.some(x => g.s.lands.includes(x)) ? `<button data-act="shelf:${i}" class="${i === shelfOf(g) ? 'on' : ''}">${n}</button>` : '').join('')}</div>`;
 function table(g: Game): Spread {
   const s = g.s, t = s.open && s.seen.includes(s.open) ? s.open : s.seen[0];
-  const shelf = SHELVES[shelfOf(g)][1].flatMap(thingsOf), grid = shelf.map(k => s.seen.includes(k) ? `<button class="cell ${k === t ? 'on' : ''}" data-act="look:${k}" aria-label="${THINGS[k].name}">${img('thing-' + k, 118)}${tag(g, k)}</button>` : `<div class="cell none"><u>?</u><span class="tag">not yet stolen</span></div>`).join('');
+  const shelf = SHELVES[shelfOf(g)][1].flatMap(thingsOf), grid = shelf.map(k => s.seen.includes(k) ? `<button class="cell ${k === t ? 'on' : ''}" data-act="look:${k}" aria-label="${THINGS[k].name}">${toy(k, 118)}${tag(g, k)}</button>` : `<div class="cell none"><u>?</u><span class="tag">not yet stolen</span></div>`).join('');
   const left = `${head('The Table', 'in every thing hides one word')}${tabs(g)}<div class="grid">${grid}</div>${mine(!t ? 'Nothing here yet. She has to eat first.' : s.sure.length === THING_IDS.length ? 'All twenty-four. I shall never get bored again, or sleep.' : 'Pencil is a guess. When two guesses are right in one pot, I write them in ink.')}`;
   if (!t) return { nav: true, left, right: `${head('Nothing', 'and a good deal of it')}<div class="one low">${ribbon('Feed the magpie', 'go:hut')}</div>` };
   const T = THINGS[t], sure = s.sure.includes(t);
-  return { nav: true, left, right: `${head(T.name, sure ? 'I know what it says' : 'which word is hiding in it?')}${img('thing-' + t, 150, '', 'mid')}<div class="txt"><p>${T.look}</p>${pica(T.proud)}</div>${chips(g, t)}${SONGS[t] ? `<div class="one">${ribbon('Her song about it', 'song:' + t, 'blue')}</div>` : ''}` };
+  return { nav: true, left, right: `${head(T.name, sure ? 'I know what it says' : 'which word is hiding in it?')}<button class="touch" data-act="look:${t}" aria-label="${T.name}">${toy(t, 150)}</button><div class="txt"><p>${T.look}</p>${pica(T.proud)}</div>${chips(g, t)}${SONGS[t] ? `<div class="one">${ribbon('Her song about it', 'song:' + t, 'blue')}</div>` : ''}` };
 }
 
 function songs(g: Game): Spread {
@@ -175,7 +185,7 @@ const PLACE: Record<Gate, Place> = {
 };
 function road(g: Game): Spread {
   const s = g.s, said = s.said, gate = said?.by ?? g.gate; if (!gate) return over(g); const p = PLACE[gate], won = said?.over, pic = gate === 'guard' ? `guard-${s.disguise}` : won && gate === 'mountain' ? 'mountain-calm' : p.pic;
-  const left = `${head(p.name, p.sub)}<div class="scene">${img(pic, 594, p.alt)}</div><div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
+  const left = `${head(p.name, p.sub)}${live(pic, p.alt, pic === 'frog' ? '<img class="midge" src="./art/bit-fly.webp" alt="">' : '')}<div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
   if (won) return { nav: false, gold: true, left, right: `${head(gate === 'mountain' ? 'Nobody Says Hup' : gate === 'troll' ? 'One Down' : 'The Way Is Open', gate === 'troll' ? 'but who is that behind him?' : 'I do not know which of us is more surprised')}${gate === 'guard' ? `<div class="txt"><p>${said.text}</p></div>` : ''}${said.lifted ? img('seal-' + SIGN[said.lifted], 300, '', 'mid') + mine(`The clouds are gone over ${LAND[said.lifted].to.slice(3)}. Pica could fly there now, if somebody gave her ${LAND[said.lifted].dish.toLowerCase()}. I have one.`) : `<div class="txt low">${pica(gate === 'mountain' ? 'It is so quiet. I do not like it. I do like it.' : 'I have seen better. I have done better. Go on.')}</div>`}<div class="two">${gate === 'mountain' ? ribbon('Listen', 'on') : `${said.lifted ? ribbon('See the map', 'seen:' + said.lifted, 'blue') : ''}${ribbon('Go on', 'on')}`}</div>` };
   if (gate === 'guard') {
     const q = s.guard; if (!q) return { nav: true, left, right: '' };
@@ -188,9 +198,11 @@ function road(g: Game): Spread {
 /** The seal that stands for a country. */
 const SIGN: Record<Region, string> = { abbey: 'books', quarry: 'thing', swamp: 'frog', market: 'stall', tower: 'collector', fire: 'mountain' };
 
+/** Lanterns, bubbles, and people who have not come to the doctor. They only happen to be passing. */
+const FAIR = [28, 72].map(x => `<i class="lamp" style="left:${x}%"></i>`).join('') + [23.3, 30.7, 68.7, 76].map((x, i) => `<i class="bubble" style="left:${x}%;--w:${i * .7}s"></i>`).join('') + [0, 1, 2, 3].map(i => `<img class="folk f${i}" src="./art/folk-${i}.webp" alt="">`).join('');
 function stall(g: Game): Spread {
   const s = g.s, S = s.stall, where = s.lands.includes('market') ? 'at the Market of Halves, by night' : 'in a village where nobody asks, by night', at = S.at, left = S.done.filter(d => !d).length;
-  const l = `${head('Not a Doctor', where)}<div class="scene">${img(`stall-${s.day % 3}`, 594, 'The doctor in disguise behind a stall with bottles. The sign says: Not a Doctor.')}</div>${mine(`In my shoe: ${coins(s.coins)}.`)}<div class="txt">${pica(!s.bottles.length ? 'You have nothing to sell. You have a hat. Sell the hat.' : left ? 'If anybody asks, I am a hat.' : 'That was everybody. Count it again. I like the noise.')}</div>`;
+  const l = `${head('Not a Doctor', where)}${live(`stall-${s.day % 3}`, 'The doctor in disguise behind a stall with bottles. The sign says: Not a Doctor.', FAIR)}${mine(`In my shoe: ${coins(s.coins)}.`)}<div class="txt">${pica(!s.bottles.length ? 'You have nothing to sell. You have a hat. Sell the hat.' : left ? 'If anybody asks, I am a hat.' : 'That was everybody. Count it again. I like the noise.')}</div>`;
   if (at !== undefined && !S.done[at]) { const c = BUYERS[S.who[at]]; return { nav: true, left: l, right: `${head(c.who, 'needs something')}<div class="txt"><p class="ask-me">“${c.say}”</p></div>${s.bottles.length ? bottles(g, 'serve') : `<div class="txt low"><p>I have no bottle left.</p></div>`}<div class="one">${ribbon('Next, please', 'whom:-1', 'blue')}</div>` }; }
   return { nav: true, left: l, right: `${head('Who Is It Tonight?', 'the right thing is worth four coins, half of it two')}<div class="loot">${S.who.map((w, i) => { const c = BUYERS[w], d = S.done[i]; return d ? `<div class="got paid"><span><b>${c.who}</b>${d.text}</span><em>+${d.pay}</em></div>` : `<button class="got" data-act="whom:${i}"><span><b>${c.who}</b>“${c.say}”</span></button>`; }).join('')}</div><div class="two">${ribbon('A dinner for Pica: 1 coin', 'dinner', 'blue', s.coins < 1 || !FOODS.some(f => f !== 'crust' && s.lands.includes(g.region(f)) && (s.food[f] ?? 0) < 6))}${s.bottles.length ? '' : ribbon('To the cauldron', 'go:pot')}</div>` };
 }

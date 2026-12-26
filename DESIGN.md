@@ -157,6 +157,10 @@ The trial was fun, so the big map came. 6 regions, 24 objects, 24 words, 12 song
 - **No dead end.** The abbey needs only a crust, and every trip there brings food for all the other places. A test plays 39 careless games to the end.
 - **The end.** The mountain breathes, Doloresburg is saved, and they come up the hill with forks. There is cake on them.
 
+**Nothing is quite still.** `src/alive.ts` lets somebody blink, croak or put out his tongue every second or so; the sea, the ship,
+the clouds and the people at the fair move by themselves (`src/style.css`). Lids and tongues are cut to fit by `tools/art/moving.py`.
+Every stolen thing has a movement and a noise of its own. Noises, sea, swamp and fair: `tools/things.py`.
+
 **Her voice.** Every song sings itself once, then the round button on the picture sings it again. Eight of her grumbles are
 spoken when they stand on the page. The bell switches it all off. Cut and made beaky by `tools/voice.py`.
 

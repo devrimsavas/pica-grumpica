@@ -1,5 +1,6 @@
 import './style.css';
 import { Game, type Save, type View } from './game';
+import { awake, fidget, trick } from './alive';
 import { epigraph, firstTime } from './epigraph';
 import { chapter, NAV, num, ribbon, spread } from './pages';
 import { Sound } from './sound';
@@ -40,6 +41,8 @@ const NEXT: Partial<Record<View, string>> = { how: 'read on', letter: 'read on',
 const ORDER: View[] = ['title', 'how', 'letter', 'map', 'hut', 'catch', 'thing', 'songs', 'books', 'pot', 'drink', 'stall', 'road', 'over'];
 function draw(turn: 0 | 1 | -1 = 0) {
   const old = stage.querySelector<HTMLElement>(':scope > .book'); stopTurn();
+  // what moves for ever goes on where it was, however often the page is drawn
+  document.documentElement.style.setProperty('--t', (performance.now() / -1000).toFixed(2) + 's');
   const p = spread(game, !!stored, say), v = game.s.view;
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
@@ -58,7 +61,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
     }
     stage.append(old); turnLeaf(stage, old, to, turn, one()); old.remove();
   }
-  sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : '');
+  sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : v === 'map' ? 'sea' : v === 'stall' ? 'fair' : v === 'road' && (game.s.said?.by ?? game.gate) === 'frog' ? 'marsh' : '');
 }
 
 /** What she says aloud, when it is written on the page. */
@@ -108,7 +111,7 @@ function act(a: string) {
     case 'sing': leaf = wasLeaf; if (document.body.classList.contains('singing')) sound.shut(); else sing(arg, .15); return;
     case 'read': s.book = arg as BookId; game.go('books'); break;
     case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
-    case 'put': { const n = s.pot.length; game.put(arg as ThingId); leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
+    case 'put': { const n = s.pot.length; game.put(arg as ThingId); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
     case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog') sound.croak(s.said.over); if (s.said?.by === 'mountain' && !s.said.over) sound.play('hup', .8, .7); break;
     case 'answer': game.answer(+arg); ring = s.said?.over ? 'cured' : s.guard?.shut ? 'uncured' : ''; leaf = 1; break;
@@ -129,13 +132,15 @@ function act(a: string) {
   if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
   const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
   save(); draw(turn); if (other) aloud();
+  if (what === 'look') { sound.play('thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
+  if (a === 'say:sea') trick(stage, sound, 'serpent-tongue', .8); if (a === 'say:ship') sound.play('ship', .5, .1);
 }
 
 addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-act]'); if (b && !b.disabled) act(b.dataset.act!); });
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', () => { fit(); });
-fit(); draw(); if (firstTime()) epigraph(stage, sound);
+fit(); draw(); awake(stage, sound); if (firstTime()) epigraph(stage, sound);
 // every picture is unpacked ahead, so that no page turns up empty
 declare const ART: string[];
 const ahead = ART.map(n => { const i = new Image(); i.src = './art/' + n; return i; });

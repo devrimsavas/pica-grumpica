@@ -203,7 +203,7 @@ for k, f in SONG.items():
     for v in (0, 1): SHOTS[f'song-{k}-{v}'] = ((36, -4, 490, 352), 760, 1, lambda f=f, v=v: f(v))
 for n, f in {'frog': king, 'collector': collector, 'mountain': hiccup, 'mountain-calm': lambda: hiccup(1), 'feast': feast, **{f'guard-{k}': (lambda k=k: gate(k)) for k in range(3)}, **{f'stall-{k}': (lambda k=k: stall(k)) for k in range(3)}}.items(): SHOTS[n] = ((0, 0, 600, 440), 900, 1, f)
 for n, f in {'anura': anura, 'halvard': halvard, 'ottoline': ottoline}.items(): SHOTS[n] = ((0, 10, 370, 290), 560, 1, f)
-SHOTS['map-open'] = ((0, 0, 1420, 930), 1420, 1, lambda: scenes.world(1)[1])
+# the big map itself is drawn by moving.py, in layers
 for n in ('swamp', 'tower', 'market', 'fire'): SHOTS['veil-' + n] = ((740, 0, 680, 930), 680, 1, lambda n=n: veil(n))
 for n in ('frog', 'guard', 'collector', 'mountain', 'stall'): SHOTS['seal-' + n] = ((0, 0, 540, 540), 540, 1, lambda n=n: seal(n)[1])
 if __name__ == '__main__':
