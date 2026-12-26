@@ -61,13 +61,24 @@ function draw(turn: 0 | 1 | -1 = 0) {
   sound.scene(CALM.includes(v) ? 'pica-theme' : 'pica-dance', v === 'pot' ? 'fire' : '');
 }
 
+/** What she says aloud, when it is written on the page. */
+const ALOUD: [string, string][] = [['“I am hungry', 'hungry'], ['“Do not thank me', 'thank'], ['“Not today', 'meeting'], ['“I could have told you', 'told'], ['“I bring you wonders', 'soup'], ['“You hum when', 'hum'], ['“One cloud less', 'cloud']];
+/** Every song sings itself once, and after that only when somebody asks. */
+const sung = new Set<string>();
+const sing = (t: string, wait = .1) => { sung.add(t); document.body.classList.add('singing'); void sound.speak('song-' + t, wait, () => document.body.classList.remove('singing')); };
+function aloud() {
+  if (!sound.effects) return; const seen = (e: Element) => (e as HTMLElement).offsetParent !== null, t = [...stage.querySelectorAll<HTMLElement>(':scope > .book .sing')].filter(seen)[0]?.dataset.act?.slice(5);
+  if (t) { if (!sung.has(t)) sing(t, 1.1); return; }
+  const text = [...stage.querySelectorAll(':scope > .book:not(.seal) :is(.pica p, .remark span)')].filter(seen).map(e => e.textContent!), line = ALOUD.find(([s]) => text.some(x => x.startsWith(s))); if (line) void sound.speak(line[1], .9);
+}
+
 /** Nothing is thrown away without asking first. */
 function ask(yes: () => void) {
   const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, d = document.createElement('div'), ink = s.sure.length, back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'ask');
   d.innerHTML = `<div><h1 id="ask">Begin again?</h1><p>This game will be lost: day ${num(s.day)}, ${num(s.seen.length)} stolen ${s.seen.length === 1 ? 'thing' : 'things'}, ${num(ink)} ${ink === 1 ? 'word' : 'words'} in ink.</p><div class="pica"><img src="./art/pica.webp" alt=""><p>“Go on, then. I shall just forget your name again.”</p></div><div class="two">${ribbon('No, stay here', 'no', 'blue')}${ribbon('Yes, begin again', 'yes')}</div></div>`;
   const shut = () => { d.remove(); removeEventListener('keydown', key, true); for (const e of [...stage.children] as HTMLElement[]) e.inert = false; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); back?.focus(); } };
   for (const e of [...stage.children] as HTMLElement[]) e.inert = true;
-  stage.append(d); addEventListener('keydown', key, true); d.querySelector<HTMLElement>('[data-act=no]')!.focus({ preventScroll: true });
+  stage.append(d); if (sound.effects) void sound.speak('forget', .25); addEventListener('keydown', key, true); d.querySelector<HTMLElement>('[data-act=no]')!.focus({ preventScroll: true });
   d.addEventListener('click', e => { e.stopPropagation(); const a = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act; if (!a && e.target !== d) return; if (a) wood(); shut(); if (a === 'yes') yes(); else back?.focus(); });
 }
 /** The old game is gone, a poet speaks, and then the book lies there as if nobody had ever opened it. */
@@ -89,11 +100,12 @@ function act(a: string) {
     case 'say': say = arg; leaf = wasLeaf; break;
     case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'road') { if (game.gate === 'frog') sound.croak(); if (game.gate === 'mountain') sound.play('hup', .8, .5); } if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
-    case 'feed': game.feed(arg as Food); ring = 'charm'; break;
+    case 'feed': game.feed(arg as Food); ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
     case 'sleep': game.sleep(); ring = Math.random() < .5 ? 'owl-1' : 'owl-2'; break;
     case 'shelf': s.shelf = +arg; if (s.view === 'thing') s.open = undefined; leaf = s.view === 'pot' ? wasLeaf : 0; break;
     case 'look': s.open = arg as ThingId; shelve(s.open); game.go('thing'); leaf = 1; break;
     case 'song': s.open = arg as ThingId; game.go('songs'); ring = 'note-honey'; break;
+    case 'sing': leaf = wasLeaf; if (document.body.classList.contains('singing')) sound.shut(); else sing(arg, .15); return;
     case 'read': s.book = arg as BookId; game.go('books'); break;
     case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
     case 'put': { const n = s.pot.length; game.put(arg as ThingId); leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
@@ -114,8 +126,9 @@ function act(a: string) {
   }
   const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = one() ? leaf - wasLeaf : 0;
   const turn = (was === 'title' || now === 'title' ? 0 : moved ? Math.sign(moved) : page) as 0 | 1 | -1;
-  if (ring) sound.play(ring, .6, .12); if (turn) sound.play('page', .5, .08);
-  save(); draw(turn);
+  if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
+  const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
+  save(); draw(turn); if (other) aloud();
 }
 
 addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-act]'); if (b && !b.disabled) act(b.dataset.act!); });

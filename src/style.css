@@ -48,6 +48,8 @@ h1 { font: 50px/1.02 B; text-align: center; text-wrap: balance } h2 { font: ital
 .orn { height: 26px; flex: none; background: radial-gradient(circle at 50% 50%, #b3130c 0 8px, #1d120a 8px 12px, #0000 12px), linear-gradient(#1d120a, #1d120a) center / 100% 4px no-repeat }
 .plate { background: #f8e6b4; border: 5px solid #1d120a; border-radius: 6px; padding: 22px } .plate img { max-width: 100% } .book-text { font-size: 31px; padding-top: 24px } .v-books h1 { font-size: 46px }
 
+.song { position: relative } .sing { position: absolute; right: 4px; top: 4px; width: 78px; height: 78px; display: grid; place-items: center; border: 5px solid #1d120a; border-radius: 50%; background: #b3130c; color: #fff0c8; transition: transform .12s } .sing:hover { transform: scale(1.08) } .sing svg { width: 48px } .stop { display: none } .singing .sing { background: #ffc81f; color: #1d120a } .singing .stop { display: inline } .singing .play { display: none }
+
 /* the cauldron and the bridge */
 .potbox { position: relative; width: 476px; margin: 0 auto } .in { position: absolute; top: 14%; transition: transform .12s; animation: drop .35s cubic-bezier(.3, 1.6, .6, 1) } .i0 { left: 18% } .i1 { left: 51% } @keyframes drop { from { transform: translateY(-90px) } }
 .pair { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 60px } .pair .cell { width: 236px } .pair .tag { font-size: 32px } .cell.ink { background: #ffd34d }

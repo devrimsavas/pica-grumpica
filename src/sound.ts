@@ -51,7 +51,7 @@ export class Sound {
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
-    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire'].forEach(f => void this.get(f)));
+    void Promise.all(['pica-dance', ...SMALL].map(f => this.get(f))).then(() => ['pica-theme', 'fire', ...['caw-1', 'caw-2', 'caw-3', 'hungry', 'thank', 'meeting', 'told', 'soup', 'hum', 'forget', 'cloud'].map(v => 'voice/' + v)].forEach(f => void this.get(f)));
   }
   private get(f: string) {
     if (!this.bytes.has(f)) this.bytes.set(f, fetch(url(f)).then(r => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined));
@@ -82,7 +82,7 @@ export class Sound {
     for (const n of Object.keys(LEVEL)) {
       const on = n === this.tune ? this.music : n === this.place && this.effects; if (!on && !this.loops.has(n)) continue;
       if (!this.loops.has(n)) this.loops.set(n, new Loop(this, n));
-      void this.loops.get(n)!.to(on ? LEVEL[n] * (this.silent && n === this.tune ? 0 : this.low ? .35 : 1) : 0, secs);
+      void this.loops.get(n)!.to(on ? LEVEL[n] * (this.silent && n === this.tune ? 0 : this.low || this.beak ? .35 : 1) : 0, secs);
     }
   }
   play(f: string, gain = .8, wait = 0) {
@@ -94,6 +94,15 @@ export class Sound {
   }
   /** The King speaks; when he is happy, so does everybody. */
   croak(happy = false) { this.play(happy ? 'croak-all' : Math.random() < .6 ? 'croak-king' : 'croak', .6, happy ? .5 : .35); }
-  toggle(what: 'music' | 'effects') { this[what] = !this[what]; keep('pica-' + what, this[what]); this.start(); this.mix(.4); }
+  /** Pica opens her beak: one thing at a time, and the music steps back while she does. */
+  private beak?: { stop: () => void };
+  async speak(f: string, wait = 0, end?: () => void) {
+    this.shut(); if (!this.ctx) return end?.(); let on = true, node: AudioBufferSourceNode | undefined;
+    const me = this.beak = { stop: () => { if (!on) return; on = false; try { node?.stop(); } catch { /* not begun */ } if (this.beak === me) this.beak = undefined; this.mix(.8); end?.(); } };
+    const b = await this.buffer('voice/' + f); if (!on) return; if (!b) return me.stop();
+    node = this.ctx.createBufferSource(); node.buffer = b; node.connect(this.ctx.destination); node.onended = me.stop; node.start(this.ctx.currentTime + wait); this.mix(.5);
+  }
+  shut() { this.beak?.stop(); }
+  toggle(what: 'music' | 'effects') { this[what] = !this[what]; keep('pica-' + what, this[what]); if (!this.effects) this.shut(); this.start(); this.mix(.4); }
   hidden(h: boolean) { if (this.ctx) void (h ? this.ctx.suspend() : this.ctx.resume()); }
 }

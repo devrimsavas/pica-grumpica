@@ -157,4 +157,7 @@ The trial was fun, so the big map came. 6 regions, 24 objects, 24 words, 12 song
 - **No dead end.** The abbey needs only a crust, and every trip there brings food for all the other places. A test plays 39 careless games to the end.
 - **The end.** The mountain breathes, Doloresburg is saved, and they come up the hill with forks. There is cake on them.
 
+**Her voice.** Every song sings itself once, then the round button on the picture sings it again. Eight of her grumbles are
+spoken when they stand on the page. The bell switches it all off. Cut and made beaky by `tools/voice.py`.
+
 Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyond the bridge: `tools/art/east.py`.
