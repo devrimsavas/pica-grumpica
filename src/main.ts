@@ -176,12 +176,12 @@ function tumble(from: Place, done: () => void) {
   const [x, y] = FELL[from], top = Math.min(y, 330) - 190; document.body.classList.add('thrown'); sound.shut(); sound.play('whoosh', .8, .3);
   journey('walker', `M${x} ${y}Q${(x + 515) / 2} ${top} 515 318`, 1900, -1, () => {}, () => { document.body.classList.remove('thrown'); sound.play('tumble', .8); done(); });
 }
-/** She carries the bag, and does not look behind her. */
+/** She carries the bag, and does not look behind her. Something falls out of it; which of the eight it was, one is not told. */
 function flee(done: () => void) {
   const hit = new Set<string>(); let flaps = 0; document.body.classList.add('laden'); say = 'fled'; sound.play('voice/caw-2', 1, .5);
   journey('flew', FLED, 8200, 1, (k, x) => {
     if (k > flaps * .09) { flaps++; sound.play('thing/feather', .5); } const w = stage.querySelector<HTMLElement>('.flew.on'); if (!w) return; const y = parseFloat(w.style.top);
-    for (const [p, [a, b]] of Object.entries(FELL)) if (!hit.has(p) && Math.hypot(a - x, b - y) < 46) { hit.add(p); sound.play('plop', .7, .5); for (const s of stage.querySelectorAll('.book:not(.seal) .sheet')) { const q = document.createElement('img'); q.className = 'falls'; q.src = `./art/stone-${p}.webp`; q.alt = ''; q.style.cssText = `left:${a}px;top:${b}px`; s.append(q); } }
+    for (const [p, [a, b]] of Object.entries(FELL)) if (!hit.has(p) && Math.hypot(a - x, b - y) < 46) { hit.add(p); sound.play('plop', .7, .5); for (const s of stage.querySelectorAll('.book:not(.seal) .sheet')) { const at = `left:${a}px;top:${b}px`, q = document.createElement('img'); q.className = 'pebble'; q.src = './art/stone-fire.webp'; q.alt = ''; q.style.cssText = at; s.append(q); setTimeout(() => { const w = document.createElement('i'); w.className = 'what'; w.textContent = '?'; w.style.cssText = at; q.replaceWith(w); }, 620); } }
   }, () => { document.body.classList.remove('laden'); say = ''; done(); });
 }
 /** The doctor walks, and the road is drawn behind him. */
