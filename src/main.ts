@@ -5,7 +5,7 @@ import type { GoodId } from './goods';
 import { FIZZ, isJunk, type Item } from './junk';
 import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
-import { epigraph, firstTime } from './epigraph';
+import { epigraph } from './epigraph';
 import { chapter, NAV, num, plate, ribbon, spread } from './pages';
 import { FELL, flight, FLED, WAY, type Place } from './roads';
 import type { Carry, Mode } from './places';
@@ -315,7 +315,7 @@ addEventListener('click', e => { const b = (e.target as Element).closest<HTMLBut
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', () => { fit(); });
-fit(); draw(); awake(stage, sound); if (firstTime()) epigraph(stage, sound);
+fit(); draw(); awake(stage, sound); epigraph(stage, sound);
 // every picture is unpacked ahead, so that no page turns up empty
 declare const ART: string[];
 const ahead = ART.map(n => { const i = new Image(); i.src = './art/' + n; return i; });

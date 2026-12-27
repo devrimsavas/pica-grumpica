@@ -1,7 +1,7 @@
 import type { Sound } from './sound';
 /**
- * A few lines in the dark before the book opens. Rimbaud speaks once, the very first time;
- * every new beginning after that belongs to the next poet. Each one leaves in his own way.
+ * A few lines in the dark before the book opens. Whenever the page is opened, and whenever somebody begins again,
+ * it is the next poet's turn; Rimbaud is the first. Each one leaves in his own way.
  */
 type Way = 'vowels' | 'gold' | 'gutter' | 'hop' | 'head' | 'light' | 'play';
 interface Poem { by: string; from: string; lines: string[]; way: Way; lang?: string }
@@ -20,7 +20,6 @@ export const POEMS: Poem[] = [
 const KEY = 'pica-poem';
 /** How many poems this player has been read so far. */
 const read = () => { try { return Number(localStorage.getItem(KEY)) || (localStorage.getItem('pica-rimbaud') ? 1 : 0); } catch { return 0; } };
-export const firstTime = () => read() === 0;
 
 /** A black, E white, I red, U green, O blue: his colours, from "Voyelles". */
 const VOWEL: Record<string, string> = { a: 'a', e: 'e', é: 'e', i: 'i', ï: 'i', y: 'i', o: 'o', u: 'u' };
