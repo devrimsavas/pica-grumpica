@@ -7,15 +7,19 @@ import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
 import { epigraph, firstTime } from './epigraph';
 import { chapter, NAV, num, plate, ribbon, spread } from './pages';
-import { flight, WAY, type Place } from './roads';
+import { FELL, flight, FLED, WAY, type Place } from './roads';
+import type { Carry, Mode } from './places';
 import { Sound, type Tune } from './sound';
 import { LEAF, stopTurn, turnLeaf } from './turn';
 import type { BookId, Region, Word } from './words';
 
+/** What lies on the bridge when nobody sits on it any more. */
+const LAST = ' And on the way I put my hand on what the two of them have been sitting on. It is blue, and quite warm.';
+
 /** Pages that do not belong to a game in progress. */
 const OUTSIDE: View[] = ['title', 'how', 'letter'];
 /** Pages to read and think on have the slow tune, all the others the dance. */
-const CALM: View[] = ['letter', 'hut', 'catch', 'thing', 'songs', 'books'];
+const CALM: View[] = ['letter', 'hut', 'catch', 'thing', 'songs', 'books', 'stones', 'hurt', 'nest'];
 const KEY = 'pica-grumpica-1', stage = document.getElementById('stage')!, sound = new Sound();
 const load = (): Save | undefined => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? s : undefined; } catch { return undefined; } };
 const save = () => { if (!OUTSIDE.includes(game.s.view)) try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } };
@@ -51,8 +55,8 @@ function fit() {
 }
 
 /** What waits on the other page, for phones. */
-const NEXT: Partial<Record<View, string>> = { how: 'read on', letter: 'read on', map: 'under the clouds', hut: 'feed the magpie', catch: 'on the table', songs: 'what is she singing?', pot: 'put things in', drink: 'what I learned', road: 'what would help?', stall: 'who is there?' };
-const ORDER: View[] = ['title', 'how', 'letter', 'map', 'hut', 'catch', 'thing', 'songs', 'books', 'pot', 'drink', 'stall', 'road', 'over'];
+const NEXT: Partial<Record<View, string>> = { how: 'read on', letter: 'read on', map: 'under the clouds', hut: 'feed the magpie', catch: 'on the table', songs: 'what is she singing?', pot: 'put things in', drink: 'what I learned', road: 'what now?', stones: 'where they are', hurt: 'what happened', nest: 'what now?', stall: 'who is there?' };
+const ORDER: View[] = ['title', 'how', 'letter', 'map', 'hut', 'catch', 'thing', 'songs', 'books', 'pot', 'drink', 'stall', 'stones', 'road', 'hurt', 'nest', 'over'];
 function draw(turn: 0 | 1 | -1 = 0) {
   const old = stage.querySelector<HTMLElement>(':scope > .book'); stopTurn();
   // what moves for ever goes on where it was, however often the page is drawn
@@ -62,7 +66,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
     <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : v === 'hut' && (game.s.tired || game.s.flown) ? 'and now?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
-    ${OUTSIDE.includes(v) ? '' : plate(shown, gold)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
+    ${OUTSIDE.includes(v) ? '' : plate(shown, gold, game.s.stones.length)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) {
     // another chapter: the leaf falls on its seal first, and the page opens over that
@@ -75,9 +79,10 @@ function draw(turn: 0 | 1 | -1 = 0) {
     }
     stage.append(old); turnLeaf(stage, old, to, turn, one()); old.remove();
   }
-  const by = game.s.said?.by ?? game.gate, tune: Tune = CALM.includes(v) ? 'pica-theme' : v === 'map' ? 'pica-road' : v === 'stall' ? 'pica-fair' : v === 'pot' || v === 'drink' ? 'pica-pot' : v === 'over' ? 'pica-feast' : v !== 'road' ? 'pica-dance'
-    : by === 'troll' || by === 'mother' ? 'pica-troll' : by === 'frog' ? 'pica-king' : by === 'mountain' ? (game.s.said?.over ? 'pica-lullaby' : 'pica-mountain') : by ? 'pica-tower' : 'pica-feast';
-  sound.scene(tune, v === 'pot' ? 'fire' : v === 'map' ? 'sea' : v === 'stall' ? 'fair' : v === 'road' && by === 'frog' ? 'marsh' : '');
+  const s = game.s, p_ = s.here, by = s.said?.by ?? game.gate, AT: Record<Place, Tune> = { bridge: 'pica-troll', abbey: 'pica-theme', mine: 'pica-dance', town: by === 'guard' ? 'pica-tower' : 'pica-road', swamp: 'pica-king', market: 'pica-fair', tower: 'pica-tower', fire: s.won ? 'pica-lullaby' : 'pica-mountain' };
+  const tune: Tune = CALM.includes(v) ? 'pica-theme' : v === 'map' ? 'pica-road' : v === 'stall' ? 'pica-fair' : v === 'pot' || v === 'drink' ? 'pica-pot' : v === 'over' ? 'pica-feast' : v === 'road' && p_ ? AT[p_] : 'pica-dance';
+  // in the swamp nobody makes a sound, until the King does
+  sound.scene(tune, v === 'pot' ? 'fire' : v === 'map' ? 'sea' : v === 'stall' || (v === 'road' && p_ === 'market') ? 'fair' : v === 'road' && p_ === 'swamp' && s.won ? 'marsh' : '');
 }
 
 /** What she says aloud, when it is written on the page. */
@@ -160,14 +165,27 @@ function journey(who: 'walker' | 'flew', d: string, ms: number, turn: 0 | 1 | -1
   const step = (t: number) => {
     if (document.hidden) { t0 += t - last; last = t; raf = requestAnimationFrame(step); return; } last = t; t0 ||= t + (turn ? 850 : 250); const k = Math.max(0, Math.min(1, (t - t0) / ms)), e = who === 'flew' ? k : k < .5 ? 2 * k * k * .5 + k * .5 : k, at = L * e, p = long.getPointAtLength(at), q = long.getPointAtLength(Math.min(L, at + 6));
     for (const w of who_) { w.style.left = p.x + 'px'; w.style.top = p.y + 'px'; w.style.scale = `${who === 'flew' && q.x < p.x - .4 ? -1 : 1} 1`; w.classList.add('on'); }
-    if (who === 'walker') for (const n of now) { let dash = ''; for (let i = 0; i < at; i += 27) dash += `${Math.min(15, at - i)} 12 `; n.setAttribute('d', d); n.style.strokeDasharray = dash + '0 99999'; }
+    if (who === 'walker' && !document.body.classList.contains('thrown')) for (const n of now) { let dash = ''; for (let i = 0; i < at; i += 27) dash += `${Math.min(15, at - i)} 12 `; n.setAttribute('d', d); n.style.strokeDasharray = dash + '0 99999'; }
     if (one()) { const far = p.x > 700 ? 1 : 0; pages.forEach((x, i) => x.classList.toggle('off', i !== far)); }
     each(k, p.x); if (k >= 1) { setTimeout(() => arrive === end && end(), 450); return; } raf = requestAnimationFrame(step);
   };
   if (still.matches) end(); else raf = requestAnimationFrame(step);
 }
+/** They have thrown him out, and he comes home by the shortest way there is. */
+function tumble(from: Place, done: () => void) {
+  const [x, y] = FELL[from], top = Math.min(y, 330) - 190; document.body.classList.add('thrown'); sound.shut(); sound.play('whoosh', .8, .3);
+  journey('walker', `M${x} ${y}Q${(x + 515) / 2} ${top} 515 318`, 1900, -1, () => {}, () => { document.body.classList.remove('thrown'); sound.play('tumble', .8); done(); });
+}
+/** She carries the bag, and does not look behind her. */
+function flee(done: () => void) {
+  const hit = new Set<string>(); let flaps = 0; document.body.classList.add('laden'); say = 'fled'; sound.play('voice/caw-2', 1, .5);
+  journey('flew', FLED, 8200, 1, (k, x) => {
+    if (k > flaps * .09) { flaps++; sound.play('thing/feather', .5); } const w = stage.querySelector<HTMLElement>('.flew.on'); if (!w) return; const y = parseFloat(w.style.top);
+    for (const [p, [a, b]] of Object.entries(FELL)) if (!hit.has(p) && Math.hypot(a - x, b - y) < 46) { hit.add(p); sound.play('plop', .7, .5); for (const s of stage.querySelectorAll('.book:not(.seal) .sheet')) { const q = document.createElement('img'); q.className = 'falls'; q.src = `./art/stone-${p}.webp`; q.alt = ''; q.style.cssText = `left:${a}px;top:${b}px`; s.append(q); } }
+  }, () => { document.body.classList.remove('laden'); say = ''; done(); });
+}
 /** The doctor walks, and the road is drawn behind him. */
-function walk(to: Place, turn: 0 | 1 | -1, done: () => void) { let n = 0; journey('walker', WAY[to], to === 'bridge' ? 2300 : 4600, turn, k => { if (k > n * .5 / (to === 'bridge' ? 2.3 : 4.6)) { n++; sound.play('wood-' + (1 + n % 3), .28); } }, done); }
+function walk(to: Place, turn: 0 | 1 | -1, done: () => void) { let n = 0; const t = ['bridge', 'abbey', 'mine'].includes(to) ? 2.3 : to === 'town' ? 3.4 : 4.6; journey('walker', WAY[to], t * 1000, turn, k => { if (k > n * .5 / t) { n++; sound.play('wood-' + (1 + n % 3), .28); } }, done); }
 /** Pica flies, and comes down here and there. What she has taken one does not see. */
 function fly(turn: 0 | 1 | -1, done: () => void) {
   const { path, stops } = flight(game.s.catch.things), hit = new Set<number>(); let flaps = 0; sound.play('voice/caw-' + (1 + Math.floor(Math.random() * 3)), 1, .5);
@@ -192,7 +210,7 @@ function anew(to: 'title' | 'letter') {
 /** After a wrong bottle there is nothing left to do out there: he stands about for a while, and then he goes home by himself. */
 let home = 0;
 function homeward() {
-  clearTimeout(home); const s = game.s; if (s.view !== 'road' || !s.tried || s.tired || s.bottles.length || !s.said || s.said.over) return;
+  clearTimeout(home); const s = game.s; if (s.view !== 'road' || !s.tried || s.tired || s.bottles.length || !s.said || s.said.over || s.here !== 'bridge') return;
   home = window.setTimeout(() => { if (boxed || document.hidden) homeward(); else act('home'); }, 11000);
 }
 const wood = () => sound.play('wood-' + (1 + Math.floor(Math.random() * 3)), .9);
@@ -202,9 +220,11 @@ function act(a: string, sure = false) {
   if (a === 'fresh' && game.s.view === 'over') { wood(); anew('title'); return; }
   if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
   if (document.body.classList.contains('acting')) return; if (arrive) return arrive(); clearTimeout(home);
-  // the road begins on the map: to the bridge there is only one way, after that he is asked
-  if (a === 'go:road' && !game.s.tired && !game.s.here && game.ways.length) a = game.ways[0] === 'bridge' ? 'walk:bridge' : 'where';
-  if (a.startsWith('walk:')) { const to = a.slice(5) as Place, from = game.s.view; wood(); sound.shut(); say = ''; walk(to, from === 'map' ? 0 : Math.sign(ORDER.indexOf('map') - ORDER.indexOf(from)) as 1 | -1, () => { game.s.view = 'map'; act('arrive:' + to); }); return; }
+  // two leaves of story, and between them one sees it happen
+  if (a === 'fled') { wood(); sound.shut(); flee(() => { game.s.view = 'letter'; game.s.page = 1; leaf = 0; draw(1); sound.play('page', .5, .08); }); return; }
+  // whoever goes to the stall by day, goes slowly
+  if (a === 'go:stall' && !game.s.tired) { wood(); if (!sure) { box('<div class="pica big"><img src="./art/doc-head.webp" alt="The doctor"><p>“If I go to the market now, I shall be there when the lamps are lit. Then the day is over.”</p></div>', ribbon('Not yet', 'no', 'blue') + ribbon('Let us go', 'yes'), x => { if (x === 'yes') act(a, true); }, 'no'); return; } sound.play('owl-1', .5, .3); night(() => act('dusk')); return; }
+  if (a.startsWith('walk:')) { const to = a.slice(5) as Place, from = game.s.view; wood(); sound.shut(); say = ''; game.s.here = undefined; walk(to, from === 'map' ? 0 : Math.sign(ORDER.indexOf('map') - ORDER.indexOf(from)) as 1 | -1, () => { game.s.view = 'map'; act('arrive:' + to); }); return; }
   if (a.startsWith('feed:') && game.can(a.slice(5) as Food)) { const from = game.s.view; wood(); sound.shut(); say = ''; game.feed(a.slice(5) as Food); save(); fly(Math.sign(ORDER.indexOf('map') - ORDER.indexOf(from)) as 1 | -1, () => { game.s.view = 'map'; act('landed'); }); return; }
   if (a === 'give:them' && game.wary && !sure) { wood(); doubt(() => act(a, true)); return; }
   if (a === 'sleep' && (game.s.flown || game.s.tired) && !sure) { wood(); sound.shut(); sound.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .5, .3); night(() => act(a, true)); return; }
@@ -216,7 +236,7 @@ function act(a: string, sure = false) {
     case 'fresh': game = new Game(); shown = gold = 0; game.go('letter'); ring = 'book'; break;
     case 'resume': if (stored) { game = new Game(stored); shown = game.score; gold = game.s.coins; } ring = 'book'; break;
     case 'say': say = arg; leaf = wasLeaf; break;
-    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 1) leaf = 1; break;
+    case 'go': if (arg === 'title') stored = load(); if (was === 'letter') s.page = 0; game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 1) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
     case 'landed': s.view = 'catch'; ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
     case 'arrive': game.arrive(arg as Place); break;
@@ -224,7 +244,7 @@ function act(a: string, sure = false) {
     case 'dusk': game.dusk(); ring = 'owl-1'; break;
     case 'sleep': game.sleep(); break;
     case 'home': game.home(); break;
-    case 'shelf': s.shelf = +arg; if (s.view === 'thing') s.open = undefined; leaf = s.view === 'pot' ? wasLeaf : 0; break;
+    case 'shelf': s.shelf = +arg; if (s.view === 'thing') s.open = undefined; leaf = s.view === 'thing' ? 0 : wasLeaf; break;
     case 'look': s.open = arg as Item; shelve(s.open); game.go('thing'); leaf = 1; break;
     case 'song': s.open = arg as Item; game.go('songs'); ring = 'note-honey'; break;
     case 'sing': leaf = wasLeaf; if (document.body.classList.contains('singing')) sound.shut(); else sing(arg, .15); return;
@@ -235,12 +255,26 @@ function act(a: string, sure = false) {
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.fizz ? FIZZ[s.tasted!.fizz].noise : s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
     case 'pick': s.pick = +arg < 0 ? undefined : +arg; leaf = wasLeaf; break;
     case 'give': game.hand(s.pick ?? -1, arg as Who); ring = s.said?.kept ? 'uncured' : ''; break;
-    case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog' && s.said.over) sound.croak(true); break;
+    case 'clue': game.clue(+arg); leaf = 0; break;
+    case 'mode': game.open((arg || undefined) as Mode | undefined); s.shelf = 0; leaf = one() ? 1 : 0; break;
+    case 'slot': s.slot = +arg; leaf = wasLeaf; break;
+    case 'use': { const w = s.work, ah = w.ah; game.use(arg as Carry); ring = s.mode === 'dress' || s.mode === 'trap' || s.mode === 'scare' ? 'plop' : w.ah > ah ? 'sniff' : 'uncured'; leaf = wasLeaf; break; }
+    case 'knock': game.knock(); break;
+    case 'hide': game.hide(); ring = 'uncured'; break;
+    case 'pass': { const m = s.work.mood; game.pass_on(+arg); ring = s.work.mood > m ? 'ring' : 'uncured'; leaf = s.mode === 'words' ? wasLeaf : 0; break; }
+    case 'name': game.say(arg); break;
+    case 'wait': game.wait(); ring = 'hup'; leaf = wasLeaf; break;
+    case 'now': game.now(); ring = 'hup'; break;
+    case 'halves': game.halves(); break;
+    case 'uncork': game.uncork(+arg); ring = 'uncured'; break;
+    case 'barge': game.barge(); break;
+    case 'keep': game.keep(); ring = 'charm'; break;
+    case 'nest': if (!arg) game.go('nest'); else game.nest(arg); ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
+    case 'get': if (game.get(+arg)) ring = 'coins'; leaf = wasLeaf; break;
     case 'poke': if (document.body.classList.contains('acting')) return; tell(onTheRoad(game, true), .05); return;
     case 'answer': game.answer(+arg); ring = s.said?.over ? 'cured' : s.guard?.shut ? 'uncured' : ''; leaf = 1; break;
     case 'hat': game.questions(); break;
-    case 'on': s.said = undefined; game.steady(); if (game.done) game.go('over'); break;
-    case 'seen': game.home(); game.go('map'); say = 'new-' + arg; leaf = 1; ring = 'charm'; break;
+    case 'on': if (s.said?.by === 'mother') game.found(s.said.text + LAST); s.said = undefined; if (!s.won) game.steady(); break;
     case 'buy': if (game.buy(arg as Region)) { say = 'new-' + arg; ring = 'charm'; } leaf = wasLeaf; break;
     case 'haggle': game.haggle(arg as GoodId); ring = 'ring'; leaf = one() ? 1 : 0; break;
     case 'more': game.more(); ring = s.deal?.end === 'off' ? 'uncured' : 'plop'; leaf = wasLeaf; break;
@@ -254,10 +288,14 @@ function act(a: string, sure = false) {
     case 'music': case 'effects': sound.toggle(what); leaf = wasLeaf; draw(); return;
     default: leaf = wasLeaf; return;
   }
+  // he is thrown out: first one sees him fly
+  if (s.view === 'hurt' && was !== 'hurt' && s.hurt) { save(); sound.play(s.hurt === 'abbey' ? 'bell-laugh' : s.hurt === 'fire' ? 'hup' : s.hurt === 'swamp' ? 'croak-all' : 'stone', .9); tumble(s.hurt, () => { s.view = 'hurt'; leaf = 0; draw(); save(); tally(300); }); return; }
+  if (s.won && was === 'road' && !['on', 'poke', 'flip'].includes(what)) leaf = 0;
+  if (s.won && was === 'road' && !['on', 'poke', 'flip'].includes(what)) ring = { bridge: 'cured', abbey: 'bell-laugh', mine: 'cured', swamp: what === 'use' ? 'choo' : 'croak-king', market: 'cured', tower: 'whoosh', fire: 'cured', town: 'thing/feather' }[s.won];
   const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = one() ? leaf - wasLeaf : 0;
   const turn = (was === 'title' || now === 'title' ? 0 : moved ? Math.sign(moved) : page) as 0 | 1 | -1;
   if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
-  if (['whom', 'serve', 'hand', 'give', 'pick', 'answer', 'hat', 'on'].includes(what)) sound.shut();
+  if (['whom', 'serve', 'give', 'pick', 'answer', 'hat', 'on', 'clue', 'use', 'pass'].includes(what)) sound.shut();
   const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
   save(); draw(turn); if (other) aloud();
   if (what === 'give' && before && !s.said?.kept) {
@@ -268,7 +306,7 @@ function act(a: string, sure = false) {
   snoring(); tally(turn ? 1100 : 350); homeward();
   if (what === 'look') { sound.play(isJunk(arg as Item) ? 'plop' : 'thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
   const v = s.view, late = turn ? 1.1 : .5;
-  if (v === 'road' && ['go', 'arrive', 'on', 'hat', 'hand', 'give', 'answer', 'resume'].includes(what)) tell(onTheRoad(game), what === 'hand' ? late + .5 : late);
+  if (v === 'road' && ['go', 'arrive', 'on', 'hat', 'give', 'answer', 'resume', 'use', 'uncork', 'now', 'wait', 'knock', 'hide', 'name'].includes(what)) tell(onTheRoad(game), s.won ? late + .9 : late);
   if (v === 'stall') { if (what === 'whom') tell(atTheStall(game), .15); if (what === 'serve') tell(afterwards(game, served), 1); }
   if (a === 'say:sea') trick(stage, sound, 'serpent-tongue', .8); if (a === 'say:ship') sound.play('ship', .5, .1);
 }

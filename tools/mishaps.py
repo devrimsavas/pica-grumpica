@@ -21,3 +21,9 @@ save('tongue-2', row((0, slide(180, 620, .1, 1, .02), .7), (.09, lips(38, .4, 1)
 save('sniff', row((0, swell(hiss(.34, 900, 4200), .28, .05), .7), (.5, swell(hiss(.5, 700, 3800), .42, .06), 1), (1.12, swell(hiss(.4, 260, 1500), .04, .3), .5)), .6)
 save('belly', row(*[(t, slide(f, f * q, d, 1.2, .05), a) for t, f, q, d, a in ((0, 70, 1.7, .32, .8), (.28, 120, .6, .3, 1), (.55, 64, 2.1, .4, .9), (.92, 140, .5, .34, 1), (1.2, 80, 1.5, .22, .6), (1.45, 116, .55, .5, .8))]), .8)
 save('grunt', row((0, lips(62, .3, 1), 1), (.36, lips(52, .52, 1), .9)), .7)
+
+# ---- out in the country: a bell that laughs, a king who sneezes, and a doctor who comes home
+def bell(f, d): return sum(np.sin(2 * np.pi * f * q * np.arange(int(SR * d)) / SR) * np.exp(-np.arange(int(SR * d)) / SR * k) * a for q, k, a in ((.5, 1.2, .5), (1, 1.6, 1), (1.19, 2.2, .5), (2.02, 3, .4), (2.74, 4.5, .25), (4.1, 7, .12)))
+save('bell-laugh', row((0, bell(330, 2.6), 1), *[(.75 + i * .2, slide(620 - i * 34, 430 - i * 26, .13, 1, .06), .42 - i * .04) for i in range(6)]), .8)
+save('choo', row((0, swell(hiss(.32, 900, 3800), .27, .04), .5), (.62, swell(hiss(.5, 1000, 4600), .44, .05), .8), (1.36, swell(hiss(.75, 300, 7000), .02, .3), 1.6), (1.36, slide(190, 70, .4, 1, .05), 1.2)), .9)
+save('tumble', row(*[(t, slide(150 - i * 14, 52, .16, 1.2, .05), a) for i, (t, a) in enumerate(((0, 1), (.24, .8), (.42, .55), (.56, .4)))], (.02, swell(hiss(.2, 200, 2400), .01, .14), .7), (.75, swell(hiss(.4, 2000, 6000), .05, .3), .12)), .8)

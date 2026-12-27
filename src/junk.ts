@@ -20,8 +20,10 @@ export const JUNK: Record<JunkId, Junk> = {
 };
 export const JUNK_IDS = Object.keys(JUNK) as JunkId[];
 export const isJunk = (t: Item): t is JunkId => t in JUNK;
+const SHORT: Record<ThingId, string> = { glasses: 'spectacles', nightcap: 'nightcap', candle: 'candle', rope: 'rope', feather: 'feather', tooth: 'tooth', comb: 'comb', boot: 'boot', pipe: 'pipe', sock: 'sock', slipper: 'slipper', jar: 'jar', knob: 'door knob', joke: 'joke', ladder: 'ladder', jack: 'box', hanky: 'handkerchief', leg: 'wooden leg', clock: 'clock', gloves: 'gloves', toast: 'toast', bellows: 'bellows', pocket: 'pocket', spur: 'spur' };
+export const short = (t: Item) => (isJunk(t) ? JUNK[t].short : SHORT[t]);
 export const ITEMS: Item[] = [...THING_IDS, ...JUNK_IDS];
-const FROM = { abbey: 'from the abbey', quarry: 'from the troll quarry', swamp: 'from the swamp', market: 'from the Market of Halves', tower: 'from the tower', fire: 'from Mount Hiccup' };
+const FROM = { abbey: 'from the abbey', quarry: 'from the dwarf mine', swamp: 'from the swamp', market: 'from the Market of Halves', tower: 'from the tower', fire: 'from Mount Hiccup' };
 export const about = (t: Item) => (isJunk(t) ? JUNK[t] : { name: THINGS[t].name, look: THINGS[t].look, proud: THINGS[t].proud, from: FROM[THINGS[t].region] });
 
 /** What becomes of a pot in which not everything has a word. `%` is what was to blame. */

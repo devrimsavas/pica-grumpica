@@ -3,14 +3,12 @@ import type { Mix } from './potions';
 
 /** `price` is what the piece of the map costs for those who do not want to walk there. */
 export const LAND: Record<Region, { name: string; price: number }> = {
-  abbey: { name: 'the abbey', price: 0 }, quarry: { name: 'the troll quarry', price: 0 }, swamp: { name: 'the Frog King’s swamp', price: 4 }, market: { name: 'the Market of Halves', price: 6 }, tower: { name: 'the Collector’s tower', price: 9 }, fire: { name: 'Mount Hiccup', price: 12 },
+  abbey: { name: 'the abbey', price: 0 }, quarry: { name: 'the dwarf mine', price: 0 }, swamp: { name: 'the Frog King’s swamp', price: 4 }, market: { name: 'the Market of Halves', price: 6 }, tower: { name: 'the Collector’s tower', price: 9 }, fire: { name: 'Mount Hiccup', price: 12 },
 };
 
 /* ------------------------------------------------------------------ the road: who is in the way, and what helps */
 export type Gate = 'troll' | 'mother' | 'frog' | 'guard' | 'collector' | 'mountain';
 export const ROAD: Gate[] = ['troll', 'mother', 'frog', 'guard', 'collector', 'mountain'];
-/** The piece of the map that lies open once they have let him through. */
-export const BEHIND: Partial<Record<Gate, Region>> = { mother: 'swamp', frog: 'market', guard: 'tower', collector: 'fire' };
 const is = (p: Mix, ...k: string[]) => k.includes(p.does + ' ' + p.how);
 
 const FROG: Record<Do, string> = {
@@ -48,7 +46,7 @@ export function attempt(gate: Exclude<Gate, 'troll' | 'mother'>, p: Mix): { text
   }
 }
 
-/* ------------------------------------------------------------------ the guard at the tower: three questions, and whatever you do, do not say yes */
+/* ------------------------------------------------------------------ the guard at the town gate: three questions, and whatever you do, do not say yes */
 export interface Question { ask: string; answers: { say: string; reply: string; fool?: boolean }[] }
 export const QUESTIONS: Question[] = [
   { ask: 'Halt. You look like that doctor who ran away from Doloresburg. Are you him?', answers: [

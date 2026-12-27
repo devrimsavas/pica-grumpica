@@ -85,7 +85,7 @@ def known():
     o += river('M700 0C680 90 820 130 800 230S860 330 806 400S900 560 850 640S900 720 890 780', 40)
     o += road('M470 400C440 470 330 470 296 590') + road('M500 400C540 480 600 480 626 520') + road('M540 380C620 340 700 380 720 392')
     o += ''.join(t for _, t in sorted(items)) + ''.join(cloud(*c) for c in [(930, 90, .9), (950, 210, .8), (925, 320, .8), (960, 470, .85), (940, 590, .9), (965, 700, .9)])
-    o += T(480, 428, 'our hut', 40) + T(214, 640, 'the abbey', 42) + T(640, 690, 'the troll quarry', 42) + T(796, 452, 'the bridge', 40) + rose(84, 118, .62)
+    o += T(480, 428, 'our hut', 40) + T(214, 640, 'the abbey', 42) + T(640, 690, 'the dwarf mine', 42) + T(796, 452, 'the bridge', 40) + rose(84, 118, .62)
     return (w, h), o + f'</g><path d="{sh}" fill="none" {s(9)}/>' + banner(500, 60, 400, 'What I Know', 50)
 def world(open_=0):
     w, h = 1420, 930; sh = sheet(w, h, 9); items = []
@@ -111,7 +111,7 @@ def world(open_=0):
         if open_: cs = [c for c in cs if ((c[0] - 950) / 200) ** 2 + ((c[1] - 415) / 120) ** 2 > 1]; o += T(960, 470, 'Swamp of the Frog King', 32)
         o += ''.join(cloud(*c) for c in sorted(cs, key=lambda c: c[1]))
         for x, y, n in [(1010, 420, 4), (1210, 280, 9), (1010, 660, 6), (1240, 720, 12)][1 if open_ else 0:]: o += at(x, y, 1, P('M-62-40H50Q66-40 66-24V34Q66 50 50 50H-62Q-46 34-46 5T-62-40Z', '#ffe9b0', 6) + C(-4, -4, 25, G, 6) + f'<text x="-4" y="8" text-anchor="middle" font-family="B" font-size="34" fill="{K}">{n}</text>' + '<text x="4" y="42" text-anchor="middle" font-family="B" font-size="18" fill="#6e0b07">coins</text>')
-    o += T(512, 382, 'our hut', 30) + T(326, 514, 'the abbey', 30) + T(604, 556, 'the troll quarry', 28) + T(734, 440, 'the bridge', 28) + T(420, 738, 'the Town of Forks', 32)
+    o += T(512, 382, 'our hut', 30) + T(326, 514, 'the abbey', 30) + T(604, 556, 'the dwarf mine', 28) + T(734, 440, 'the bridge', 28) + T(420, 738, 'the Town of Forks', 32)
     o += at(120, 830, .72, serpent()) + at(110, 330, .62, ship()) + rose(116, 146, .78)
     return (w, h), o + f'</g><path d="{sh}" fill="none" {s(11)}/><path d="{sh}" fill="none" stroke="{G}" stroke-width="4"/>' + banner(710, 66 if open_ else 66, 560, 'The Whole of It, Nearly', 54)
 

@@ -194,3 +194,31 @@ Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyo
 - Goods (`goods.ts`) are marked "to sell" from the first moment. They have no word and do not go in the pot. By night somebody makes an offer, and whoever says "More!" once too often keeps them.
 - The purse is always in sight, next to the score. One sleeps at home, never at the stall.
 - Trolls, mother and frog do something seldom, and never the same noise twice running (`alive.ts`).
+
+## The eight stones (this is the game now)
+
+The road with one gate after another is gone. What stands above about obstacles, clouds over a road and curing the mountain at the end is history.
+
+**The aim, on the first page.** The alchemists' eight stones were in a bag, Pica carried the bag, and the bag has a hole in it. One sees them fall. Without them there is no crystal.
+
+**The map is open.** Eight flags, any order, from the first day. Walking somewhere lifts the clouds, and from then on Pica steals there too.
+Every stone has spoilt the place it fell into, and when the trouble is over the stone comes out by itself: it *is* the trouble, not a prize for it.
+
+| Place | What is wrong | What one does there, and nowhere else | Just walking in |
+|---|---|---|---|
+| Bridge | the troll sits on it and cannot sleep | bottles: who is to drink it (`bridge.ts`) | the river |
+| Abbey | the bell laughs, the monks guard it | dress up: head, hand, belly | a sound beating |
+| Dwarf mine | it hops away from everybody | a trap: something that smells, something that shuts | down in the cart |
+| Swamp | the King has swallowed it and is mute | tickle him until he sneezes | four hundred frogs |
+| Market | broken in two, two brothers who do not speak | carry messages, with tact, and once with the truth | they agree at last |
+| Tower | it has the wrong name on it | find its name in a diary | he keeps yours |
+| Mount Hiccup | it has swallowed it | a fright, at the right moment | HUP |
+| Doloresburg | the mayor wears it as a medal | past the guard, then a mirror, and Pica steals | the forks again |
+
+- **No two places are solved alike.** Sleep is the answer in one place only; a test watches over that.
+- Those are first ideas, not the only ones: bottles, gloves, a joke or money help as well (`places.ts`).
+- Everywhere one can look twice without danger, and everywhere there is a red button for the impatient.
+- Being thrown out costs the day and some dignity, never anything else. A test plays 25 thoughtless games to the end.
+- Every stone has a silly sign, which the doctor reads solemnly and Pica reads correctly, and every one is good for something once it is back.
+- At the end one is missing. Pica is looking at the ceiling.
+- New pictures: `tools/art/stones.py`. The old ones have not been touched, except for the name of the mine on the map.
