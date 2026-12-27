@@ -1,5 +1,5 @@
-import { mother, type Do, type How, type Region } from './words';
-import { potion, type Mix } from './potions';
+import type { Do, How, Region } from './words';
+import type { Mix } from './potions';
 
 export type Food = 'crust' | 'cheese' | 'flies' | 'sausage' | 'biscuit' | 'pepper';
 export const FOODS: Food[] = ['crust', 'cheese', 'flies', 'sausage', 'biscuit', 'pepper'];
@@ -33,11 +33,9 @@ const MOUNTAIN: Record<Do, string> = {
   sing: 'You sing to it. It would like to join in. HUP, sings the mountain, and a farmhouse has a new view.', shrink: 'It draws itself in, and gets narrower at the top. That makes it go further. HUP.', open: 'No. Oh no. Not wider. HUP.', laugh: 'Now it has the hiccups and the giggles. They take turns.',
   forget: 'It forgets for a moment that it has the hiccups. Everybody holds still. HUP, says the mountain, reminded.', dance: 'It sways. It means well. The river is somewhere else now.', burn: 'It was burning already. That was, if you think about it, the complaint.', breathe: 'It takes in air. That is better! It is nearly right. But it does it in a hurry, all in one gulp, and HUP.' };
 
-export function attempt(gate: Gate, p: Mix, past?: Mix): { text: string; over: boolean } {
+export function attempt(gate: Exclude<Gate, 'troll' | 'mother'>, p: Mix): { text: string; over: boolean } {
   const no = (text: string) => ({ text, over: false }), yes = (text: string) => ({ text, over: true });
   switch (gate) {
-    case 'troll': { const q = potion(p); return { text: q.troll, over: !!q.over }; }
-    case 'mother': return mother(p, past);
     case 'frog':
       if (is(p, 'sing twice')) return yes('You sing, and somebody sings with you: it is you. The King puts down his lily leaf. He has never in his life heard two people who agreed. He joins in, and all four hundred join in, and nobody notices that you have gone through the gate.');
       if (is(p, 'sing long', 'sing always')) return yes('You sing, and you do not stop. The King croaks along until midnight, and until dawn. “You are still here,” he says at last, hoarse and happy. “They always leave. Go on through. But leave the song.”');

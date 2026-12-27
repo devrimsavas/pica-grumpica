@@ -47,45 +47,35 @@ export const thingsOf = (r: Region) => THING_IDS.filter(t => THINGS[t].region ==
 
 /* ------------------------------------------------------------------ the sixteen potions */
 
-/** `taste` is what happens to the doctor, `troll` what happens on the bridge, `over` whether it gets him across. */
-export interface Potion { name: string; taste: string; troll: string; over?: boolean }
+/** `taste` is what a drop of it does to the doctor. What a whole bottle does stands in bridge.ts. */
+export interface Potion { name: string; taste: string }
 /** The first sixteen are written by hand; potions.ts makes up the others. */
 export const POTIONS: Partial<Record<Do, Partial<Record<How, Potion>>>> = {
   see: {
-    not: { name: 'Nobody At All', taste: 'I look down, and there is no down to look at: no hands, no coat, no doctor. Pica sits on my head to find out where it is.', troll: 'The bridge creaks under nobody at all. “Wind,” says the troll. Nobody at all says thank you and walks on.', over: true },
-    long: { name: 'The Far Look', taste: 'I can read the clock of a town I have never been to. It is ten minutes slow.', troll: 'You see all the way over the mountain, and it is lovely there. The troll is still here. He is very close, now that you look at him properly.' },
-    much: { name: 'Too Much To See', taste: 'I see through the wall, through the hill, and into Pica. She is thinking about cheese. Behind the cheese there is more cheese.', troll: 'You see what the troll is thinking. He is thinking about soup. You are in it.' },
-    backwards: { name: 'Yesterday’s Eyes', taste: 'I see this table as it was yesterday. There was still bread on it. I see who ate the bread.', troll: 'You see the bridge as it was yesterday. He was sitting on it yesterday as well.' },
+    not: { name: 'Nobody At All', taste: 'I look down, and there is no down to look at: no hands, no coat, no doctor. Pica sits on my head to find out where it is.' },
+    long: { name: 'The Far Look', taste: 'I can read the clock of a town I have never been to. It is ten minutes slow.' },
+    much: { name: 'Too Much To See', taste: 'I see through the wall, through the hill, and into Pica. She is thinking about cheese. Behind the cheese there is more cheese.' },
+    backwards: { name: 'Yesterday’s Eyes', taste: 'I see this table as it was yesterday. There was still bread on it. I see who ate the bread.' },
   },
   sleep: {
-    not: { name: 'The Long Watch', taste: 'I am awake. I am more awake than that. I have counted the beams, and I have given them names.', troll: 'The troll has not slept for a week as it is. Now he will not sleep for two. He would like to discuss this with you.' },
-    long: { name: 'A Week of Feathers', taste: 'One drop, and I woke up on Thursday. It was not Thursday’s fault. Pica had built something on my hat.', troll: 'The troll says “I am not even ti”, and falls asleep for a week. You step over him, one eyebrow at a time.', over: true },
-    much: { name: 'The Great Snore', taste: 'I am told I snored. I am told it was the roof that left first, and then the owl.', troll: 'He sleeps at once, and he snores, and the bridge snores with him. Nobody could cross that. You go home to wait for the bridge to calm down.' },
-    backwards: { name: 'Good Morning', taste: 'Everything in this room woke up: the owl, the soup, the chair. The chair is not happy.', troll: 'He was half asleep. That is over now. Thank you for that, says the bridge.' },
+    not: { name: 'The Long Watch', taste: 'I am awake. I am more awake than that. I have counted the beams, and I have given them names.' },
+    long: { name: 'A Week of Feathers', taste: 'One drop, and I woke up on Thursday. It was not Thursday’s fault. Pica had built something on my hat.' },
+    much: { name: 'The Great Snore', taste: 'I am told I snored. I am told it was the roof that left first, and then the owl.' },
+    backwards: { name: 'Good Morning', taste: 'Everything in this room woke up: the owl, the soup, the chair. The chair is not happy.' },
   },
   fly: {
-    not: { name: 'Honest Feet', taste: 'My boots have taken a liking to the floor. I stood here for an hour. Pica walked round me and made remarks.', troll: 'The troll cannot leave the bridge any more. Neither can he be persuaded to. This has not helped.' },
-    long: { name: 'The Long Way Over', taste: 'I went up over the hut, and over the hill, and I had time to think. I thought: what is under me? Nothing was.', troll: 'You fly over the bridge, the troll, the river and a rather surprised goat. Pica says you flap like laundry.', over: true },
-    much: { name: 'No Way Down', taste: 'I am on the ceiling. I have been on the ceiling since noon. Would somebody please hold my foot.', troll: 'The troll goes up. He goes up very well. Then he comes down, on the bridge, in a worse mood and from a greater height.' },
-    backwards: { name: 'Tail First', taste: 'I flew, but the other way about. I arrived before I had decided to go, and I hit the door I had not opened yet.', troll: 'You fly beautifully, away from the bridge, facing it all the time. The troll waves.' },
+    not: { name: 'Honest Feet', taste: 'My boots have taken a liking to the floor. I stood here for an hour. Pica walked round me and made remarks.' },
+    long: { name: 'The Long Way Over', taste: 'I went up over the hut, and over the hill, and I had time to think. I thought: what is under me? Nothing was.' },
+    much: { name: 'No Way Down', taste: 'I am on the ceiling. I have been on the ceiling since noon. Would somebody please hold my foot.' },
+    backwards: { name: 'Tail First', taste: 'I flew, but the other way about. I arrived before I had decided to go, and I hit the door I had not opened yet.' },
   },
   lift: {
-    not: { name: 'The Heavy Spoon', taste: 'I cannot lift the spoon. I cannot lift the idea of the spoon.', troll: 'Now the troll is too heavy for anybody, and most of all for the bridge. It holds. It says it will remember you.' },
-    long: { name: 'All Day Strong', taste: 'I have carried the firewood in, and out again, and in. It is evening and I could go on. Pica asks me not to.', troll: 'You could stand here holding the troll’s chair until midnight. He finds that very polite, and stays in it.' },
-    much: { name: 'One Boulder, Please', taste: 'I moved the hut a little to the left. The light is better here.', troll: 'You say excuse me, pick up the troll, and put him down where the view is nicer. “Oh,” says the troll. “Oh, that is better.”', over: true },
-    backwards: { name: 'Down It Goes', taste: 'I tried to pick up the bucket. The bucket is now a well.', troll: 'You try to lift him, and he sinks in up to the knees. Now he is a wall. He makes a good wall.' },
+    not: { name: 'The Heavy Spoon', taste: 'I cannot lift the spoon. I cannot lift the idea of the spoon.' },
+    long: { name: 'All Day Strong', taste: 'I have carried the firewood in, and out again, and in. It is evening and I could go on. Pica asks me not to.' },
+    much: { name: 'One Boulder, Please', taste: 'I moved the hut a little to the left. The light is better here.' },
+    backwards: { name: 'Down It Goes', taste: 'I tried to pick up the bucket. The bucket is now a well.' },
   },
 };
-/** Behind the troll sits his mother. She has brought up nine of them, and she never falls for a trick twice. */
-export function mother(p: { does: Do; how: How }, past?: { does: Do; how: How }): { text: string; over: boolean } {
-  if (past && past.does === p.does && past.how === p.how) return { text: '“That is what you did to my boy,” says his mother. “I was watching. Now show me something new.”', over: false };
-  if (p.does === 'fly' && p.how === 'long') return { text: 'You go up, and over her, and on. She does not try to catch you. She throws you a sandwich. “It is a long way, dear,” she calls. It is.', over: true };
-  if (p.does === 'lift' && p.how === 'much') return { text: 'You pick her up, chair and all, and turn her to face the sunset. “Nobody has carried me since my wedding,” says his mother, and waves you through.', over: true };
-  if (p.does === 'see' && p.how === 'not') return { text: '“I cannot see you, dear,” says his mother, “but I can smell you. You smell of magpie. Come out from in front of me.”', over: false };
-  if (p.does === 'sleep') return { text: 'She has brought up nine trolls. She has not slept since the first one, and nothing in a bottle is going to change that.', over: false };
-  const text: Partial<Record<Do, string>> = { see: 'You look at her. She looks at you. She is much better at it.', fly: '“Come down from there,” says his mother, “before you hurt yourself.” It is good advice. You were already down.', lift: 'You try your best. She pats you on the hat and says you should eat more.', sing: 'She knows the song. She knows eleven more verses, and you may not leave until the last.', shrink: 'She picks you up between two fingers, wipes your beak, and puts you back at the beginning of the bridge.' };
-  return { text: text[p.does] ?? 'She has nine sons. Whatever that was, she has seen it at breakfast.', over: false };
-}
 /** Two of a kind make no sentence. */
 export const SOUP: Record<'do' | 'how', string> = {
   do: 'It is soup. It wanted to do two things at once, and did neither. Two of these must be the same kind of word.',

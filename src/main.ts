@@ -1,4 +1,5 @@
 import './style.css';
+import type { State, Who } from './bridge';
 import { Game, type Save, type View } from './game';
 import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
@@ -88,6 +89,24 @@ function tell(id: string | undefined, wait: number) {
   void sound.speak(id, wait, end); hush = window.setTimeout(() => pic?.querySelector('.says') && pic.classList.add('talks'), wait * 1000);
 }
 
+/** On the bridge: first one sees who drinks, then what comes of it, and only then it is told. */
+const NOISE: Partial<Record<State, string>> = { asleep: 'thing/nightcap', snoring: 'thing/nightcap', away: 'thing/feather', up: 'thing/feather', backwards: 'thing/feather', gone: 'thing/feather', lifting: 'thing/tooth', carried: 'thing/tooth', sunk: 'plop', stuck: 'thing/boot', weak: 'thing/boot', staring: 'thing/glasses', unseen: 'thing/candle' };
+function perform(before: string, who: Who, wait: number) {
+  const pic = stage.querySelector<HTMLElement>(':scope > .book:not(.seal) .crossing'); if (!pic) return; const after = document.createElement('div'); after.innerHTML = pic.innerHTML; pic.innerHTML = before;
+  const s = game.s, by = s.said!.by, w = who === 'me' ? 'doctor' : who === 'bridge' ? 'deck' : by, sip = document.createElement('img'); sip.src = './art/bottle.webp'; sip.alt = ''; sip.className = 'sip to-' + (who === 'them' ? 'them' : who); document.body.classList.add('acting');
+  setTimeout(() => { pic.append(sip); sound.play('plop', .8, .75); }, wait);
+  setTimeout(() => {
+    sip.remove();
+    for (const e of after.querySelectorAll<HTMLElement>('[data-w]')) {
+      const old = pic.querySelector<HTMLElement>(`[data-w="${e.dataset.w}"]`); if (!old) continue; old.className = e.className; if (e.dataset.w === 'deck') continue;
+      old.querySelector<HTMLImageElement>('.him')!.src = e.querySelector<HTMLImageElement>('.him')!.src; old.querySelector('.more')!.innerHTML = e.querySelector('.more')!.innerHTML;
+    }
+    if (!after.querySelector('.bit')) for (const b of pic.querySelectorAll('.bit')) b.remove();
+    const st = w === 'deck' ? s.now?.bridge : w === 'doctor' ? s.now?.me : s.now?.[by as 'troll']; if (st) sound.play(NOISE[st] ?? 'ring', .8);
+  }, wait + 1500);
+  setTimeout(() => { document.body.classList.remove('acting'); if (s.said?.over) sound.play('cured', .6); if (s.view === 'road' && s.said) tell(onTheRoad(game), .3); }, wait + 2900);
+}
+
 /** Nothing is thrown away without asking first. */
 function ask(yes: () => void) {
   const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, d = document.createElement('div'), ink = s.sure.length, back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'ask');
@@ -106,7 +125,8 @@ function act(a: string) {
   if (a === 'restart') { wood(); ask(() => anew('title')); return; }
   if (a === 'fresh' && game.s.view === 'over') { wood(); anew('title'); return; }
   if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
-  const [what, arg = ''] = a.split(':'), s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
+  if (document.body.classList.contains('acting')) return;
+  const [what, arg = ''] = a.split(':'), before = stage.querySelector('.crossing')?.innerHTML, s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
   leaf = 0; wood();
   let served = 0; if (what !== 'say') say = '';
   const shelve = (t: ThingId) => { s.shelf = { abbey: 0, quarry: 0, swamp: 1, market: 1, tower: 2, fire: 2 }[THINGS[t].region]; };
@@ -126,11 +146,13 @@ function act(a: string) {
     case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
     case 'put': { const n = s.pot.length; game.put(arg as ThingId); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
+    case 'pick': s.pick = +arg < 0 ? undefined : +arg; leaf = wasLeaf; break;
+    case 'give': game.hand(s.pick ?? -1, arg as Who); ring = s.said?.kept ? 'uncured' : ''; break;
     case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog' && s.said.over) sound.croak(true); break;
-    case 'poke': tell(onTheRoad(game, true), .05); return;
+    case 'poke': if (document.body.classList.contains('acting')) return; tell(onTheRoad(game, true), .05); return;
     case 'answer': game.answer(+arg); ring = s.said?.over ? 'cured' : s.guard?.shut ? 'uncured' : ''; leaf = 1; break;
     case 'hat': game.questions(); break;
-    case 'on': s.said = undefined; if (game.done) game.go('over'); break;
+    case 'on': s.said = undefined; game.steady(); if (game.done) game.go('over'); break;
     case 'seen': game.go('map'); say = 'new-' + arg; leaf = 1; ring = 'charm'; break;
     case 'buy': if (game.buy(arg as Region)) { say = 'new-' + arg; ring = 'charm'; } leaf = wasLeaf; break;
     case 'whom': s.stall.at = +arg < 0 ? undefined : +arg; leaf = 1; break;
@@ -144,12 +166,13 @@ function act(a: string) {
   const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = one() ? leaf - wasLeaf : 0;
   const turn = (was === 'title' || now === 'title' ? 0 : moved ? Math.sign(moved) : page) as 0 | 1 | -1;
   if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
-  if (['whom', 'serve', 'hand', 'answer', 'hat', 'on'].includes(what)) sound.shut();
+  if (['whom', 'serve', 'hand', 'give', 'pick', 'answer', 'hat', 'on'].includes(what)) sound.shut();
   const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
   save(); draw(turn); if (other) aloud();
+  if (what === 'give' && before && !s.said?.kept) { perform(before, arg as Who, turn ? 700 : 150); return; }
   if (what === 'look') { sound.play('thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
   const v = s.view, late = turn ? 1.1 : .5;
-  if (v === 'road' && ['go', 'on', 'hat', 'hand', 'answer', 'resume'].includes(what)) tell(onTheRoad(game), what === 'hand' ? late + .5 : late);
+  if (v === 'road' && ['go', 'on', 'hat', 'hand', 'give', 'answer', 'resume'].includes(what)) tell(onTheRoad(game), what === 'hand' ? late + .5 : late);
   if (v === 'stall') { if (what === 'whom') tell(atTheStall(game), .15); if (what === 'serve') tell(afterwards(game, served), 1); }
   if (a === 'say:sea') trick(stage, sound, 'serpent-tongue', .8); if (a === 'say:ship') sound.play('ship', .5, .1);
 }

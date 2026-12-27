@@ -1,3 +1,4 @@
+import { effect, type Keeper, type State, type Who } from './bridge';
 import LIVE from './live.json';
 import { HOWS, isDo, LEAVES, SONGS, THING_IDS, THINGS, thingsOf, type BookId, type Region, type ThingId, type Word } from './words';
 import { potion, type Mix } from './potions';
@@ -169,9 +170,22 @@ function drink(g: Game): Spread {
 /** What is in a bottle is written on it. What it says, he has to remember himself. */
 const inside = (p: Mix) => THING_IDS.filter(t => THINGS[t].word === p.does || THINGS[t].word === p.how).map(short).join(' and ');
 /** Equal bottles stand behind one another. */
-function bottles(g: Game, act: string) {
+function bottles(g: Game, act: string, tells = false) {
   const rows = new Map<string, { i: number; n: number; p: Mix }>(); g.s.bottles.forEach((p, i) => { const k = p.does + p.how, r = rows.get(k); if (r) r.n++; else rows.set(k, { i, n: 1, p }); });
-  return `<div class="bottles ${rows.size > 5 ? 'two-up' : ''}">${[...rows.values()].map(({ i, n, p }) => `<button class="bot" data-act="${act}:${i}">${img('bottle', 78)}<span><b>${potion(p).name}${n > 1 ? ` ×${n}` : ''}</b><i>${inside(p)}</i></span></button>`).join('')}</div>`;
+  return `<div class="bottles ${rows.size > 5 ? 'two-up' : ''}">${[...rows.values()].map(({ i, n, p }) => `<button class="bot" data-act="${act}:${i}">${img('bottle', 78)}<span><b>${potion(p).name}${n > 1 ? ` ×${n}` : ''}</b><i>${tells ? effect(p) : inside(p)}</i></span></button>`).join('')}</div>`;
+}
+
+/** The bridge, and what has become of everybody on it. */
+function crossing(g: Game, k: Keeper) {
+  const now = g.s.now ?? {}, wide = '<i class="eye"></i><i class="eye r"></i>', EXTRA: Partial<Record<State, string>> = { awake: wide, staring: wide, asleep: '<i class="z">Z</i><i class="z b">z</i><i class="z c">Z</i>', snoring: '<i class="z">Z</i><i class="z b">Z</i><i class="z c">Z</i>', up: '<img class="wings" src="./art/who-wings.webp" alt="">', lifting: '<img class="rock" src="./art/who-boulder.webp" alt="">', sunk: '<img class="hole" src="./art/who-hole.webp" alt="">' };
+  const one = (w: 'troll' | 'mother' | 'doctor', st: State | undefined, small = '') => `<span class="man w-${w} ${small} ${st ? 'is-' + st : ''}" data-w="${w}"><img class="him" src="./art/who-${w}${w !== 'doctor' && (st === 'asleep' || st === 'snoring') ? '-shut' : ''}.webp" alt=""><span class="more">${w === 'doctor' && ['lifting', 'awake', 'staring'].includes(st ?? '') ? '' : (st && EXTRA[st]) ?? ''}</span></span>`;
+  const b = now.bridge, calm = !now[k] && (!b || b === 'awake' || b === 'odd');
+  return `<div class="scene"><button class="live crossing" data-act="poke">${img(k === 'troll' ? 'set-night' : 'set-dusk', 580, PLACE[k].alt)}<span class="deck ${b ? 'is-' + b : ''}" data-w="deck"><img class="span" src="./art/set-span.webp" alt="">${k === 'mother' && now.troll && now.troll !== 'gone' ? one('troll', now.troll, 'aside') : ''}${one(k, now[k])}${calm ? bits(PLACE[k].pic) : ''}</span>${one('doctor', now.me, b === 'up' || b === 'sunk' ? 'below' : '')}</button></div>`;
+}
+/** The bottle in his hand, and who is to have it. */
+function choose(g: Game, k: Keeper) {
+  const i = g.s.pick!, p = g.s.bottles[i], him = k === 'troll' ? 'the troll' : 'his mother';
+  return `<div class="held">${img('bottle', 150)}<span><b>${potion(p).name}</b><i>${effect(p)}</i></span></div><div class="whom">${([['them', `Give it to ${him}`, `who-${k}`], ['me', 'Drink it myself', 'who-doctor'], ['bridge', 'Pour it on the bridge', 'set-span']] as const).map(([w, t, pic]) => `<button class="food" data-act="give:${w}">${img(pic, 96)}<span><b>${t}</b></span></button>`).join('')}</div><div class="one">${ribbon('Another bottle', 'pick:-1', 'blue')}</div>`;
 }
 
 interface Place { name: string; sub: string; pic: string; alt: string; idle: string; pica: string; hint: string; bare: string }
@@ -183,9 +197,10 @@ const PLACE: Record<Gate, Place> = {
   collector: { name: 'The Collector', sub: 'of names', pic: 'collector', alt: 'An old man among shelves of jars, each with a name in it, holding an empty one', idle: '“And you are?” says the Collector, and unscrews an empty jar. I would tell him, to get past. But I have not used it for years, and I cannot find it. He is prepared to wait.', pica: 'He may have mine. I have several.', hint: 'he never forgets, and nothing gets out', bare: 'I have no bottle with me. He has ten thousand.' },
   mountain: { name: 'Mount Hiccup', sub: 'the patient', pic: 'mountain', alt: 'A frightened mountain with fire on its head says Hup. A little town lies at its foot.', idle: 'HUP. It has had this since the spring. The last piece flew right over Doloresburg. They live underneath, all of them, with their forks. I could go home now. HUP. Oh, sit still.', pica: 'They would not do it for you. I am only saying it once.', hint: 'it is a hiccup, only larger', bare: 'I have no bottle with me. I can hold its hand. It has no hand.' },
 };
+const WHO: Record<Who, (k: Gate) => string> = { them: k => (k === 'troll' ? 'The Troll Drank It' : 'His Mother Drank It'), me: () => 'You Drank It', bridge: () => 'The Bridge Got It' };
 function road(g: Game): Spread {
   const s = g.s, said = s.said, gate = said?.by ?? g.gate; if (!gate) return over(g); const p = PLACE[gate], won = said?.over, pic = gate === 'guard' ? `guard-${s.disguise}` : won && gate === 'mountain' ? 'mountain-calm' : p.pic;
-  const left = `${head(p.name, p.sub)}${live(pic, p.alt, pic === 'frog' ? '<img class="midge" src="./art/bit-fly.webp" alt="">' : '', true)}<div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
+  const left = `${head(p.name, p.sub)}${gate === 'troll' || gate === 'mother' ? crossing(g, gate) : live(pic, p.alt, pic === 'frog' ? '<img class="midge" src="./art/bit-fly.webp" alt="">' : '', true)}<div class="txt"><p>${said && gate !== 'guard' ? said.text : p.idle}</p>${said ? '' : pica(p.pica)}</div>`;
   if (won) return { nav: false, gold: true, left, right: `${head(gate === 'mountain' ? 'Nobody Says Hup' : gate === 'troll' ? 'One Down' : 'The Way Is Open', gate === 'troll' ? 'but who is that behind him?' : 'I do not know which of us is more surprised')}${gate === 'guard' ? `<div class="txt"><p>${said.text}</p></div>` : ''}${said.lifted ? img('seal-' + SIGN[said.lifted], 300, '', 'mid') + mine(`The clouds are gone over ${LAND[said.lifted].to.slice(3)}. Pica could fly there now, if somebody gave her ${LAND[said.lifted].dish.toLowerCase()}. I have one.`) : `<div class="txt low">${pica(gate === 'mountain' ? 'It is so quiet. I do not like it. I do like it.' : 'I have seen better. I have done better. Go on.')}</div>`}<div class="two">${gate === 'mountain' ? ribbon('Listen', 'on') : `${said.lifted ? ribbon('See the map', 'seen:' + said.lifted, 'blue') : ''}${ribbon('Go on', 'on')}`}</div>` };
   if (gate === 'guard') {
     const q = s.guard; if (!q) return { nav: true, left, right: '' };
@@ -193,7 +208,7 @@ function road(g: Game): Spread {
     const Q = QUESTIONS[q.ask[q.at]];
     return { nav: true, left, right: `${head(`The ${['First', 'Second', 'Third'][q.at]} Question`, 'he reads it from a list')}<div class="txt">${q.reply ? `<p>${q.reply}</p>` : ''}<p class="ask-me">“${Q.ask}”</p></div><div class="answers">${Q.answers.map((a, i) => `<button class="food" data-act="answer:${i}"><span><b>${a.say}</b></span></button>`).join('')}</div>` };
   }
-  return { nav: true, left, right: `${head(said ? 'That Did Not Help' : 'What Would Help?', said ? 'the bottle is empty, the way is not' : p.hint)}${s.bottles.length ? bottles(g, 'hand') : `<div class="txt low"><p>${p.bare}</p></div><div class="one">${ribbon('To the cauldron', 'go:pot')}</div>`}` };
+  return { nav: true, left, right: `${said?.who && s.pick === undefined ? head(said.kept ? 'She Does Not Drink' : WHO[said.who](gate), said.bottle ? potion(said.bottle).name : '') : head(said && !said.who ? 'That Did Not Help' : 'What Would Help?', said && !said.who ? 'the bottle is empty, the way is not' : p.hint)}${(gate === 'troll' || gate === 'mother') && s.pick !== undefined && s.bottles[s.pick] ? choose(g, gate) : s.bottles.length ? bottles(g, gate === 'troll' || gate === 'mother' ? 'pick' : 'hand', gate === 'troll' || gate === 'mother') : `<div class="txt low"><p>${p.bare}</p></div><div class="one">${ribbon('To the cauldron', 'go:pot')}</div>`}` };
 }
 /** The seal that stands for a country. */
 const SIGN: Record<Region, string> = { abbey: 'books', quarry: 'thing', swamp: 'frog', market: 'stall', tower: 'collector', fire: 'mountain' };

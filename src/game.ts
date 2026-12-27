@@ -1,19 +1,22 @@
 import { isDo, SONGS, SOUP, THING_IDS, THINGS, thingsOf, type BookId, type Do, type How, type Region, type ThingId, type Word } from './words';
 import { key, type Mix } from './potions';
+import { onTheBridge, type Now, type Who } from './bridge';
 import { attempt, BEHIND, BUYERS, DISGUISES, FOODS, LAND, QUESTIONS, ROAD, type Food, type Gate } from './world';
 
 export type View = 'title' | 'how' | 'letter' | 'map' | 'hut' | 'catch' | 'thing' | 'songs' | 'books' | 'pot' | 'drink' | 'stall' | 'road' | 'over';
 /** What a tasted potion told: how many of the two pencilled words were right. */
 export interface Tasted { pair: [ThingId, ThingId]; potion?: Mix; soup?: string; right: number; pencilled: number; news: ThingId[] }
 /** What happened on the road just now. */
-export interface Said { by: Gate; text: string; over: boolean; lifted?: Region }
+export interface Said { by: Gate; text: string; over: boolean; lifted?: Region; who?: Who; bottle?: Mix; kept?: boolean }
 export interface Save {
   v: 1; seed: number; day: number; view: View; flown: boolean;
   bag: Partial<Record<ThingId, number>>; seen: ThingId[]; heard: ThingId[]; leaves: BookId[]; food: Partial<Record<Food, number>>;
   guess: Partial<Record<ThingId, Word>>; sure: ThingId[]; wit: ThingId[];
   catch: { region: Region; things: ThingId[]; leaf?: BookId; more: Food[] }; pot: ThingId[]; bottles: Mix[]; known: string[];
   open?: ThingId; book?: BookId; tasted?: Tasted; tries: number;
-  coins: number; lands: Region[]; gate: number; said?: Said; past?: Mix;
+  coins: number; lands: Region[]; gate: number; said?: Said; past?: Mix; pastWho?: Who;
+  /** On the bridge: what has become of everybody, what he drank in front of the mother, and the bottle in his hand. */
+  now?: Now; shown?: string[]; pick?: number;
   /** The guard: which questions, how many are answered, what he said last. */
   guard?: { ask: number[]; at: number; reply?: string; shut?: boolean }; disguise: number;
   /** Which of the three shelves he is looking at. */
@@ -57,7 +60,7 @@ export class Game {
     s.catch = { region, things, leaf, more: f === 'crust' ? this.larder() : [] }; s.flown = true; s.view = 'catch';
   }
   /** The night passes, and Pica is hungry again. */
-  sleep() { const s = this.s; if (!s.flown) return; s.day++; s.flown = false; s.view = 'hut'; }
+  sleep() { const s = this.s; if (!s.flown) return; s.day++; s.flown = false; if (s.now) s.now = this.gate === 'mother' ? { troll: s.now.troll } : {}; s.view = 'hut'; }
 
   /* ---- the pencil and the pot */
   /** A word in pencil. The same word again rubs it out; a word can stand at one object only. */
@@ -96,9 +99,14 @@ export class Game {
   private pass(text: string) { const s = this.s, by = this.gate!, r = BEHIND[by]; s.gate++; const lifted = r && !s.lands.includes(r) ? r : undefined; if (lifted) this.lift(lifted); s.said = { by, text, over: true, lifted }; }
   private lift(r: Region) { const s = this.s, f = LAND[r].food; s.lands.push(r); s.food[f] = Math.max(1, s.food[f] ?? 0); }
   /** Hand a bottle to whoever is in the way. */
-  hand(i: number) {
-    const s = this.s, gate = this.gate, p = s.bottles[i]; if (!p || !gate || gate === 'guard') return; s.bottles.splice(i, 1);
-    const r = attempt(gate, p, s.past); if (gate === 'troll' && r.over) s.past = p;
+  hand(i: number, who: Who = 'them') {
+    const s = this.s, gate = this.gate, p = s.bottles[i]; if (!p || !gate || gate === 'guard') return; s.pick = undefined;
+    if (gate === 'troll' || gate === 'mother') {
+      const r = onTheBridge(gate, p, who, s.now, s.shown, s.past && { p: s.past, who: s.pastWho ?? 'them' }); s.now = r.now; if (!r.kept) s.bottles.splice(i, 1);
+      if (who === 'me') (s.shown ??= []).push(p.does + ' ' + p.how); if (gate === 'troll' && r.over) { s.past = p; s.pastWho = who; }
+      if (r.over) this.pass(r.text); else s.said = { by: gate, text: r.text, over: false }; Object.assign(s.said!, { who, bottle: p, kept: r.kept }); return;
+    }
+    s.bottles.splice(i, 1); const r = attempt(gate, p);
     if (r.over) this.pass(r.text); else s.said = { by: gate, text: r.text, over: false };
   }
   /** The guard asks three of his questions, in a new order every time. */
@@ -125,6 +133,9 @@ export class Game {
   /** A coin buys a little of everything she eats. */
   dinner() { const s = this.s; if (s.coins < 1 || !FOODS.some(f => f !== 'crust' && s.lands.includes(this.region(f)) && (s.food[f] ?? 0) < LARDER)) return false; s.coins--; this.larder(); return true; }
 
+  /** What he drank himself wears off when he walks on, and so does what he poured on the bridge. */
+  steady() { const s = this.s; if (s.now) s.now = { troll: s.now.troll === 'carried' ? undefined : s.now.troll, mother: s.now.mother }; }
+
   get songs() { return THING_IDS.filter(t => this.s.heard.includes(t)); }
-  go(v: View) { const s = this.s; s.view = v; if (v !== 'road') s.said = undefined; if (v === 'road') this.questions(); if (v === 'stall') { this.stall(); s.stall.at = undefined; } }
+  go(v: View) { const s = this.s; s.view = v; s.pick = undefined; if (v !== 'road') { s.said = undefined; this.steady(); } if (v === 'road') this.questions(); if (v === 'stall') { this.stall(); s.stall.at = undefined; } }
 }

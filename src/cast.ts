@@ -20,6 +20,8 @@ let turn = 0;
 export function onTheRoad(g: Game, again = false): string | undefined {
   const s = g.s, said = s.said, by = said?.by ?? g.gate; if (!by) return;
   if (by === 'guard') return said?.over ? 'guard-pass' : s.guard && !s.guard.shut ? 'guard-q' + s.guard.ask[s.guard.at] : undefined;
+  // whoever is asleep, away or under the bridge says nothing
+  if (by === 'troll' || by === 'mother') { const st = s.now?.[by]; if (st && ['asleep', 'snoring', 'away', 'gone', 'sunk'].includes(st)) return; if (said?.kept) return by === 'mother' ? 'mother-straight' : undefined; }
   const R = ROAD[by], line = said?.over ? R.won : again || said ? R.wrong[turn++ % R.wrong.length] : R.hello; return line && `${by}-${line}`;
 }
 /** The people at the stall, in the order of BUYERS. */
