@@ -174,3 +174,11 @@ dance in three. Tower: every time round some notes are missing. Mountain: hup in
 The pieces end properly, and for seven seconds there is only the place to be heard. Real recorders, organ, harp, celli: `tools/music/consort.py`.
 
 Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyond the bridge: `tools/art/east.py`.
+
+## After the second playtest
+
+- For a crust Pica flies anywhere and brings four things, never the same twice running; at least one of them has no word in it (`junk.ts`). A pot with such a thing in it goes wrong in one of six ways and gives no bottle.
+- On the bridge one says who gets the bottle: whoever drinks it, does it (`bridge.ts`). Many ways lead across.
+- A day: she flies, he brews, something is tried on the road. After a wrong bottle he goes home by himself, Pica sleeps, and the next day begins.
+- Points (`score.ts`): everything that happens for the first time counts, whether it helps or not. 300 in all.
+- The books (`books.ts`) are there to be read. One line in each of them is of use, and nothing says which.

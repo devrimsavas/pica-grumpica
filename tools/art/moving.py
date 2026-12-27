@@ -16,9 +16,12 @@ sh = scenes.sheet(1420, 930, 9); sea = scenes.waves(20, 40, 1420, 920, 2)
 full = scenes.world(1)[1]
 for gone in (at(120, 830, .72, scenes.serpent()), at(110, 330, .62, scenes.ship()), sea): assert gone in full; full = full.replace(gone, '')
 base = f'<path d="{sh}" fill="#1f74d0"/>'; assert base in full; land = full.replace(base, '')
+# the troll stands on his bridge by himself, so that he can lie down, or be gone
+_ = scenes.bridge(); _troll = _[_.index(at(0, -58, .9, 'X').split('X')[0]):]; assert _troll in land; land = land.replace(_troll, '')
 half = lambda n: ''.join(p + '/>' for i, p in enumerate(sea.split('/>')[:-1]) if i % 2 == n)
 clip = lambda t: f'<clipPath id="q"><path d="{sh}"/></clipPath><g clip-path="url(#q)">{t}</g>'
 WHOLE = {'map-land': ((0, 0, 1420, 930), 1420, lambda: land), 'map-waves-0': ((0, 0, 1420, 930), 1420, lambda: clip(half(0))), 'map-waves-1': ((0, 0, 1420, 930), 1420, lambda: clip(half(1))),
+  'map-troll': ((700, 300, 84, 84), 126, lambda: at(742, 400, .56, _troll)),
   'serpent': ((-150, -180, 420, 220), 420, scenes.serpent), 'ship': ((-80, -145, 170, 180), 200, scenes.ship)}
 # ---- the fair: people who walk past the stall, seen from behind
 body = lambda c, d: P('M-52 90C-56 24-34 0 0 0S56 24 52 90Z', c, 7) + L('M-30 40V90M30 40V90', d, 5)

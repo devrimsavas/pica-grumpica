@@ -1,14 +1,14 @@
 import './style.css';
-import type { State, Who } from './bridge';
-import { Game, type Save, type View } from './game';
+import { feel, type State, type Who } from './bridge';
+import { Game, type Food, type Save, type View } from './game';
+import { FIZZ, isJunk, type Item } from './junk';
 import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
 import { epigraph, firstTime } from './epigraph';
-import { chapter, NAV, num, ribbon, spread } from './pages';
+import { chapter, NAV, num, plate, ribbon, spread } from './pages';
 import { Sound, type Tune } from './sound';
 import { LEAF, stopTurn, turnLeaf } from './turn';
-import type { Food } from './world';
-import { THINGS, type BookId, type Region, type ThingId, type Word } from './words';
+import type { BookId, Region, Word } from './words';
 
 /** Pages that do not belong to a game in progress. */
 const OUTSIDE: View[] = ['title', 'how', 'letter'];
@@ -29,6 +29,14 @@ document.body.dataset.theme = theme;
 /** A round button with its picture: something switched off is crossed out. */
 const ICON = { again: '<path d="M50 20A22 22 0 1 0 54 36M52 6V21H37"/>', book: '<path d="M8 12Q20 6 32 14Q44 6 56 12V50Q44 44 32 52Q20 44 8 50ZM32 14V52"/>', music: '<path d="M22 48V14L50 8V42"/><ellipse cx="15" cy="48" rx="8" ry="6" fill="currentColor"/><ellipse cx="43" cy="42" rx="8" ry="6" fill="currentColor"/>', effects: '<path d="M32 8C18 8 18 24 16 34L9 44H55L48 34C46 24 46 8 32 8ZM26 50Q32 58 38 50"/>', mountains: '<path d="M4 50L22 20L32 36L42 14L60 50Z"/>', leather: '<path d="M32 6L56 32L32 58L8 32ZM32 20L43 32L32 44L21 32Z"/>', stars: '<path d="M32 5L39 25H59L43 37L49 57L32 45L15 57L21 37L5 25H25Z"/>' };
 const tool = (act: string, icon: keyof typeof ICON, name: string, on?: boolean) => `<button data-act="${act}" title="${name}${on === undefined ? '' : on ? ': on' : ': off'}" aria-label="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} class="${on === false ? 'mute' : ''}"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[icon]}${on === false ? '<path d="M6 58L58 6" stroke="#1d120a" stroke-width="13"/><path d="M6 58L58 6" stroke="#ffc81f" stroke-width="6"/>' : ''}</svg><span>${name}</span></button>`;
+/** The points as they stand on the page; they go up a moment after they were earned. */
+let shown = 0;
+function tally(wait: number) {
+  setTimeout(() => {
+    const n = game.score, more = n - shown, e = stage.querySelector<HTMLElement>('.score'); shown = n; if (more <= 0 || !e) return;
+    e.querySelector('b')!.textContent = String(n); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); const i = document.createElement('i'); i.textContent = '+' + more; e.append(i); setTimeout(() => i.remove(), 1700); sound.play('point', .5);
+  }, wait);
+}
 const one = () => innerWidth < innerHeight;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -49,8 +57,8 @@ function draw(turn: 0 | 1 | -1 = 0) {
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
-    <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
-    <div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
+    <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : v === 'hut' && (game.s.tired || game.s.flown) ? 'and now?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
+    ${OUTSIDE.includes(v) ? '' : plate(shown)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) {
     // another chapter: the leaf falls on its seal first, and the page opens over that
@@ -90,11 +98,11 @@ function tell(id: string | undefined, wait: number) {
 }
 
 /** On the bridge: first one sees who drinks, then what comes of it, and only then it is told. */
-const NOISE: Partial<Record<State, string>> = { asleep: 'thing/nightcap', snoring: 'thing/nightcap', away: 'thing/feather', up: 'thing/feather', backwards: 'thing/feather', gone: 'thing/feather', lifting: 'thing/tooth', carried: 'thing/tooth', sunk: 'plop', stuck: 'thing/boot', weak: 'thing/boot', staring: 'thing/glasses', unseen: 'thing/candle' };
+const NOISE: Partial<Record<State, string>> = { asleep: 'snore', snoring: 'snore', away: 'thing/feather', up: 'thing/feather', backwards: 'thing/feather', gone: 'thing/feather', lifting: 'thing/tooth', carried: 'thing/tooth', sunk: 'plop', stuck: 'thing/boot', weak: 'thing/boot', staring: 'thing/glasses', unseen: 'thing/candle' };
 function perform(before: string, who: Who, wait: number) {
   const pic = stage.querySelector<HTMLElement>(':scope > .book:not(.seal) .crossing'); if (!pic) return; const after = document.createElement('div'); after.innerHTML = pic.innerHTML; pic.innerHTML = before;
-  const s = game.s, by = s.said!.by, w = who === 'me' ? 'doctor' : who === 'bridge' ? 'deck' : by, sip = document.createElement('img'); sip.src = './art/bottle.webp'; sip.alt = ''; sip.className = 'sip to-' + (who === 'them' ? 'them' : who); document.body.classList.add('acting');
-  setTimeout(() => { pic.append(sip); sound.play('plop', .8, .75); }, wait);
+  const s = game.s, by = s.said!.by, w = who === 'bridge' ? 'deck' : by, sip = document.createElement('img'); sip.src = './art/bottle.webp'; sip.alt = ''; sip.className = 'sip to-' + who;
+  document.body.classList.add('acting'); if (who === 'me') wait -= 1300; else setTimeout(() => { pic.append(sip); sound.play('plop', .8, .75); }, wait);
   setTimeout(() => {
     sip.remove();
     for (const e of after.querySelectorAll<HTMLElement>('[data-w]')) {
@@ -102,50 +110,85 @@ function perform(before: string, who: Who, wait: number) {
       old.querySelector<HTMLImageElement>('.him')!.src = e.querySelector<HTMLImageElement>('.him')!.src; old.querySelector('.more')!.innerHTML = e.querySelector('.more')!.innerHTML;
     }
     if (!after.querySelector('.bit')) for (const b of pic.querySelectorAll('.bit')) b.remove();
-    const st = w === 'deck' ? s.now?.bridge : w === 'doctor' ? s.now?.me : s.now?.[by as 'troll']; if (st) sound.play(NOISE[st] ?? 'ring', .8);
+    const st = w === 'deck' ? s.now?.bridge : s.now?.[by as 'troll']; if (st && who !== 'me') { if (st === 'asleep' || st === 'snoring') sound.play('stone', .6); else sound.play(NOISE[st] ?? 'ring', .8); }
   }, wait + 1500);
-  setTimeout(() => { document.body.classList.remove('acting'); if (s.said?.over) sound.play('cured', .6); if (s.view === 'road' && s.said) tell(onTheRoad(game), .3); }, wait + 2900);
+  setTimeout(() => { document.body.classList.remove('acting'); if (s.said?.over) sound.play('cured', .6); if (s.view === 'road' && s.said) tell(onTheRoad(game), .3); snoring(); tally(250); homeward(); }, wait + 2900);
 }
 
+/** A box in front of the page. Whatever is chosen in it, it goes away. */
+let boxed = false;
+function box(html: string, buttons: string, done: (a: string) => void, safe: string) {
+  const d = document.createElement('div'), back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.innerHTML = `<div>${html}<div class="two">${buttons}</div></div>`; boxed = true;
+  const shut = (a: string) => { boxed = false; d.remove(); removeEventListener('keydown', key, true); for (const e of [...stage.children] as HTMLElement[]) e.inert = false; if (a === safe) back?.focus(); done(a); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); shut(safe); } };
+  for (const e of [...stage.children] as HTMLElement[]) e.inert = true;
+  stage.append(d); addEventListener('keydown', key, true); d.querySelector<HTMLElement>(`[data-act=${safe}]`)!.focus({ preventScroll: true });
+  d.addEventListener('click', e => { e.stopPropagation(); const a = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act; if (!a && e.target !== d) return; if (a) wood(); shut(a ?? safe); });
+}
 /** Nothing is thrown away without asking first. */
 function ask(yes: () => void) {
-  const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, d = document.createElement('div'), ink = s.sure.length, back = document.activeElement as HTMLElement | null; d.className = 'ask'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'ask');
-  d.innerHTML = `<div><h1 id="ask">Begin again?</h1><p>This game will be lost: day ${num(s.day)}, ${num(s.seen.length)} stolen ${s.seen.length === 1 ? 'thing' : 'things'}, ${num(ink)} ${ink === 1 ? 'word' : 'words'} in ink.</p><div class="pica"><img src="./art/pica.webp" alt=""><p>“Go on, then. I shall just forget your name again.”</p></div><div class="two">${ribbon('No, stay here', 'no', 'blue')}${ribbon('Yes, begin again', 'yes')}</div></div>`;
-  const shut = () => { d.remove(); removeEventListener('keydown', key, true); for (const e of [...stage.children] as HTMLElement[]) e.inert = false; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); back?.focus(); } };
-  for (const e of [...stage.children] as HTMLElement[]) e.inert = true;
-  stage.append(d); if (sound.effects) void sound.speak('forget', .25); addEventListener('keydown', key, true); d.querySelector<HTMLElement>('[data-act=no]')!.focus({ preventScroll: true });
-  d.addEventListener('click', e => { e.stopPropagation(); const a = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act; if (!a && e.target !== d) return; if (a) wood(); shut(); if (a === 'yes') yes(); else back?.focus(); });
+  const s = stored && OUTSIDE.includes(game.s.view) ? stored : game.s, ink = s.sure.length;
+  box(`<h1>Begin again?</h1><p>This game will be lost: day ${num(s.day)}, ${num(s.seen.length)} stolen ${s.seen.length === 1 ? 'thing' : 'things'}, ${num(ink)} ${ink === 1 ? 'word' : 'words'} in ink.</p><div class="pica"><img src="./art/pica.webp" alt=""><p>“Go on, then. I shall just forget your name again.”</p></div>`, ribbon('No, stay here', 'no', 'blue') + ribbon('Yes, begin again', 'yes'), a => { if (a === 'yes') yes(); }, 'no');
+  if (sound.effects) void sound.speak('forget', .25);
 }
+/** Pica knows mothers. */
+function doubt(yes: () => void) {
+  box('<div class="pica big"><img src="./art/pica.webp" alt="Pica"><p>“I would not be so sure.”</p></div>', ribbon('Perhaps not', 'no', 'blue') + ribbon('Give it to her', 'yes'), a => { if (a === 'yes') yes(); }, 'no'); sound.play('voice/caw-' + (1 + Math.floor(Math.random() * 3)), .9, .1);
+}
+/** He has drunk it himself, and something is happening. */
+function strange(text: string, how: string, then: () => void) { box(`<div class="feels ${how}"><img src="./art/doc-${how === 'gone' ? 'unseen' : 'head'}.webp" alt="The doctor"></div><p>${text}</p>`, ribbon('Oh', 'oh'), then, 'oh'); }
+/** The lamp goes out, and the day after comes in. */
+function night(then: () => void) {
+  const n = document.createElement('div'); n.className = 'night'; n.innerHTML = '<img src="./art/pica-asleep.webp" alt=""><i class="z">Z</i><i class="z b">z</i><i class="z c">Z</i>'; stage.append(n); document.body.classList.add('acting');
+  setTimeout(() => { document.body.classList.remove('acting'); then(); stage.append(n); }, still.matches ? 300 : 1500); setTimeout(() => n.remove(), still.matches ? 500 : 2600);
+}
+/** Whoever is asleep on the bridge, snores; and it is heard as long as one stands there. */
+let saw = 0;
+function snoring() {
+  clearInterval(saw); const s = game.s, n = s.now; if (s.view !== 'road' || !n) return; const by = s.said?.by ?? game.gate, out = (st?: State) => st === 'asleep' || st === 'snoring';
+  const near = (by === 'troll' && out(n.troll)) || (by === 'mother' && out(n.mother)), far = by === 'mother' && out(n.troll), loud = near ? .75 : far ? .3 : n.bridge === 'snoring' ? .7 : 0; if (!loud) return;
+  const go = () => { if (!document.hidden && !sound.talking) sound.play('snore', loud * (n[by as 'troll'] === 'snoring' ? 1.25 : 1)); }; go(); saw = window.setInterval(go, 3300);
+}
+
 /** The old game is gone, a poet speaks, and then the book lies there as if nobody had ever opened it. */
 function anew(to: 'title' | 'letter') {
-  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); game.go(to); leaf = 0; say = ''; draw(); });
+  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); shown = 0; game.go(to); leaf = 0; say = ''; draw(); });
+}
+/** After a wrong bottle there is nothing left to do out there: he stands about for a while, and then he goes home by himself. */
+let home = 0;
+function homeward() {
+  clearTimeout(home); const s = game.s; if (s.view !== 'road' || !s.tried || s.tired || s.bottles.length || !s.said || s.said.over) return;
+  home = window.setTimeout(() => { if (boxed || document.hidden) homeward(); else act('home'); }, 11000);
 }
 const wood = () => sound.play('wood-' + (1 + Math.floor(Math.random() * 3)), .9);
-function act(a: string) {
+function act(a: string, sure = false) {
   if (a === 'restart') { wood(); ask(() => anew('title')); return; }
   if (a === 'fresh' && game.s.view === 'over') { wood(); anew('title'); return; }
   if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
-  if (document.body.classList.contains('acting')) return;
+  if (document.body.classList.contains('acting')) return; clearTimeout(home);
+  if (a === 'give:them' && game.wary && !sure) { wood(); doubt(() => act(a, true)); return; }
+  if (a === 'sleep' && (game.s.flown || game.s.tired) && !sure) { wood(); sound.shut(); sound.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .5, .3); night(() => act(a, true)); return; }
   const [what, arg = ''] = a.split(':'), before = stage.querySelector('.crossing')?.innerHTML, s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
   leaf = 0; wood();
   let served = 0; if (what !== 'say') say = '';
-  const shelve = (t: ThingId) => { s.shelf = { abbey: 0, quarry: 0, swamp: 1, market: 1, tower: 2, fire: 2 }[THINGS[t].region]; };
+  const shelve = (t: Item) => { s.shelf = Math.floor(s.seen.indexOf(t) / 12); };
   switch (what) {
-    case 'fresh': game = new Game(); game.go('letter'); ring = 'book'; break;
-    case 'resume': if (stored) game = new Game(stored); ring = 'book'; break;
+    case 'fresh': game = new Game(); shown = 0; game.go('letter'); ring = 'book'; break;
+    case 'resume': if (stored) { game = new Game(stored); shown = game.score; } ring = 'book'; break;
     case 'say': say = arg; leaf = wasLeaf; break;
     case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
     case 'feed': game.feed(arg as Food); ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
-    case 'sleep': game.sleep(); ring = Math.random() < .5 ? 'owl-1' : 'owl-2'; break;
+    case 'sleep': game.sleep(); break;
+    case 'home': game.home(); break;
     case 'shelf': s.shelf = +arg; if (s.view === 'thing') s.open = undefined; leaf = s.view === 'pot' ? wasLeaf : 0; break;
-    case 'look': s.open = arg as ThingId; shelve(s.open); game.go('thing'); leaf = 1; break;
-    case 'song': s.open = arg as ThingId; game.go('songs'); ring = 'note-honey'; break;
+    case 'look': s.open = arg as Item; shelve(s.open); game.go('thing'); leaf = 1; break;
+    case 'song': s.open = arg as Item; game.go('songs'); ring = 'note-honey'; break;
     case 'sing': leaf = wasLeaf; if (document.body.classList.contains('singing')) sound.shut(); else sing(arg, .15); return;
-    case 'read': s.book = arg as BookId; game.go('books'); break;
-    case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = s.open && l.includes(s.open) ? s.open : l[0]; game.pencil(t, arg as Word); leaf = wasLeaf; break; }
-    case 'put': { const n = s.pot.length; game.put(arg as ThingId); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
-    case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
+    case 'read': s.book = arg as BookId; s.page = 0; game.go('books'); break;
+    case 'leaf': s.page = +arg; sound.play('page', .5); break;
+    case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = (l as Item[]).find(x => x === s.open) ?? (s.view === 'songs' ? s.heard[s.heard.length - 1] : l[0]); game.pencil(t, arg as Word); leaf = wasLeaf; break; }
+    case 'put': { const n = s.pot.length; game.put(arg as Item); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
+    case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.fizz ? FIZZ[s.tasted!.fizz].noise : s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
     case 'pick': s.pick = +arg < 0 ? undefined : +arg; leaf = wasLeaf; break;
     case 'give': game.hand(s.pick ?? -1, arg as Who); ring = s.said?.kept ? 'uncured' : ''; break;
     case 'hand': game.hand(+arg); ring = s.said?.over ? 'cured' : 'uncured'; if (s.said?.by === 'frog' && s.said.over) sound.croak(true); break;
@@ -169,8 +212,13 @@ function act(a: string) {
   if (['whom', 'serve', 'hand', 'give', 'pick', 'answer', 'hat', 'on'].includes(what)) sound.shut();
   const other = moved || page || what === 'song' || say.startsWith('new-'); if (other) sound.shut();
   save(); draw(turn); if (other) aloud();
-  if (what === 'give' && before && !s.said?.kept) { perform(before, arg as Who, turn ? 700 : 150); return; }
-  if (what === 'look') { sound.play('thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
+  if (what === 'give' && before && !s.said?.kept) {
+    const run = () => perform(before, arg as Who, turn ? 700 : 150), p = s.said!.bottle!; if (arg !== 'me') return run();
+    document.body.classList.add('acting'); const pic = stage.querySelector('.crossing'), st = s.now?.me; if (pic) pic.innerHTML = before; if (st) sound.play(NOISE[st] ?? 'ring', .7, .1);
+    strange(feel(p), st === 'unseen' ? 'gone' : st === 'up' || st === 'away' || st === 'backwards' ? 'floats' : st === 'asleep' || st === 'snoring' ? 'nods' : st === 'sunk' ? 'sinks' : 'shakes', run); return;
+  }
+  snoring(); tally(turn ? 1100 : 350); homeward();
+  if (what === 'look') { sound.play(isJunk(arg as Item) ? 'plop' : 'thing/' + arg, .6, turn ? .75 : .1); setTimeout(() => fidget(stage, '.touch .toy'), turn ? 750 : 60); }
   const v = s.view, late = turn ? 1.1 : .5;
   if (v === 'road' && ['go', 'on', 'hat', 'hand', 'give', 'answer', 'resume'].includes(what)) tell(onTheRoad(game), what === 'hand' ? late + .5 : late);
   if (v === 'stall') { if (what === 'whom') tell(atTheStall(game), .15); if (what === 'serve') tell(afterwards(game, served), 1); }

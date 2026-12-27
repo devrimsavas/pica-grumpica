@@ -95,3 +95,12 @@ export function onTheBridge(k: Keeper, p: Mix, who: Who, now: Now = {}, shown: s
   if (who === 'bridge' && state === 'sunk') next[k] = 'gone';
   return { text: text.replaceAll('. %', '. ' + NAME[k][0]).replaceAll('%', n).replaceAll('&', NAME[k][2]), over: !!over, now: next };
 }
+
+/** What the doctor notices first, when he has drunk it himself. */
+const FEEL: Record<string, string> = {
+  'see not': 'Suddenly the doctor feels strange. He looks for his hands. There are no hands. He is invisible.', 'see long': 'Suddenly the doctor feels strange. His eyes go for a walk, over the hills, and do not come back for supper.', 'see much': 'Suddenly the doctor feels strange. He can see through his gloves, through his hands, and through the excuse he was about to make.', 'see backwards': 'Suddenly the doctor feels strange. It is yesterday. It was better.',
+  'sleep not': 'Suddenly the doctor feels strange. He is awake. His hat is awake. Even his left foot is awake, and it never was before.', 'sleep long': 'Suddenly the doctor feels very', 'sleep much': 'Suddenly the doctor feels very sl', 'sleep backwards': 'Suddenly the doctor feels strange. He wakes up, although he was not asleep. He wonders who was.',
+  'fly not': 'Suddenly the doctor feels strange. The ground has taken hold of his boots, and says that it has missed him.', 'fly long': 'Suddenly the doctor feels strange. Then he feels light. Then he feels the wind under his coat, and no ground at all.', 'fly much': 'Suddenly the doctor feels strange. He goes up like a cork. He does not come down like a cork.', 'fly backwards': 'Suddenly the doctor feels strange. He is flying, and he can see exactly where he has been.',
+  'lift not': 'Suddenly the doctor feels strange. His arms are too heavy for him. So is his beak.', 'lift long': 'Suddenly the doctor feels strange. He is holding a rock. He has been holding it for some time, and he likes it.', 'lift much': 'Suddenly the doctor feels strange. Everything looks so light. Even the troll looks light.', 'lift backwards': 'Suddenly the doctor feels strange, and shorter. The road is up to his knees.',
+};
+export const feel = (p: Mix) => FEEL[p.does + ' ' + p.how] ?? `Suddenly the doctor feels strange. Something in him wants to ${p.does}, and it wants to do it ${p.how}.`;

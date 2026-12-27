@@ -179,15 +179,34 @@ def pot():
     tap('a', 32, b, .5, 12, .4, lambda h: h % 2 == 0); tap('b', 32, b, .62, 12, -.4, lambda h: h % 2); pluck(32, roots(cb, 40, ((0, 0, 1), (2, 7, 1), (3, 12, 1))), .46, 0, .6); beat(32, 8, .24, tick)
     band.finish('pica-pot', dict(harp=1.15, a=1.3, t=1.35, b=1.6, o8=3, drum=.3), room=.3, wrap=False, rate='112k')
 def troll():
-    """On the bridge: the same tune, but it weighs four hundred pounds and has not slept."""
+    """On the bridge: somebody comes on tiptoe, and then more of them, and then all of them, and they run.
+    In the manner of Grieg's mountain king, who has been dead long enough; the tune is our own, and climbs in zigzag."""
     global SCALE
-    SCALE = {4, 6, 7, 9, 11, 0, 2}; pulse(28, .37, (1.12, .88, 1.1, .9), .06); E = 'Em Am C D G Bm'.split(); a, b, c = notes(A), notes(B), notes(C); ca, cb, cc = chords(a, 8, E, 'Em', 'Bm'), chords(b, 8, E, 'Em', 'Bm'), chords(c, 4, E, 'Em', 'Em')
-    stomp = ((0, 1, LOW), (4, .8, LOW2)); step = ((0, 0, 1.4), (2, 7, 1.2)); up = ((0, 1, LOW), (3, .3, DULL), (4, .85, LOW2), (7, .35, DULL))
-    beat(0, 4, .5, stomp); bow(0, roots(cc, 36, step), .5)
-    bow(4, a, .8, 0, -.1); bow(4, roots(ca, 36, ((0, 0, 1.6),)), .42, 0, .2); tap('b', 4, roots(ca, 52, ((2, 7, 1),)), .4, 0, .3, lpf=3000); beat(4, 8, .5, stomp)
-    va = voices(b, cb, 12, LOWER); blow('b', 12, b, .62, 12, .2, 3800); bow(12, roots(cb, 36, step), .5); tap('t', 12, va[1], .3, 0, -.3, lpf=4000); beat(12, 8, .46, up)
-    bow(20, a, .8, 0, -.1); blow('b', 20, a, .5, 12, .2, 3800); bow(20, roots(ca, 36, step), .46, 0, .1); beat(20, 8, .55, up)
-    band.finish('pica-troll', dict(cel=1.25, b=1.7, t=1.2, drum=.34), room=.3, wrap=False, rate='112k')
+    SCALE = set(MINOR); BARS_ = 46; begin(BARS_, .3, 0)
+    u = np.arange(len(band.clock) - 1) / (40 * 8); step = np.where(u < .2, .315 - .02 * u / .2, .295 * (.118 / .295) ** np.clip((u - .2) / .8, 0, 1.0)); step[41 * 8:] = .15; band.clock = np.concatenate([[0], np.cumsum(step)]); band.L = int(band.T(BARS_ * 8) * SR); band.N = band.L + 7 * SR; band.bus = {}
+    line_ = lambda s, at_: [(at_ + i, m, d) for i, m, d in s]
+    one = [(0, 52, 1), (1, 55, 1), (2, 54, 1), (3, 57, 1), (4, 59, 2), (6, 58, 2), (8, 59, 1), (9, 55, 1), (10, 58, 1), (11, 54, 1), (12, 55, 2), (14, 52, 2), (16, 52, 1), (17, 55, 1), (18, 54, 1), (19, 57, 1), (20, 59, 2), (22, 60, 2), (24, 59, 1), (25, 57, 1), (26, 55, 1), (27, 54, 1), (28, 52, 2), (30, 47, 2)]
+    five = [(t, m + 7 - (m == 60), d) for t, m, d in one[:-2]] + [(28, 59, 2)]; tune = one + line_(five, 32)
+    # the feet: root and fifth, and the chord behind the beat
+    root = [40, 40, 40, 40, 40, 40, 40, 35, 47, 47, 47, 47, 47, 47, 47, 47]; feet = [(h * 4 + s, m + a, 1) for h, m in enumerate(root) for s, a in ((0, 0), (2, 7))]; clap = lambda at_: [(h * 4 + s, m + at_ + a, 1) for h, m in enumerate(root) for s in (1, 3) for a in (0, 3)]
+    tip = ((0, .5, DULL), (4, .4, DULL)); walk = ((0, .8, LOW2), (2, .3, DULL), (4, .7, LOW2), (6, .3, DULL)); run = ((0, 1, LOW), (2, .45, DULL), (3, .3, DULL), (4, .95, LOW2), (6, .5, HI), (7, .35, DULL)); ring = ((2, .5, 0), (6, .6, 1)); shake = ((0, .5, 0), (1, .3, 1), (2, .5, 0), (3, .3, 1), (4, .6, 1), (5, .3, 0), (6, .6, 1), (7, .3, 0))
+    # nobody but one, and he holds his breath
+    pluck(0, tune, .42, -12, .5); tap('b', 0, tune, .26, 0, -.3, lpf=2600)
+    # somebody behind him
+    tap('b', 8, tune, .46, 0, -.3, lpf=3200); pluck(8, tune, .4, 0, .5); pluck(8, feet, .34, 0, .5); beat(8, 8, .14, tip)
+    # and behind them
+    tap('t', 16, tune, .52, 12, .3, lpf=4600); tap('b', 16, feet, .5, 12, -.2, lpf=3400); pluck(16, tune, .46, 12, .5); pluck(16, clap(12), .2, 12, .4); beat(16, 8, .26, walk); jingle(20, 4, .12, ring)
+    # they have stopped being quiet
+    tap('a', 24, tune, .56, 12, .3); tap('t', 24, tune, .42, 0, -.4, lpf=5000); bow(24, [(t, m - 4 if m > 44 else m, .9) for t, m, d in feet], .4); tap('b', 24, feet, .6, 12, 0, lpf=3800); pluck(24, clap(12), .34, 12, .4); beat(24, 8, .42, walk); jingle(24, 8, .2, ring)
+    # everybody, and the bridge as well
+    tap('s', 32, tune, .4, 24, .4); tap('a', 32, tune, .6, 12, .1); organ('o4', 32, tune, .2, 0, -.2); organ('o8', 32, tune, .22, 12, 0, 5000); tap('t', 32, tune, .44, 0, -.4); bow(32, [(t, m - 4 if m > 44 else m, .9) for t, m, d in feet], .5); tap('b', 32, feet, .66, 12, 0, lpf=4200); pluck(32, clap(12), .4, 12, .4); beat(32, 8, .6, run); jingle(32, 8, .3, shake)
+    # they have seen him: bang, bang, and away
+    hits = [(0, 1), (4, 1), (8, 1), (10, 1), (12, 1), (24, 1.2)]
+    for t, q in hits:
+        for k, m, v, p in (('a', 76, .6, .2), ('t', 71, .5, -.3), ('t', 67, .46, .3), ('b', 64, .66, 0), ('s', 88, .34, .4)): tap(k, 40, [(t, m, 2)], v * q, 0, p)
+        organ('o8', 40, [(t, 52, 1.6), (t, 59, 1.6), (t, 64, 1.6)], .2 * q); bow(40, [(t, 40, 1.4)], .6 * q); beat(40, 1, .9 * q, ((t, 1, LOW),)); jingle(40, 1, .3, ((t, 1, 2),))
+    pluck(42, [(i * .5, m, .5) for i, m in enumerate([76, 79, 78, 81, 83, 81, 79, 78, 76, 74, 71, 69, 67, 66, 64, 59])], .6, 0, .7)
+    band.finish('pica-troll', dict(harp=1.2, cel=1.2, s=1.1, a=1.3, t=1.3, b=1.7, o4=2.6, o8=2.6, drum=.3, tamb=.8), room=.3, wrap=False, rate='112k')
 def king():
     """The Frog King's court dance, in three. The court has short legs."""
     global SCALE

@@ -1,16 +1,9 @@
 import type { Do, How, Region } from './words';
 import type { Mix } from './potions';
 
-export type Food = 'crust' | 'cheese' | 'flies' | 'sausage' | 'biscuit' | 'pepper';
-export const FOODS: Food[] = ['crust', 'cheese', 'flies', 'sausage', 'biscuit', 'pepper'];
 /** `price` is what the piece of the map costs for those who do not want to walk there. */
-export const LAND: Record<Region, { food: Food; dish: string; to: string; from: string; proud: string; price: number }> = {
-  abbey: { food: 'crust', dish: 'A crust of bread', to: 'to the abbey', from: 'from the abbey, smelling of incense', proud: 'Do not thank me. They were asleep. It was hardly even stealing.', price: 0 },
-  quarry: { food: 'cheese', dish: 'A piece of cheese', to: 'to the troll quarry', from: 'from the quarry, black with coal', proud: 'Do not thank me. It was dark, it was deep, and somebody there hums.', price: 0 },
-  swamp: { food: 'flies', dish: 'A spoon of flies', to: 'to the Frog King’s swamp', from: 'from the swamp, wet up to the opinion', proud: 'Do not thank me. They all shouted at once. I shouted back. It was a good conversation.', price: 4 },
-  market: { food: 'sausage', dish: 'Half a sausage', to: 'to the Market of Halves', from: 'from the market, with somebody’s ribbon on', proud: 'Do not thank me. I paid for nothing, and got half of it back.', price: 6 },
-  tower: { food: 'biscuit', dish: 'An alphabet biscuit', to: 'to the Collector’s tower', from: 'from the tower, and she will not say her name', proud: 'Do not thank me. He asked who I was. I said: who is asking? He is still thinking.', price: 9 },
-  fire: { food: 'pepper', dish: 'A red pepper', to: 'to Mount Hiccup', from: 'from the mountain, a little toasted', proud: 'Do not thank me. It went HUP, and I came home faster than I left.', price: 12 },
+export const LAND: Record<Region, { name: string; price: number }> = {
+  abbey: { name: 'the abbey', price: 0 }, quarry: { name: 'the troll quarry', price: 0 }, swamp: { name: 'the Frog King’s swamp', price: 4 }, market: { name: 'the Market of Halves', price: 6 }, tower: { name: 'the Collector’s tower', price: 9 }, fire: { name: 'Mount Hiccup', price: 12 },
 };
 
 /* ------------------------------------------------------------------ the road: who is in the way, and what helps */

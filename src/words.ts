@@ -114,21 +114,3 @@ export const SONGS: Partial<Record<ThingId, Song>> = {
 };
 
 export type BookId = 'reteto' | 'leonarda' | 'anura' | 'halvard' | 'ottoline';
-export interface Leaf { book: BookId; title: string; author: string; about: string; text: string[]; note: string }
-export const LEAVES: Record<BookId, Leaf> = {
-  reteto: { book: 'reteto', title: 'On the Fondness of Magpies for Poetry', author: 'by Reteto, in the sixth century', about: 'right about birds, wrong about people',
-    text: ['The magpie sings of what she has stolen, but never says so. Listen for the word she seems to be proud of.', 'The canary of the mines does not sing because it is merry, as I am told all miners are. It has seen the way out, and it has a feather ready for the occasion.', 'In Thrace I knew a magpie who recited at an abbot until his candle died. The abbot was never found. His supper was.'],
-    note: 'All miners are merry? He has never met one. But the birds he knows.' },
-  leonarda: { book: 'leonarda', title: 'The Diaries of Leonarda Vincinni', author: 'volume nine, mostly about herself', about: 'trust the drawings, never the words',
-    text: ['Tuesday. Invented the tooth. Until today the trolls had only gums, and were grateful to me.', 'A troll’s tooth is an ornament, and good for nothing. I put one under my wardrobe to stop it wobbling, and then could not find my wardrobe.', 'Also invented Wednesday. It will be ready tomorrow.'],
-    note: 'Good for nothing? Then what is it doing in her drawing?' },
-  anura: { book: 'anura', title: 'Mirror for Amphibious Princes', author: 'by a tutor who was later eaten', about: 'he knew the King, and briefly from the inside',
-    text: ['The King of the Frogs was offered a kiss, a castle and a human nose. He has been afraid of guests ever since.', 'He will not be kissed, he will not be looked at from above, and he will not be sung to in one voice, which he calls lonely.', 'To move him, be larger than a kiss, or give him the one thing no king has: somebody to sing with who does not stop.'],
-    note: 'Larger than a kiss. How does one make a small thing go the other way?' },
-  halvard: { book: 'halvard', title: 'A Treatise on Halves, Volume Two', author: 'by Halvard the Half', about: 'volume one was sold separately, to somebody else',
-    text: ['and therefore the lower half of a ladder is worth more on Mondays.', 'Beware of the Collector in the tower. He buys names, and pays in jars. Mine used to be longer.', 'He keeps the names of whole villages, each in its own glass, and he never forgets where one stands. If he ever did, and they did, all at once'],
-    note: 'It stops there. All at once, what? I suppose that is in volume three.' },
-  ottoline: { book: 'ottoline', title: 'On Hiccups in Large Objects', author: 'by Dame Ottoline Quill', about: 'she never raised her voice, not even about lava',
-    text: ['I have treated a bell, two bishops and a windmill. The complaint is always the same: something has been startled, and has not been able to finish its breath.', 'The young doctors shout Boo. I shouted Boo at a volcano once. I used to have eyebrows.', 'Do not frighten it further. Sit down beside it. Show it how it is done, and do not hurry; or let it hold on to one breath until the hiccup has gone by.'],
-    note: 'This is the first book I have read in years that is simply right.' },
-};
