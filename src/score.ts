@@ -1,14 +1,14 @@
 import type { State } from './bridge';
-import { FIZZES, JUNK_IDS } from './junk';
+import { GOOD_IDS } from './goods';
 import { THING_IDS } from './words';
 import { BUYERS, ROAD } from './world';
 
-/** Points, as in the good old days: for whatever is tried for the first time, whether it helps or not. */
+/** Points, as in the good old days: for what he finds out and for what he brings about, each once. A bang is no achievement. */
 const HAPPENS: State[] = ['unseen', 'staring', 'awake', 'asleep', 'snoring', 'stuck', 'away', 'up', 'weak', 'lifting', 'sunk'];
 const WORTH = new Map<string, number>([
-  ...THING_IDS.flatMap(t => [['thing:' + t, 1], ['word:' + t, 3]] as [string, number][]), ...JUNK_IDS.map(t => ['thing:' + t, 1] as [string, number]),
-  ...FIZZES.map(f => ['fizz:' + f, 3] as [string, number]), ['soup', 1], ...[...HAPPENS, 'backwards'].map(s => ['me:' + s, 2] as [string, number]), ...[...HAPPENS, 'gone'].map(s => ['them:' + s, 2] as [string, number]), ...['unseen', 'snoring', 'up', 'weak', 'sunk'].map(s => ['bridge:' + s, 2] as [string, number]),
-  ...ROAD.map(g => ['gate:' + g, 10] as [string, number]), ...['reteto', 'leonarda', 'anura', 'halvard', 'ottoline'].map(b => ['book:' + b, 2] as [string, number]), ...BUYERS.map((_, i) => ['buyer:' + i, 2] as [string, number]), ['sold', 5],
+  ...THING_IDS.map(t => ['word:' + t, 5] as [string, number]),
+  ...[...HAPPENS, 'backwards'].map(s => ['me:' + s, 2] as [string, number]), ...[...HAPPENS, 'gone'].map(s => ['them:' + s, 2] as [string, number]), ...['unseen', 'snoring', 'up', 'weak', 'sunk'].map(s => ['bridge:' + s, 2] as [string, number]),
+  ...ROAD.map(g => ['gate:' + g, 10] as [string, number]), ...['reteto', 'leonarda', 'anura', 'halvard', 'ottoline'].map(b => ['book:' + b, 2] as [string, number]), ...BUYERS.map((_, i) => ['buyer:' + i, 2] as [string, number]), ...GOOD_IDS.map(g => ['good:' + g, 2] as [string, number]),
 ]);
 export const MOST = [...WORTH.values()].reduce((a, b) => a + b, 0);
 export const worth = (key: string) => WORTH.get(key) ?? 0;

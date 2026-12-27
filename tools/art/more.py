@@ -24,13 +24,22 @@ thing('moustache', P('M0-8C-14-40-54-34-66-6C-76 16-94 14-102-2C-108 40-62 58-34
 thing('cheese', P('M-92 24L44-62L92 0V56H-92Z', '#ffc81f', 9) + L('M-92 24L92 0', K, 6) + ''.join(C(x, y, r, '#d98a00', 5) for x, y, r in ((-44, 40, 11), (14, 30, 14), (62, 28, 9), (28, -28, 9))))
 thing('pretzel', L('M-8 74C-70 40-104-20-62-54C-20-80 10-30-2 10C-10 40-40 60-64 66M8 74C70 40 104-20 62-54C20-80-10-30 2 10C10 40 40 60 64 66', K, 34) + L('M-8 74C-70 40-104-20-62-54C-20-80 10-30-2 10C-10 40-40 60-64 66M8 74C70 40 104-20 62-54C20-80-10-30 2 10C10 40 40 60 64 66', '#b5651d', 19) + ''.join(C(x, y, 5, W, 0) for x, y in ((-68, -36), (-40, -54), (66, -38), (42, -54), (-72, 4), (72, 6), (-40, 48), (42, 48), (0, 22))))
 
-# ---- the doctor, drawn with the same thick pen as the troll: only his head
-def doc(face=W, hood=B, eye='#d8301e', op=''):
-    return f'<g {op}>' + P('M-92 104C-98 40-80 20-74-10C-80-80-20-112 34-128C32-104 44-92 66-70C92-40 90 30 98 104Z', hood, 9) + P('M-60 104C-70 60-58 34-50 8C-46-44 40-52 46 4C52 40 60 70 58 104Z', '#17245c', 7) + P('M34-34C44-2 30 24 6 30C-30 38-64 60-108 58C-84 34-62-2-36-34C-16-56 22-56 34-34Z', face, 9) + L('M-82 46C-54 40-34 28-14 24M-60 24l10 4M-40 8l10 6', K, 5) + C(-2, -14, 21, G, 8) + C(-2, -14, 11, eye, 5) + L('M-62 92C-30 78 30 78 60 94', G, 9) + '</g>'
-HEAD = (-122, -140, 236, 250)
-S['doc-head'] = HEAD, 420, doc()
-S['doc-soot'] = HEAD, 420, doc('#2b2420', '#1c1a22', '#fff') + L('M-70-80q-14-14 0-28t0-24M50-100q14-12 2-24M78-70q14-14 2-28', '#7a7a86', 7) + C(-2, -14, 13, '#fff', 0) + C(-2, -14, 6, K, 0)
-S['doc-unseen'] = HEAD, 420, '<g stroke-dasharray="4 20" opacity=".9">' + L('M-92 104C-98 40-80 20-74-10C-80-80-20-112 34-128C32-104 44-92 66-70C92-40 90 30 98 104M34-34C44-2 30 24 6 30C-30 38-64 60-108 58C-84 34-62-2-36-34C-16-56 22-56 34-34Z', B, 10) + '</g>' + C(-2, -14, 20, '#fff', 8) + C(-2, -14, 8, K, 0)
+# ---- the doctor's head is his own: hood, gold rim, bone beak, red eye, taken from the big drawing and inked thicker
+import re
+_tags = re.findall(r'<[^>]+>', draw.DOCTOR); _head = [x for x in _tags if x.startswith(('<path', '<circle'))]
+_from = next(k for k, x in enumerate(_head) if 'M250 262C204 272' in x)
+thick = lambda x, q=1.75: re.sub(r'stroke-width="?([\d.]+)"?', lambda m: f'stroke-width="{float(m[1]) * q:.1f}"', x)
+bust = lambda q=1.75: ''.join(thick(x, q) for x in _head[_from:])
+def recolour(x, **k):
+    for a, b in k.items(): x = x.replace('#' + a[1:], b)
+    return x
+HEAD = (118, 106, 252, 284)
+S['doc-head'] = HEAD, 440, bust()
+S['doc-soot'] = HEAD, 440, recolour(bust(), c1b3f9a='#26242c', cf0ddb0='#4a4442', ce0a100='#6a6058', cb3130c='#fff', cffd34d='#fff') + C(234, 206, 7, K, 0) + L('M170 150q-16-16 0-30M330 180q18-12 4-28M356 236q16-14 2-28', '#7a7a86', 8)
+S['doc-unseen'] = HEAD, 440, '<g fill="none" stroke-dasharray="3 15" opacity=".85">' + re.sub(r'fill="?#[0-9a-f]+"?', 'fill="none"', re.sub(r'stroke="?#[0-9a-f]+"?', f'stroke="{B}"', ''.join(x for x in _head[_from:] if 'circle' not in x and 'M182 206' not in x and 'M190 312' not in x))) + '</g>' + C(234, 206, 20, G, 7) + C(234, 206, 11, R, 5)
+# ---- and here he walks, with his bag, and with her: his head, large, on short legs. The legs are a piece of their own
+S['walk-body'] = (-150, -196, 300, 330), 330, at(-186, -150, .088, draw.PICA) + P('M-66 0C-84 50-94 84-100 112Q-78 124-58 112Q-36 126-12 114Q14 126 38 112Q60 122 78 108C66 80 58 44 48 0Z', '#1d120a', 8) + P('M-66 0C-84 50-94 84-100 112Q-78 124-58 112L-26 6ZM48 0C58 44 66 80 78 108Q60 122 38 112L14 6Z', B, 7) + P('M-14 4L-26 112Q-12 118-4 116L4 4Z', R, 5) + f'<g transform="translate(168 -262) scale(-.72 .72)">{bust(1.9)}</g>' + P('M44 34C66 40 82 56 88 76L70 86C60 70 50 62 36 58Z', B, 7) + L('M66 82h38M70 82q14-20 30 0', K, 7) + P('M54 84H120V128H54Z', '#a8552a', 7) + P('M80 94h14v12H80Z', G, 5)
+S['walk-leg'] = (-30, -8, 76, 84), 90, L('M0 0V44', K, 17) + P('M-16 40H14C16 52 40 50 42 66V72H-16Z', '#7a2d12', 7)
 
 # ---- what goes wrong in the pot
 star = lambda n, a, b, c, w, o=.0: P('M' + 'L'.join(f'{(a if i % 2 else b) * __import__("math").sin(i * 3.14159 / n + o):.0f} {-(a if i % 2 else b) * __import__("math").cos(i * 3.14159 / n + o):.0f}' for i in range(2 * n)) + 'Z', c, w)
@@ -76,6 +85,39 @@ SC = {'turnip': (DAY, sun() + hills('#5fc04a', '#3f9a3a') + at(270, 214, 1.0, J[
   'key': (DAY, sun(420, 70) + P('M120 330V120Q180 70 240 120V330Z', '#a8652c', 8) + C(180, 220, 14, K, 0) + L('M180 226V256', K, 12) + at(350, 210, 1.1, J['key'])), 'moustache': (DUSK, hills('#8a3a7a', '#5b2a6e') + C(280, 150, 96, '#ffd9b0', 8) + C(246, 126, 15, W, 6) + C(314, 126, 15, W, 6) + C(250, 128, 6, K, 0) + C(310, 128, 6, K, 0) + C(280, 156, 15, '#e0906a', 5) + at(280, 196, .8, J['moustache'])),
   'cheese': (NIGHT, draw.stars([(200, 60), (290, 50), (446, 140), (150, 130)]) + hills('#3a4a8a', '#27345f') + at(290, 130, 1.0, J['cheese'])), 'pretzel': (DAY, sun() + hills('#5fc04a', '#3f9a3a') + at(270, 190, 1.15, J['pretzel']))}
 for n, (sky, inner) in SC.items(): S[f'song-{n}-0'] = (36, -4, 490, 352), 760, draw.window(inner, 0, sky) + draw.pica(398, 150, .075)
+
+# ---- what is only there to be sold
+def good(n, d): S['good-' + n] = BOX, 260, d
+good('herbs', ''.join(L(f'M0 60C{x // 2} 10 {x} -30 {x * 1.3:.0f} -76', '#2f7a2a', 8) + ''.join(P(f'M{x * k:.0f} {y}c-15-16-13-40 0-56c13 16 15 40 0 56Z', c, 5) for k, y, c in ((.45, 6, '#4fb83f'), (.85, -26, '#6fd04a'), (1.25, -58, '#4fb83f'))) for x in (-52, -18, 18, 52)) + P('M-26 44H26L18 72H-18Z', R, 7) + L('M-14 72l-16 30M0 72v32M14 72l16 30', '#2f7a2a', 8))
+good('honey', P('M-62-34C-84 0-84 60-54 92H54C84 60 84 0 62-34Z', '#ffb01f', 9) + P('M-58-30C-40-10-34 26-20 8C-8-8 0 40 14 10C26-10 40 14 58-30Z', '#e07a00', 6) + P('M-70-62H70V-30H-70Z', W, 8) + L('M-42 40H42', W, 26) + L('M-30 40h60', K, 5) + L('M20-60L52-108', '#8a4a10', 12))
+good('pepper', P('M-74 88C-96 20-50-20-30-40H30C50-20 96 20 74 88Z', '#c98a4a', 9) + P('M-44-76C-20-60 20-60 44-76L30-40H-30Z', '#e0aa6a', 8) + L('M-34-40H34', R, 11) + ''.join(C(x, y, 7, K, 0) for x, y in ((-34, 40), (-8, 56), (22, 34), (40, 62), (4, 16), (-46, 68), (78, 96), (96, 88), (88, 76))))
+good('thimble', P('M-58 78L-42-50C-38-90 38-90 42-50L58 78Z', '#cfd8f2', 9) + P('M-66 66H66V90H-66Z', '#aab6da', 8) + ''.join(C(x, y, 5, '#5a6180', 0) for y in (-46, -20, 6, 32) for x in (-26, -6, 14, 32)) + L('M-32 50L-22-40', '#fff', 8))
+good('saffron', P('M-60-20H60L48 90H-48Z', '#7a3ac0', 9) + P('M-68-44H68V-18H-68Z', G, 8) + ''.join(L(f'M{x} -44C{x - 6} -70 {x + 10} -84 {x + 2} -108', c, 8) for x, c in ((-40, '#e8281a'), (-22, '#ff7a1a'), (-4, '#e8281a'), (16, '#ff7a1a'), (36, '#e8281a'))) + P('M-20 20L0 0L20 20L0 44Z', G, 5))
+good('pearl', P('M-98 6C-80-50 80-50 98 6C70-12-70-12-98 6Z', '#f07aa8', 9) + P('M-98 10C-90 92 90 92 98 10C70 34-70 34-98 10Z', '#d24f86', 9) + C(0, 0, 44, '#fff', 8) + L('M-18-14q8-14 22-14', '#bfe4ff', 9) + L('M20 18l12 6M24 8l12 0', K, 4))
+S['coin'] = (-60, -60, 120, 120), 160, C(0, 0, 50, '#ffc81f', 9) + C(0, 0, 33, '#ffe27a', 5) + L('M-10-16H8q12 0 12 9t-12 9H-6M-10 2H10M-4-16V20', '#b36a00', 7)
+S['purse'] = BOX, 260, P('M-40-46C-96-6-104 92-44 96H44C104 92 96-6 40-46Z', '#c0160e', 9) + P('M-58-84C-30-70-20-92 0-78C20-92 30-70 58-84L40-44H-40Z', '#e8322a', 8) + L('M-42-44H42', G, 13) + C(0, 34, 34, '#ffc81f', 8) + C(0, 34, 20, '#ffe27a', 5) + L('M42-44c22 6 24 24 16 40', G, 7)
+
+# ---- songs about what a thing does. The second picture is the same one, once he has understood it
+import east
+A = lambda x, y, z, n, m=1: at(x, y, z, {**east.T, **T}[n], m); note = lambda x, y, c=W: L(f'M{x} {y}V{y - 34}l20-6V{y - 6}', c, 7) + C(x - 6, y, 8, c, 4) + C(x + 14, y - 6, 8, c, 4)
+wall = lambda c, d: P('M0 0H560V360H0Z', c, 0) + L('M0 90H560M0 180H560M0 270H560M120 0V90M300 90V180M160 180V270M420 180V270M380 0V90', d, 5)
+glow = lambda x, y, r: f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{G}" stroke-width="9" stroke-dasharray="15 12"/>'
+floor = P('M0 290H560V360H0Z', '#a8652c', 6)
+DO = {
+ 'glasses': ('#8f97b3', lambda v: wall('#8f97b3', '#5a6180') + P('M330 90H440V210H330Z', DAY, 8) + L('M385 90V210M330 150H440', K, 7) + A(210, 190, 1.05, 'glasses') + floor + L('M356 126q10-14 20 0q10-14 20 0', K, 7) + (glow(376, 124, 44) if v else '')),
+ 'nightcap': (NIGHT, lambda v: night + P('M60 360L270 210L480 360Z', '#b3130c', 8) + L('M120 330L420 330M190 280L350 280', K, 5) + A(270, 170, .95, 'nightcap') + (''.join(L(f'M{x} {y}h{z}l-{z} {z}h{z}', W, 7) for x, y, z in ((330, 70, 18), (366, 36, 26), (196, 60, 14))) if v else L('M150 300l-14 40M170 296l6 40', K, 9))),
+ 'feather': (DAY, lambda v: sun() + hills('#5fc04a', '#3f9a3a') + P('M140 330V170L176 110L212 170V330Z', '#d9d2c2', 8) + L('M176 110V78M162 92H190', K, 7) + (L('M90 300C120 200 150 60 250 90', W, 6) + A(300, 110, .8, 'feather') if v else A(330, 250, .95, 'feather'))),
+ 'tooth': ('#c98a4a', lambda v: wall('#c98a4a', '#8a5a24') + floor + at(290, 180 if v else 214, 1, P('M-80-110H80V70H-80Z', '#7a3b1a', 8) + L('M0-110V70M-14-20v14M14-20v14', K, 7)) + A(290, 300, .5, 'tooth') + (L('M170 280V200M170 200l-14 20M170 200l14 20M410 280V200M410 200l-14 20M410 200l14 20', G, 9) if v else '')),
+ 'pipe': ('#2a8a7a', lambda v: P('M0 250q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0q28-20 56 0V360H0Z', '#1f74d0', 6) + L('M90 280V130M112 290V160M440 290V120', '#2f6a20', 9) + A(280, 180, 1.15, 'pipe') + (note(360, 110) + note(410, 160) + note(170, 100) if v else '')),
+ 'slipper': ('#e05a8a', lambda v: wall('#e05a8a', '#a8306a') + floor + A(250, 210, 1.15, 'slipper') + (note(110, 130) + note(420, 110) + L('M92 80L134 140M402 60L444 120', G, 10) if v else L('M160 300h200', K, 5))),
+ 'knob': ('#5b3aa8', lambda v: wall('#5b3aa8', '#3a2280') + floor + (P('M190 60H350V290H190Z', '#ffe27a', 9) + P('M350 60L430 96V326L350 290Z', '#a8652c', 9) + A(400, 200, .42, 'knob') if v else L('M190 290V60H350V290', '#8a6ad8', 6) + A(270, 190, 1.0, 'knob'))),
+ 'joke': (DUSK, lambda v: hills('#8a3a7a', '#5b2a6e') + A(280, 170, 1.1, 'joke') + (L('M120 120q20 30 40 0M110 100h12M158 100h12M390 100q20 30 40 0M380 80h12M428 80h12', K, 9) + L('M100 170l-20 14M180 170l20 14M370 150l-20 14M450 150l20 14', W, 7) if v else '')),
+ 'gloves': ('#4aa0b0', lambda v: wall('#4aa0b0', '#2a6a7a') + floor + A(280, 180, 1.15, 'gloves') + (''.join(P(f'M{x} {y}C{x - 40} {y - 26} {x - 18} {y - 54} {x} {y - 34}C{x + 18} {y - 54} {x + 40} {y - 26} {x} {y}Z', '#ff4a5a', 6) for x, y in ((130, 130), (430, 150), (150, 250))) if v else '')),
+ 'leg': ('#b3283a', lambda v: wall('#b3283a', '#7a1626') + floor + (A(230, 180, .9, 'leg') + A(360, 180, .9, 'leg', -1) + note(300, 90) + note(140, 110) + L('M190 300q20-14 40 0M330 300q20-14 40 0', W, 7) if v else P('M120 140H330V166H120Z', '#a8652c', 8) + L('M146 166V290M300 166V290', K, 16) + L('M146 166V290M300 166V290', '#a8652c', 7) + A(420, 200, .9, 'leg'))),
+ 'toast': ('#c9d2ea', lambda v: wall('#c9d2ea', '#8f97b3') + floor + A(280, 190, 1.1, 'toast') + (''.join(P(f'M{x} {y}C{x - 34} {y - 40} {x} {y - 60} {x - 4} {y - 96}C{x + 40} {y - 60} {x + 36} {y - 30} {x} {y}Z', c, 6) for x, y, c in ((170, 290, '#e8281a'), (230, 300, '#ff9a1a'), (330, 300, '#e8281a'), (390, 290, '#ff9a1a'))) if v else L('M250 80c-12-14 12-22 0-40M300 80c-12-14 12-22 0-40', '#5a6180', 7))),
+ 'pocket': (NIGHT, lambda v: (P('M0 0H560V360H0Z', '#ffd772', 0) + floor + A(280, 200, 1.1, 'pocket') + draw.stars([(230, 180), (290, 210), (330, 160)]) + ''.join(P(f'M{x} {y - 22}L{x + 7} {y - 7}L{x + 22} {y}L{x + 7} {y + 7}L{x} {y + 22}L{x - 7} {y + 7}L{x - 22} {y}L{x - 7} {y - 7}Z', '#fff', 5) for x, y in ((130, 110), (190, 70), (400, 90), (440, 210), (110, 230))) if v else night + hills('#3a4a8a', '#27345f') + A(280, 200, 1.1, 'pocket')))}
+for n, (sky, d) in DO.items():
+    for v in (0, 1): S[f'song-{n}-{v}'] = (36, -4, 490, 352), 760, draw.window(d(v), v, sky) + draw.pica(398, 150, .075)
 
 # ---- Pica has shut her eyes, and nobody can make her open them
 import re

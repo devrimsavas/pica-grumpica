@@ -1,6 +1,7 @@
 import './style.css';
 import { feel, type State, type Who } from './bridge';
 import { Game, type Food, type Save, type View } from './game';
+import type { GoodId } from './goods';
 import { FIZZ, isJunk, type Item } from './junk';
 import { awake, fidget, trick } from './alive';
 import { afterwards, atTheStall, LINES, onTheRoad } from './cast';
@@ -31,9 +32,11 @@ document.body.dataset.theme = theme;
 const ICON = { again: '<path d="M50 20A22 22 0 1 0 54 36M52 6V21H37"/>', book: '<path d="M8 12Q20 6 32 14Q44 6 56 12V50Q44 44 32 52Q20 44 8 50ZM32 14V52"/>', music: '<path d="M22 48V14L50 8V42"/><ellipse cx="15" cy="48" rx="8" ry="6" fill="currentColor"/><ellipse cx="43" cy="42" rx="8" ry="6" fill="currentColor"/>', effects: '<path d="M32 8C18 8 18 24 16 34L9 44H55L48 34C46 24 46 8 32 8ZM26 50Q32 58 38 50"/>', mountains: '<path d="M4 50L22 20L32 36L42 14L60 50Z"/>', leather: '<path d="M32 6L56 32L32 58L8 32ZM32 20L43 32L32 44L21 32Z"/>', stars: '<path d="M32 5L39 25H59L43 37L49 57L32 45L15 57L21 37L5 25H25Z"/>' };
 const tool = (act: string, icon: keyof typeof ICON, name: string, on?: boolean) => `<button data-act="${act}" title="${name}${on === undefined ? '' : on ? ': on' : ': off'}" aria-label="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} class="${on === false ? 'mute' : ''}"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[icon]}${on === false ? '<path d="M6 58L58 6" stroke="#1d120a" stroke-width="13"/><path d="M6 58L58 6" stroke="#ffc81f" stroke-width="6"/>' : ''}</svg><span>${name}</span></button>`;
 /** The points as they stand on the page; they go up a moment after they were earned. */
-let shown = 0;
+let shown = 0, gold = 0;
 function tally(wait: number) {
   setTimeout(() => {
+    const c = game.s.coins, up = c - gold; gold = c;
+    if (up) { for (const e of stage.querySelectorAll<HTMLElement>('.purse, .till')) { e.querySelector('b')!.textContent = String(c); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); if (up > 0) for (let i = 0; i < Math.min(8, up); i++) { const d = document.createElement('img'); d.src = './art/coin.webp'; d.alt = ''; d.className = 'drops'; d.style.animationDelay = i * .09 + 's'; d.style.left = 20 + (i * 37) % 50 + '%'; e.append(d); setTimeout(() => d.remove(), 1500); } } }
     const n = game.score, more = n - shown, e = stage.querySelector<HTMLElement>('.score'); shown = n; if (more <= 0 || !e) return;
     e.querySelector('b')!.textContent = String(n); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); const i = document.createElement('i'); i.textContent = '+' + more; e.append(i); setTimeout(() => i.remove(), 1700); sound.play('point', .5);
   }, wait);
@@ -59,7 +62,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
     <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : v === 'hut' && (game.s.tired || game.s.flown) ? 'and now?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
-    ${OUTSIDE.includes(v) ? '' : plate(shown)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
+    ${OUTSIDE.includes(v) ? '' : plate(shown, gold)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) {
     // another chapter: the leaf falls on its seal first, and the page opens over that
@@ -81,9 +84,10 @@ function draw(turn: 0 | 1 | -1 = 0) {
 const ALOUD: [string, string][] = [['“I am hungry', 'hungry'], ['“Do not thank me', 'thank'], ['“Not today', 'meeting'], ['“I could have told you', 'told'], ['“I bring you wonders', 'soup'], ['“You hum when', 'hum'], ['“One cloud less', 'cloud']];
 /** Every song sings itself once, and after that only when somebody asks. */
 const sung = new Set<string>();
-/** For what means nothing there is no recording yet: she says it in magpie. */
+/** What she has been recorded singing. The rest she says in magpie, until she comes back to the studio. */
+const SUNG = ['candle', 'rope', 'comb', 'boot', 'sock', 'jar', 'ladder', 'jack', 'hanky', 'clock', 'bellows', 'spur'];
 const sing = (t: string, wait = .1) => {
-  if (isJunk(t as Item)) { sung.add(t); for (let i = 0; i < 4; i++) sound.play('voice/caw-' + (1 + (i * 2 + t.length) % 3), .8, wait + i * .62); return; }
+  if (!SUNG.includes(t)) { sung.add(t); for (let i = 0; i < 4; i++) sound.play('voice/caw-' + (1 + (i * 2 + t.length) % 3), .8, wait + i * .62); return; }
   sung.add(t); document.body.classList.add('singing'); void sound.speak('song-' + t, wait, () => document.body.classList.remove('singing')); };
 function aloud() {
   if (!sound.effects) return; const seen = (e: Element) => (e as HTMLElement).offsetParent !== null, t = [...stage.querySelectorAll<HTMLElement>(':scope > .book .sing')].filter(seen)[0]?.dataset.act?.slice(5);
@@ -182,7 +186,7 @@ function snoring() {
 
 /** The old game is gone, a poet speaks, and then the book lies there as if nobody had ever opened it. */
 function anew(to: 'title' | 'letter') {
-  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); shown = 0; game.go(to); leaf = 0; say = ''; draw(); });
+  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); shown = gold = 0; game.go(to); leaf = 0; say = ''; draw(); });
 }
 /** After a wrong bottle there is nothing left to do out there: he stands about for a while, and then he goes home by himself. */
 let home = 0;
@@ -208,10 +212,10 @@ function act(a: string, sure = false) {
   let served = 0; if (what !== 'say') say = '';
   const shelve = (t: Item) => { s.shelf = Math.floor(s.seen.indexOf(t) / 12); };
   switch (what) {
-    case 'fresh': game = new Game(); shown = 0; game.go('letter'); ring = 'book'; break;
-    case 'resume': if (stored) { game = new Game(stored); shown = game.score; } ring = 'book'; break;
+    case 'fresh': game = new Game(); shown = gold = 0; game.go('letter'); ring = 'book'; break;
+    case 'resume': if (stored) { game = new Game(stored); shown = game.score; gold = game.s.coins; } ring = 'book'; break;
     case 'say': say = arg; leaf = wasLeaf; break;
-    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 2) leaf = 1; break;
+    case 'go': if (arg === 'title') stored = load(); game.go(arg as View); if (arg === 'pot' && one() && s.pot.length < 1) leaf = 1; break;
     case 'flip': leaf = wasLeaf ? 0 : 1; break;
     case 'landed': s.view = 'catch'; ring = 'voice/caw-' + (1 + Math.floor(Math.random() * 3)); break;
     case 'arrive': game.arrive(arg as Place); break;
@@ -237,6 +241,10 @@ function act(a: string, sure = false) {
     case 'on': s.said = undefined; game.steady(); if (game.done) game.go('over'); break;
     case 'seen': game.home(); game.go('map'); say = 'new-' + arg; leaf = 1; ring = 'charm'; break;
     case 'buy': if (game.buy(arg as Region)) { say = 'new-' + arg; ring = 'charm'; } leaf = wasLeaf; break;
+    case 'haggle': game.haggle(arg as GoodId); ring = 'ring'; leaf = one() ? 1 : 0; break;
+    case 'more': game.more(); ring = s.deal?.end === 'off' ? 'uncured' : 'plop'; leaf = wasLeaf; break;
+    case 'take': game.take(); ring = 'coins'; leaf = wasLeaf; break;
+    case 'deal': s.deal = undefined; leaf = one() ? 1 : 0; break;
     case 'whom': s.stall.at = +arg < 0 ? undefined : +arg; leaf = 1; break;
     case 'serve': { const c = s.coins; served = s.stall.at ?? 0; game.serve(+arg); if (s.coins > c) ring = 'coins'; leaf = 1; break; }
     case 'dinner': if (game.dinner()) ring = 'coins'; leaf = wasLeaf; break;

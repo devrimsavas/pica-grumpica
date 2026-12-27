@@ -13,3 +13,11 @@ save('stone', row((0, knock(74, 9, .7), 1), (0, hiss(.4, 120, 900, 9), .6), (.42
 inn = band(rasp(1.25, 30, 43, 80, 900, .35) * np.sin(np.linspace(.25, 2.7, int(SR * 1.25))), 80, 1100)
 save('snore', row((0, inn / abs(inn).max(), 1), (1.55, swell(hiss(1.2, 500, 2200), .3, .7), .16), (1.6, slide(820, 640, 1.05, 1, .04) * np.sin(np.linspace(0, np.pi, int(SR * 1.05))), .2)), .85)
 save('point', row((0, ping(988, .5, BELL, 7), .8), (.09, ping(1319, .9, BELL, 5), 1)))
+
+# ---- what a troll does when he has nothing to do: never the same thing twice running
+def lips(f, t, a): return rasp(t, f, f * .8, 60, 900, .5) * np.sin(np.linspace(.1, 3.0, int(SR * t))) * a
+save('tongue-1', row((0, lips(26, .75, 1), 1), (.72, slide(420, 160, .09, 1, .03), .5)), .7)
+save('tongue-2', row((0, slide(180, 620, .1, 1, .02), .7), (.09, lips(38, .4, 1), 1), (.55, slide(620, 210, .12, 1, .03), .8)), .7)
+save('sniff', row((0, swell(hiss(.34, 900, 4200), .28, .05), .7), (.5, swell(hiss(.5, 700, 3800), .42, .06), 1), (1.12, swell(hiss(.4, 260, 1500), .04, .3), .5)), .6)
+save('belly', row(*[(t, slide(f, f * q, d, 1.2, .05), a) for t, f, q, d, a in ((0, 70, 1.7, .32, .8), (.28, 120, .6, .3, 1), (.55, 64, 2.1, .4, .9), (.92, 140, .5, .34, 1), (1.2, 80, 1.5, .22, .6), (1.45, 116, .55, .5, .8))]), .8)
+save('grunt', row((0, lips(62, .3, 1), 1), (.36, lips(52, .52, 1), .9)), .7)

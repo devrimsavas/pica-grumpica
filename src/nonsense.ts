@@ -16,4 +16,4 @@ const NONSENSE: Record<JunkId, Pick<Song, 'verse' | 'before'>> = {
   cheese: { verse: ['The moon is a cheese with the holes in the back.', 'I bit it last winter. It tasted of black.', 'The stars are the crumbs, and the night is the crust,', 'and I am the mouse, and I sneeze from the dust.'], before: 'There are holes in it. Something is missing. Is that the word? Is the word what is missing?' },
   pretzel: { verse: ['Left over right, and then under, and then', 'back to the baker, and round him again.', 'I followed the pretzel from Easter till May.', 'I met myself coming. I looked the wrong way.'], before: 'Round and back again. I drew it without lifting the pen. I have not found the end of it, and the pen is empty.' },
 };
-export const song = (t: Item): Song | undefined => (isJunk(t) ? { ...NONSENSE[t], mark: '', after: 'There was no word in it. There was nothing in it at all. She simply likes to sing.' } : SONGS[t]);
+export const song = (t: Item): Song => (isJunk(t) ? { ...NONSENSE[t], mark: '', after: 'There was no word in it. There was nothing in it at all. She simply likes to sing.' } : SONGS[t]);

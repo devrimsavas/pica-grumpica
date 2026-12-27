@@ -86,7 +86,31 @@ export const SOUP: Record<'do' | 'how', string> = {
 
 export interface Song { verse: string[]; mark: string; before: string; after: string }
 /** The last word of the riddle is where the song and the picture disagree. `mark` is underlined once it is solved. */
-export const SONGS: Partial<Record<ThingId, Song>> = {
+export const SONGS: Record<ThingId, Song> = {
+  glasses: { verse: ['The monk with the spectacles opened his book.', 'The left half was empty, so nobody took.', 'He turned it, he held it, he noticed a bird', 'go by at the window, and said not a word.'], mark: 'noticed',
+    before: 'I have drawn the wall, and the window, and the spectacles. What bird?', after: 'The spectacles say SEE. There it goes.' },
+  nightcap: { verse: ['The abbot went up with a lamp to the moon,', 'he walked on the roof in one sock and a shoon,', 'he ordered a pudding, he married a cow,', 'and nobody woke him. He’s doing it now.'], mark: 'woke',
+    before: 'When does he find the time? I have only ever met him lying down.', after: 'The nightcap says SLEEP. The pudding was never delivered.' },
+  feather: { verse: ['I left it on Monday beside the old pan,', 'on Tuesday it sat on the hat of a man,', 'on Wednesday the steeple, on Thursday the sun.', 'It never once walked there. I ask you, who’s done?'], mark: 'walked',
+    before: 'It is lying on the hill. I have been watching it. It is not going anywhere. Is it?', after: 'The feather says FLY. It was waiting until I blinked.' },
+  tooth: { verse: ['The wardrobe stood up from the floor of the hall,', 'the piano went next, then the bath, then the wall.', '“It must be my tooth,” said the troll with a grin.', '“I put it down somewhere. The things it gets in!”'], mark: 'stood up',
+    before: 'I see a wardrobe, and it is standing on the floor, like any wardrobe. Mostly on the floor.', after: 'The tooth says LIFT. I knew the floor was farther down.' },
+  pipe: { verse: ['There sits a small toad in the end of the reed,', 'he pays for no lodging, he’s never agreed.', 'But blow down his chimney at quarter to three,', 'and out comes the landlord in four parts and G.'], mark: 'four parts',
+    before: 'He looks so quiet in my picture. In four parts? I count only one toad.', after: 'The pipe says SING. All four of them are him.' },
+  slipper: { verse: ['The heron went out for a fish in the night.', 'The fish never heard him. The fish was polite.', 'The moon never saw him, the reeds never knew,', 'and I heard him not at all. So did you.'], mark: 'heard',
+    before: 'It is a very large slipper for so small a noise. Is that it?', after: 'The slipper says QUIETLY. I had drawn the noise by mistake.' },
+  knob: { verse: ['Here is the handle, and where is the door?', 'I turned it, and there was the neighbour’s first floor.', 'I turned it again, and a Thursday fell through.', 'I’d shut it, but that is a thing it won’t do.'], mark: 'turned',
+    before: 'There is no door in my picture. There is only a very faint line. That was the pencil.', after: 'The knob says OPEN. There is a draught in my drawing.' },
+  joke: { verse: ['A bishop, a herring, a bucket, a bride,', 'the verger fell over, the sexton has cried,', 'the widow in front had to hold on her hat.', 'I’ve only the end of it. That was just that.'], mark: 'hold on',
+    before: 'They fall, they cry, they hold on to their hats. Is there a storm?', after: 'The joke says LAUGH. I do not understand it, but my beak does.' },
+  leg: { verse: ['The table has three, and it used to have four.', 'The fourth one went out by itself through the door.', 'It came back at six with a rose and a cough,', 'a hole in its sock, and the varnish was off.'], mark: 'rose',
+    before: 'Where was it all night? A leg has no friends. It has at most another leg.', after: 'The leg says DANCE. So there was another leg.' },
+  gloves: { verse: ['The left one said “Pardon” to somebody’s nose.', 'The right one said “After you”. That’s how it goes.', 'You’ll never see one of them out by the well.', 'The other’s behind him. He’s holding as well.'], mark: 'one of them',
+    before: 'I meant to draw one glove, and it turned out like this. I can not get them apart, not even on paper.', after: 'The gloves say TOGETHER. They have been engaged the whole time.' },
+  toast: { verse: ['He put in the bread for a minute or so,', 'and then came a lady he’d known long ago.', 'They talked of the weather. The kitchen grew bright.', 'How cosy it is with so much of a light.'], mark: 'grew bright',
+    before: 'Bright? Everything in my picture is black. I thought it was a bad pencil.', after: 'The toast says BURN. They got married on the lawn.' },
+  pocket: { verse: ['I put in the evening, a crumb and a star,', 'and then I climbed in, for it isn’t so far.', 'And now it’s the pocket that’s sitting in me.', 'I’ve turned out quite well, as the public can see.'], mark: 'turned out',
+    before: 'The stars are outside, the pocket is inside. That is how I drew it. Something is wrong with that.', after: 'The pocket says INSIDE OUT. I am looking for the way back in.' },
   candle: { verse: ['Candle, candle, burning not,', 'in the abbot’s empty cot,', 'what cold finger, what damp thumb', 'pinched thee dark and struck thee dumb?'], mark: 'not',
     before: 'I looked in through the window. The cot is not empty at all. Why does she sing “empty”?', after: 'The candle says NOT. So that is where the abbot went.' },
   rope: { verse: ['Ding, said the bell at the break of the day,', 'dong, said the bell when the day was away.', 'I pulled at its tail from the tower to the tree,', 'and still there was tail left for dinner and tea.'], mark: 'still',

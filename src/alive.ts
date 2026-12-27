@@ -2,13 +2,17 @@ import { SELLER } from './cast';
 import type { Sound } from './sound';
 
 /** What a picture does by itself now and then: how long, how often against the others, and with what noise. */
-const BITS: Record<string, { ms: number; often: number; noise?: string; loud?: number }> = {
-  'map-land-frog-blink': { ms: 170, often: 5 }, 'map-land-troll-blink': { ms: 170, often: 4 }, 'map-land-troll-tongue': { ms: 1100, often: 1.6, noise: 'raspberry', loud: .3 },
-  'serpent-blink': { ms: 180, often: 5 }, 'serpent-tongue': { ms: 900, often: 2.4, noise: 'blep', loud: .5 },
-  'bridge-blink': { ms: 220, often: 5 }, 'bridge-tongue': { ms: 1200, often: 1.7, noise: 'raspberry', loud: .6 }, 'bridge-mother-blink': { ms: 200, often: 5 },
-  'frog-blink': { ms: 170, often: 5 }, 'frog-croak': { ms: 1250, often: 1.2, noise: 'croak-king', loud: .5 }, 'frog-tongue': { ms: 420, often: 1.6, noise: 'blep', loud: .7 }, 'frog-left': { ms: 480, often: 2, noise: 'croak', loud: .3 }, 'frog-right': { ms: 480, often: 2, noise: 'croak', loud: .22 },
+const BITS: Record<string, { ms: number; often: number; noise?: string | string[]; loud?: number }> = {
+  'map-land-frog-blink': { ms: 170, often: 5 }, 'map-land-troll-blink': { ms: 170, often: 4 }, 'map-land-troll-tongue': { ms: 1100, often: .3, noise: ['raspberry', 'tongue-1', 'tongue-2'], loud: .3 },
+  'serpent-blink': { ms: 180, often: 5 }, 'serpent-tongue': { ms: 900, often: .8, noise: 'blep', loud: .5 },
+  'bridge-blink': { ms: 220, often: 5 }, 'bridge-tongue': { ms: 1200, often: .32, noise: ['raspberry', 'tongue-1', 'tongue-2'], loud: .6 }, 'bridge-mother-blink': { ms: 200, often: 5 },
+  'frog-blink': { ms: 170, often: 5 }, 'frog-croak': { ms: 1250, often: .55, noise: 'croak-king', loud: .5 }, 'frog-tongue': { ms: 420, often: .6, noise: 'blep', loud: .7 }, 'frog-left': { ms: 480, often: .8, noise: 'croak', loud: .3 }, 'frog-right': { ms: 480, often: .8, noise: 'croak', loud: .22 },
   'seller': { ms: 100, often: 1, noise: 'seller', loud: .42 }, 'mountain-blink': { ms: 200, often: 5 }, 'hup': { ms: 700, often: 1.3, noise: 'hup', loud: .5 },
 };
+/** What they do besides, without moving much: seldom, and never the same thing twice running. */
+const IDLE: Record<string, string[]> = { 'bridge-blink': ['sniff', 'belly', 'grunt'], 'bridge-mother-blink': ['sniff', 'grunt'] }, IDLY = .11;
+let last = '';
+const other = (a: string[]) => { const b = a.filter(x => x !== last); return (last = b[Math.floor(Math.random() * b.length)]); };
 /** The man at the next stall takes a breath now and then. */
 const BREATH = 8; let cry = Math.floor(Math.random() * SELLER.length);
 /** Something on the table fidgets, when nobody touches it. */
@@ -19,7 +23,8 @@ const flash = (es: Iterable<Element>, c: string, ms: number) => { const all = [.
 /** One of them does its trick at once, for instance because somebody touched it. */
 export function trick(stage: HTMLElement, sound: Sound, name: string, loud?: number) {
   const b = BITS[name], all = stage.querySelectorAll(`[data-bit="${name}"]`); if (!all.length || [...all].some(e => e.classList.contains('on'))) return;
-  if (!still.matches) flash(all, 'on', b.ms); if (b.noise) sound.play(b.noise === 'seller' ? SELLER[cry++ % SELLER.length] : b.noise, loud ?? b.loud);
+  if (!still.matches) flash(all, 'on', b.ms); if (b.noise) sound.play(b.noise === 'seller' ? SELLER[cry++ % SELLER.length] : typeof b.noise === 'string' ? b.noise : other(b.noise), loud ?? b.loud);
+  else if (IDLE[name] && !sound.talking && Math.random() < IDLY) sound.play(other(IDLE[name]), .45);
 }
 /** A stolen thing shows what it can do. */
 export const fidget = (stage: HTMLElement, sel: string) => { if (!still.matches) flash([...stage.querySelectorAll(sel)].filter(seen), 'go', 1000); };

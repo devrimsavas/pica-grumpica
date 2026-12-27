@@ -25,7 +25,7 @@ const FROM = { abbey: 'from the abbey', quarry: 'from the troll quarry', swamp: 
 export const about = (t: Item) => (isJunk(t) ? JUNK[t] : { name: THINGS[t].name, look: THINGS[t].look, proud: THINGS[t].proud, from: FROM[THINGS[t].region] });
 
 /** What becomes of a pot in which not everything has a word. `%` is what was to blame. */
-export type Fizz = 'bang' | 'chimney' | 'puff' | 'foam' | 'run' | 'stone';
+export type Fizz = 'bang' | 'chimney' | 'puff' | 'foam' | 'run' | 'stone' | 'many' | 'lone';
 export const FIZZ: Record<Fizz, { title: string; sub: string; text: string; pica: string; noise: string }> = {
   bang: { title: 'Bang', sub: 'it went off', text: 'There was a flash, and then there was the ceiling, and then there was no more ceiling. I can still hear a bell. We have no bell.', pica: 'Do it again. You had eyebrows before. It suited you less.', noise: 'bang' },
   chimney: { title: 'It Flew Away', sub: 'up the chimney', text: 'It rose out of the pot, looked round, and went up the chimney, both of them, arm in arm. I waved. I do not know why I waved.', pica: 'I stole that. And now it has been stolen from me. By nobody.', noise: 'whoosh' },
@@ -33,7 +33,10 @@ export const FIZZ: Record<Fizz, { title: string; sub: string; text: string; pica
   foam: { title: 'It Boiled Over', sub: 'and it is still coming', text: 'It is green, and it is coming towards the bed. I put the lid on. It took the lid with it.', pica: 'I am going to sit up here now. Tell me when it has reached the door.', noise: 'foam' },
   run: { title: 'It Ran Away', sub: 'on its own feet', text: 'The % grew legs, climbed out of the pot, wiped its shoes on the mat, and left. It shut the door behind it. I call that well brought up.', pica: 'I could have caught it. I did not feel like it.', noise: 'patter' },
   stone: { title: 'It Is a Stone Now', sub: 'a heavy one', text: 'It thought for a while, and then it was a stone. The spoon is in there as well. I shall need another spoon, and possibly another pot.', pica: 'Well done. A stone. We had none.', noise: 'stone' },
+  many: { title: 'Too Many', sub: 'they all talked at once', text: 'The pot listened to all of them. Then it stood up, and left the fireplace, and came back, and that was the end of it. I have it in my hair.', pica: 'Two. I said two. You were looking at my beak when I said it.', noise: 'bang' },
+  lone: { title: 'Very Clean', sub: 'and nothing else', text: 'I have boiled the %. It is hot now. I have taken it out again and dried it.', pica: 'It had nobody to talk to. Nor have I.', noise: 'puff' },
 };
-export const FIZZES = Object.keys(FIZZ) as Fizz[];
+/** What can become of two things. The other two come of too many, and of too few. */
+export const FIZZES: Fizz[] = ['bang', 'chimney', 'puff', 'foam', 'run', 'stone'];
 /** The same two things always go wrong in the same way. */
 export function goes(a: Item, b: Item): Fizz { const i = ITEMS.indexOf(a), j = ITEMS.indexOf(b); return FIZZES[(Math.min(i, j) * 5 + Math.max(i, j)) % FIZZES.length]; }

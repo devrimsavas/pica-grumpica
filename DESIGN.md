@@ -180,8 +180,17 @@ Sounds of the swamp, the mountain and the coins: `tools/swamp.py`. Pictures beyo
 - For a crust Pica flies anywhere and brings four things, never the same twice running; at least one of them has no word in it (`junk.ts`). A pot with such a thing in it goes wrong in one of six ways and gives no bottle.
 - On the bridge one says who gets the bottle: whoever drinks it, does it (`bridge.ts`). Many ways lead across.
 - A day: she flies, he brews, something is tried on the road. After a wrong bottle he goes home by himself, Pica sleeps, and the next day begins.
-- Points (`score.ts`): everything that happens for the first time counts, whether it helps or not. 300 in all.
+- Points (`score.ts`), 300 in all.
 - The books (`books.ts`) are there to be read. One line in each of them is of use, and nothing says which.
 - The doctor walks over the map and the road is drawn behind him (`roads.ts`); Pica is seen flying. After the bridge he chooses: the Frog King or the guard. The mountain lies behind either.
 - He walks by day and sells by night. Getting past somebody ends the day.
 - Things without a word have songs as well (`nonsense.ts`). Nobody says which songs mean something.
+
+## After the third playtest
+
+- Every thing has its own song and its own picture, so that having a song gives nothing away. What is not recorded yet she says in magpie.
+- Points only for what works: a word found, a potion that does something to somebody, a way past, a sale. A bang is a bang.
+- The pot takes whatever is put in, one thing or four, and says nothing beforehand.
+- Goods (`goods.ts`) are marked "to sell" from the first moment. They have no word and do not go in the pot. By night somebody makes an offer, and whoever says "More!" once too often keeps them.
+- The purse is always in sight, next to the score. One sleeps at home, never at the stall.
+- Trolls, mother and frog do something seldom, and never the same noise twice running (`alive.ts`).
