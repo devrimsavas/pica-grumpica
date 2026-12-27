@@ -62,6 +62,21 @@ doodle('bell', ln('M140 190C160 170 150 60 200 56C250 60 240 170 260 190ZM200 56
 doodle('ear', ln('M150 220C110 200 90 130 120 80C150 30 250 30 260 100C264 140 220 150 214 180C210 220 180 236 150 220M140 110C160 70 220 70 224 110C226 130 190 130 186 150', 6) + ln('M290 90c20 20 20 50 0 70M320 70c30 30 30 80 0 110M350 50c40 40 40 110 0 150', 5))
 doodle('mouse', ln('M100 180C90 120 160 90 220 110C250 90 290 110 280 130C310 140 320 160 330 170C300 190 200 200 100 180C60 180 50 220 20 210') + ci(262, 112, 16) + ci(300, 154, 4) + ln('M330 170l24-8M330 172l24 6M150 188v14M240 190v12', 4) + ln('M60 236H350', 5))
 
+# ---- songs about nothing at all: the picture tries very hard to mean something
+J = {n[6:]: S[n][2] for n in S if n.startswith('thing-')}
+hills = lambda a, b: P('M0 250C90 190 180 200 260 236C340 190 440 190 560 246V360H0Z', a, 6) + P('M0 300C120 262 240 276 330 292C420 270 500 276 560 296V360H0Z', b, 6)
+sun = lambda x=390, y=100: C(x, y, 38, G, 7) + ''.join(L(f'M{x + 52 * __import__("math").cos(a):.0f} {y + 52 * __import__("math").sin(a):.0f}L{x + 72 * __import__("math").cos(a):.0f} {y + 72 * __import__("math").sin(a):.0f}', G, 8) for a in [k * .785 for k in range(8)])
+DAY, DUSK, NIGHT = '#4ab0f0', '#f07a3a', '#14235c'; night = draw.moon(396, 96) + draw.stars([(200, 60), (290, 50), (446, 140), (330, 120), (150, 130)])
+wave = lambda y, c: P(f'M0 {y}' + 'q28-20 56 0' * 10 + 'V360H0Z', c, 6)
+face = lambda x, y: C(x - 12, y, 6, W, 3) + C(x + 12, y, 6, W, 3) + C(x - 11, y + 1, 2.5, K, 0) + C(x + 13, y + 1, 2.5, K, 0)
+SC = {'turnip': (DAY, sun() + hills('#5fc04a', '#3f9a3a') + at(270, 214, 1.0, J['turnip']) + L('M200 300h140', '#7a4a1c', 12)), 'fishbone': ('#2a86d8', wave(150, '#1f74d0') + wave(230, '#1a5cb0') + at(280, 190, 1.15, J['fishbone']) + ''.join(C(x, y, r, '#bfe4ff', 4) for x, y, r in ((400, 110, 9), (416, 82, 6), (394, 60, 12)))),
+  'spoon': (NIGHT, night + hills('#3a4a8a', '#27345f') + at(270, 200, 1.25, J['spoon'])), 'button': (DUSK, sun(280, 170) + hills('#8a3a7a', '#5b2a6e') + at(280, 170, .8, J['button'])),
+  'onion': (DAY, hills('#ffd772', '#e8a04a') + at(280, 200, 1.1, J['onion']) + ''.join(P(f'M{x} {y}c-8 14-8 22 0 24c8-2 8-10 0-24Z', '#4ab0f0', 4) for x, y in ((180, 150), (200, 200), (370, 150), (386, 204)))), 'egg': (NIGHT, night + hills('#3a4a8a', '#27345f') + at(270, 200, 1.0, J['egg']) + P('M180 262C210 240 330 240 360 262L330 300H210Z', '#a86f2c', 7) + L('M186 268l150 22M352 266l-140 26M220 250l100 46', K, 4)),
+  'horseshoe': (DUSK, hills('#c0562a', '#7a3b1a') + at(280, 150, 1.0, J['horseshoe']) + L('M150 320q20-30 40 0M230 330q20-30 40 0M310 320q20-30 40 0M390 330q20-30 40 0', K, 8)), 'mousetrap': ('#6a3d18', L('M70 90H500M70 170H500M70 250H500', '#4a260c', 6) + at(280, 210, 1.3, J['mousetrap'])),
+  'key': (DAY, sun(420, 70) + P('M120 330V120Q180 70 240 120V330Z', '#a8652c', 8) + C(180, 220, 14, K, 0) + L('M180 226V256', K, 12) + at(350, 210, 1.1, J['key'])), 'moustache': (DUSK, hills('#8a3a7a', '#5b2a6e') + C(280, 150, 96, '#ffd9b0', 8) + C(246, 126, 15, W, 6) + C(314, 126, 15, W, 6) + C(250, 128, 6, K, 0) + C(310, 128, 6, K, 0) + C(280, 156, 15, '#e0906a', 5) + at(280, 196, .8, J['moustache'])),
+  'cheese': (NIGHT, draw.stars([(200, 60), (290, 50), (446, 140), (150, 130)]) + hills('#3a4a8a', '#27345f') + at(290, 130, 1.0, J['cheese'])), 'pretzel': (DAY, sun() + hills('#5fc04a', '#3f9a3a') + at(270, 190, 1.15, J['pretzel']))}
+for n, (sky, inner) in SC.items(): S[f'song-{n}-0'] = (36, -4, 490, 352), 760, draw.window(inner, 0, sky) + draw.pica(398, 150, .075)
+
 # ---- Pica has shut her eyes, and nobody can make her open them
 import re
 shut = re.sub(r'<circle cx="1076" cy="500".*?/><circle cx="1108".*?/><circle cx="1120".*?/>', '<circle cx="1076" cy="500" r="82" fill="#33405f" stroke="#1d120a" stroke-width="18"/><path d="M1000 512Q1076 580 1152 512" fill="none" stroke="#fff4d6" stroke-width="20"/>', PICA); assert shut != PICA

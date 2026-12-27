@@ -5,6 +5,8 @@ import { Game } from '../src/game';
 import { existsSync } from 'node:fs';
 import { BOOKS } from '../src/books';
 import { goes, isJunk, ITEMS, JUNK_IDS, type Item } from '../src/junk';
+import { GATES, PLACES } from '../src/roads';
+import { song } from '../src/nonsense';
 import { MOST, worth } from '../src/score';
 import { attempt, BUYERS, QUESTIONS, ROAD } from '../src/world';
 import { potion } from '../src/potions';
@@ -39,8 +41,18 @@ describe('the day', () => {
   it('the night comes also when she has not flown', () => { const g = new Game(undefined, 2); g.home(); g.sleep(); expect(g.s.day).toBe(2); });
 });
 
+describe('the way', () => {
+  it('first the bridge, then the King or the guard, as he likes, and behind either of them the mountain', () => {
+    const g = new Game(undefined, 2); expect(g.ways).toEqual(['bridge']); g.s.passed = ['troll', 'mother']; expect(g.gate).toBeUndefined(); expect(g.ways).toEqual(['swamp', 'tower']);
+    g.arrive('tower'); expect(g.gate).toBe('guard'); g.s.passed.push('guard'); expect(g.gate).toBe('collector'); g.s.passed.push('collector'); g.home(); g.sleep(); expect(g.s.here).toBeUndefined(); expect(g.ways).toEqual(['swamp', 'fire']); g.arrive('fire'); expect(g.gate).toBe('mountain'); expect(g.s.lands).toContain('fire');
+    const h = new Game(undefined, 2); h.s.passed = ['troll', 'mother', 'frog']; expect(h.ways).toEqual(['tower', 'fire']);
+  });
+  it('walks by day and sells by night', () => { const g = new Game(undefined, 2); g.go('stall'); expect(g.s.stall.who).toHaveLength(0); g.dusk(); expect(g.s.view).toBe('stall'); expect(g.s.stall.who).toHaveLength(3); g.arrive('bridge'); expect(g.s.here).toBeUndefined(); });
+  it('she sings about nonsense as well, and nobody says so', () => { for (const t of JUNK_IDS) { expect(song(t)!.verse).toHaveLength(4); expect(existsSync(`public/art/song-${t}-0.webp`)).toBe(true); } const g = new Game(undefined, 4); for (let i = 0; i < 4; i++) { g.feed('crust'); g.sleep(); } expect(g.songs.some(isJunk)).toBe(true); expect(g.songs.some(t => !isJunk(t))).toBe(true); });
+});
+
 describe('the points', () => {
-  it('are given once for everything that is tried, also when it does not help', () => { const g = new Game(undefined, 2); expect(g.score).toBe(0); g.s.bottles = [{ does: 'see', how: 'not' }, { does: 'see', how: 'not' }]; g.s.gate = 1; g.hand(0, 'me'); expect(g.s.now?.me).toBe('unseen'); expect(g.gate).toBe('mother'); expect(g.score).toBe(2); g.hand(0, 'me'); expect(g.score).toBe(2); });
+  it('are given once for everything that is tried, also when it does not help', () => { const g = new Game(undefined, 2); expect(g.score).toBe(0); g.s.bottles = [{ does: 'see', how: 'not' }, { does: 'see', how: 'not' }]; g.s.passed = ['troll']; g.hand(0, 'me'); expect(g.s.now?.me).toBe('unseen'); expect(g.gate).toBe('mother'); expect(g.score).toBe(2); g.hand(0, 'me'); expect(g.score).toBe(2); });
   it('three hundred of them are there, and none that nobody can get', () => { expect(MOST).toBe(300); const p = DOES.slice(0, 4).flatMap(does => HOWS.slice(0, 4).map(how => ({ does, how }))), all = new Set((['them', 'me', 'bridge'] as const).flatMap(w => p.map(x => { const n = onTheBridge('troll', x, w).now; return w + ':' + (w === 'them' ? n.troll : n[w]); }))); for (const w of ['them', 'me', 'bridge']) for (const s of ['unseen', 'staring', 'awake', 'asleep', 'snoring', 'stuck', 'away', 'up', 'backwards', 'weak', 'lifting', 'sunk', 'gone']) if (worth(w + ':' + s)) expect([...all]).toContain(w + ':' + s); });
 });
 
@@ -60,9 +72,9 @@ describe('the pencil and the pot', () => {
 });
 
 describe('the road', () => {
-  const at = (n: number, ...b: [string, string][]) => { const g = new Game(undefined, 1); g.s.gate = n; g.s.bottles = b.map(([does, how]) => ({ does, how }) as never); return g; };
-  it('a good bottle gets him past the troll, a bad one is used up and told', () => { const g = at(0, ['lift', 'not'], ['fly', 'long']); g.hand(0); expect(g.s.gate).toBe(0); expect(g.s.said?.text).toContain('heavy'); g.hand(0); expect(g.gate).toBe('mother'); expect(g.s.bottles).toHaveLength(0); });
-  it('his mother wants a second trick, will not drink first, and behind her lies the swamp', () => { const g = at(1, ['fly', 'long'], ['sleep', 'long'], ['sleep', 'long'], ['lift', 'much']); g.s.past = { does: 'fly', how: 'long' }; g.s.pastWho = 'me'; g.hand(0, 'me'); expect(g.s.said?.kept).toBe(true); expect(g.s.bottles).toHaveLength(4); g.hand(1); expect(g.s.said?.kept).toBe(true); g.hand(1, 'me'); expect(g.s.now?.me).toBe('asleep'); expect(g.gate).toBe('mother'); g.hand(1); expect(g.s.now?.mother).toBe('asleep'); expect(g.gate).toBe('frog'); expect(g.s.lands).toContain('swamp'); });
+  const at = (n: number, ...b: [string, string][]) => { const g = new Game(undefined, 1); g.s.passed = ROAD.slice(0, n); g.s.here = PLACES.find(p => GATES[p].includes(ROAD[n])); g.s.bottles = b.map(([does, how]) => ({ does, how }) as never); return g; };
+  it('a good bottle gets him past the troll, a bad one is used up and told', () => { const g = at(0, ['lift', 'not'], ['fly', 'long']); g.hand(0); expect(g.s.passed).toEqual([]); expect(g.s.said?.text).toContain('heavy'); g.hand(0); expect(g.gate).toBe('mother'); expect(g.s.bottles).toHaveLength(0); });
+  it('his mother wants a second trick, will not drink first, and behind her lies the swamp', () => { const g = at(1, ['fly', 'long'], ['sleep', 'long'], ['sleep', 'long'], ['lift', 'much']); g.s.past = { does: 'fly', how: 'long' }; g.s.pastWho = 'me'; g.hand(0, 'me'); expect(g.s.said?.kept).toBe(true); expect(g.s.bottles).toHaveLength(4); g.hand(1); expect(g.s.said?.kept).toBe(true); g.hand(1, 'me'); expect(g.s.now?.me).toBe('asleep'); expect(g.gate).toBe('mother'); g.hand(1); expect(g.s.now?.mother).toBe('asleep'); expect(g.s.passed).toContain('mother'); expect(g.s.lands).toContain('swamp'); });
   it('one bottle, three people: whoever gets it, does it', () => { const s = { does: 'sleep', how: 'long' } as const; expect(onTheBridge('troll', s, 'them')).toMatchObject({ over: true, now: { troll: 'asleep' } }); expect(onTheBridge('troll', s, 'me')).toMatchObject({ over: false, now: { me: 'asleep' } }); expect(onTheBridge('troll', s, 'bridge').over).toBe(false); });
   it('the troll can be passed in many ways, and he stays asleep afterwards', () => { const w = THING_IDS.slice(0, 8).map(t => THINGS[t].word), ways = (['them', 'me', 'bridge'] as const).flatMap(who => DOES.filter(d => w.includes(d)).flatMap(d => HOWS.filter(h => w.includes(h)).filter(h => onTheBridge('troll', { does: d, how: h }, who).over))); expect(ways.length).toBeGreaterThan(12); const g = at(0, ['sleep', 'long']); g.hand(0); g.steady(); expect(g.s.now?.troll).toBe('asleep'); });
   it('everybody on the road can be moved by something from the country that is open by then', () => { const open = [['abbey', 'quarry'], ['abbey', 'quarry'], ['abbey', 'quarry', 'swamp'], [], ['abbey', 'quarry', 'swamp', 'market', 'tower'], ['fire', 'abbey']]; ROAD.forEach((gate, i) => { if (gate === 'guard' || gate === 'troll' || gate === 'mother') return; const w = THING_IDS.filter(t => open[i].includes(THINGS[t].region)).map(t => THINGS[t].word); expect(DOES.filter(d => w.includes(d)).flatMap(d => HOWS.filter(h => w.includes(h) && attempt(gate, { does: d, how: h }).over)).length).toBeGreaterThan(1); }); });
@@ -70,18 +82,18 @@ describe('the road', () => {
   it('has no dead end: whoever mixes without thinking still cures the mountain in the end', () => {
     const days: number[] = []; for (let seed = 1; seed < 40; seed++) { const g = new Game(undefined, seed); let d = 0, x = seed * 7919; const dice = () => ((x = (x * 48271) % 2147483647) / 2147483647); for (; d < 4000 && !g.done; d++) {
       g.feed('crust'); const own = THING_IDS.filter(t => (g.s.bag[t] ?? 0) > 0), r = (n: number) => Math.floor(dice() * n), a = own[r(own.length)], b = own.filter(t => t !== a)[r(Math.max(1, own.length - 1))];
-      if (a && b) { g.put(a); g.put(b); g.brew(); } g.go('road'); while (g.s.bottles.length && !g.done && g.gate !== 'guard') { const n = g.s.bottles.length; g.hand(0, (['them', 'me', 'bridge'] as const)[r(3)]); if (g.s.bottles.length === n) g.hand(0, 'me'); if (g.s.bottles.length === n) break; } if (g.gate === 'guard') g.answer(Math.floor(dice() * 3)); g.sleep(); } days.push(d); expect(g.done).toBe(true); } });
+      if (a && b) { g.put(a); g.put(b); g.brew(); } if (g.ways.length) g.arrive(g.ways[r(g.ways.length)]); while (g.s.bottles.length && !g.done && g.gate !== 'guard') { const n = g.s.bottles.length; g.hand(0, (['them', 'me', 'bridge'] as const)[r(3)]); if (g.s.bottles.length === n) g.hand(0, 'me'); if (g.s.bottles.length === n) break; } if (g.gate === 'guard') g.answer(Math.floor(dice() * 3)); g.sleep(); } days.push(d); expect(g.done).toBe(true); } });
 });
 
 describe('the stall', () => {
-  it('three people a night, whom the open country can help, and no one twice in a row', () => { const g = new Game(undefined, 2); g.go('stall'); const one = [...g.s.stall.who]; expect(one).toHaveLength(3); g.go('hut'); g.go('stall'); expect(g.s.stall.who).toEqual(one); g.s.flown = true; g.sleep(); g.go('stall'); expect(g.s.stall.who.some(i => one.includes(i))).toBe(false); });
-  it('pays four for the right thing, two for half of it, and one for a surprise', () => { const g = new Game(undefined, 2); g.go('stall'); const c = g.s.stall.who.map(i => BUYERS[i]); g.s.bottles = [{ does: c[0].does[0], how: c[0].how[0] }, { does: c[1].does[0], how: HOWS.find(h => !c[1].how.includes(h))! }, { does: DOES.find(x => !c[2].does.includes(x))!, how: HOWS.find(h => !c[2].how.includes(h))! }]; for (const i of [0, 1, 2]) { g.s.stall.at = i; g.serve(0); } expect(g.s.stall.done.map(d => d!.pay)).toEqual([4, 2, 1]); expect(g.s.coins).toBe(7); g.s.stall.at = 0; g.s.bottles = [{ does: 'see', how: 'not' }]; g.serve(0); expect(g.s.coins).toBe(7); });
+  it('three people a night, whom the open country can help, and no one twice in a row', () => { const g = new Game(undefined, 2); g.dusk(); const one = [...g.s.stall.who]; expect(one).toHaveLength(3); g.go('hut'); g.dusk(); expect(g.s.stall.who).toEqual(one); g.s.flown = true; g.sleep(); g.dusk(); expect(g.s.stall.who.some(i => one.includes(i))).toBe(false); });
+  it('pays four for the right thing, two for half of it, and one for a surprise', () => { const g = new Game(undefined, 2); g.dusk(); const c = g.s.stall.who.map(i => BUYERS[i]); g.s.bottles = [{ does: c[0].does[0], how: c[0].how[0] }, { does: c[1].does[0], how: HOWS.find(h => !c[1].how.includes(h))! }, { does: DOES.find(x => !c[2].does.includes(x))!, how: HOWS.find(h => !c[2].how.includes(h))! }]; for (const i of [0, 1, 2]) { g.s.stall.at = i; g.serve(0); } expect(g.s.stall.done.map(d => d!.pay)).toEqual([4, 2, 1]); expect(g.s.coins).toBe(7); g.s.stall.at = 0; g.s.bottles = [{ does: 'see', how: 'not' }]; g.serve(0); expect(g.s.coins).toBe(7); });
   it('sells a piece of the map to those who can pay, and a dinner', () => { const g = new Game(undefined, 2); expect(g.buy('swamp')).toBe(false); g.s.coins = 5; expect(g.buy('swamp')).toBe(true); expect(g.s.coins).toBe(1); expect(g.dinner()).toBe(true); expect(g.can('sausage')).toBe(true); expect(g.dinner()).toBe(false); });
   it('every buyer can be made perfectly happy', () => { for (const b of BUYERS) { for (const d of b.does) expect(isDo(d)).toBe(true); for (const h of b.how) expect(isDo(h)).toBe(false); } });
 });
 
 describe('saved games', () => {
   it('survive being written down and read again', () => { const g = new Game(undefined, 4); g.feed('crust'); const h = new Game(JSON.parse(JSON.stringify(g.s))); g.sleep(); h.sleep(); g.feed('crust'); h.feed('crust'); expect(JSON.parse(JSON.stringify(h.s))).toEqual(JSON.parse(JSON.stringify(g.s))); });
-  it('from before the road was built go on beyond the bridge', () => { const g = new Game({ v: 1, seed: 1, day: 7, view: 'over', bag: { rope: 1 }, seen: ['rope'], sure: ['rope'], cheese: 2, crossed: true } as never); expect(g.gate).toBe('frog'); expect(g.s.lands).toContain('swamp'); g.go('stall'); expect(g.s.stall.who).toHaveLength(3); });
+  it('from before the road was built go on beyond the bridge', () => { const g = new Game({ v: 1, seed: 1, day: 7, view: 'over', bag: { rope: 1 }, seen: ['rope'], sure: ['rope'], cheese: 2, crossed: true } as never); expect(g.s.passed).toContain('mother'); expect(g.s.lands).toContain('swamp'); g.dusk(); expect(g.s.stall.who).toHaveLength(3); });
 });
 export type { Word };
