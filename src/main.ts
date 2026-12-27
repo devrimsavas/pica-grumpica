@@ -85,7 +85,8 @@ const ALOUD: [string, string][] = [['“I am hungry', 'hungry'], ['“Do not tha
 /** Every song sings itself once, and after that only when somebody asks. */
 const sung = new Set<string>();
 /** What she has been recorded singing. The rest she says in magpie, until she comes back to the studio. */
-const SUNG = ['candle', 'rope', 'comb', 'boot', 'sock', 'jar', 'ladder', 'jack', 'hanky', 'clock', 'bellows', 'spur'];
+const SUNG = ['candle', 'rope', 'comb', 'boot', 'sock', 'jar', 'ladder', 'jack', 'hanky', 'clock', 'bellows', 'spur',
+  'turnip', 'fishbone', 'spoon', 'button', 'onion', 'egg', 'horseshoe', 'mousetrap', 'key', 'moustache', 'cheese', 'pretzel'];
 const sing = (t: string, wait = .1) => {
   if (!SUNG.includes(t)) { sung.add(t); for (let i = 0; i < 4; i++) sound.play('voice/caw-' + (1 + (i * 2 + t.length) % 3), .8, wait + i * .62); return; }
   sung.add(t); document.body.classList.add('singing'); void sound.speak('song-' + t, wait, () => document.body.classList.remove('singing')); };

@@ -1,5 +1,6 @@
 """Pica's voice: cuts two long recordings into songs, grumbles and caws, and makes them small and beaky.
 python3 voice.py poems.wav talks.wav
+python3 voice.py nonsense.wav        (only the songs about nothing)
 A smaller bird: throat and pitch go up together, but she takes her time, and breathes between the lines.
 """
 import subprocess, sys, wave
@@ -8,6 +9,7 @@ import numpy as np
 OUT = Path(__file__).parent / '../public/sound/voice'; OUT.mkdir(exist_ok=True)
 SIZE, TEMPO, BREATH = 1.2, .72, .3
 SONGS = dict(candle=(2.24, 14.15), rope=(16.5, 30.12), comb=(33.72, 46.0), boot=(49.72, 62.85), sock=(66.0, 80.05), jar=(82.95, 95.75), ladder=(98.35, 113.0), jack=(115.62, 128.75), hanky=(132.02, 143.7), clock=(146.05, 158.15), bellows=(160.42, 176.2), spur=(182.32, 196.0))
+NONSENSE = dict(turnip=(0.38, 13.86), fishbone=(15.90, 29.22), spoon=(31.56, 44.18), button=(46.21, 59.00), onion=(61.25, 74.35), egg=(76.62, 88.71), horseshoe=(90.64, 103.61), mousetrap=(105.93, 119.05), key=(121.12, 132.34), moustache=(134.47, 146.80), cheese=(148.88, 164.76), pretzel=(166.89, 180.27))
 TALKS = {'hungry': (.72, 2.3), 'thank': (8.36, 10.2), 'meeting': (13.3, 16.05), 'told': (19.78, 23.85), 'soup': (28.08, 31.35), 'hum': (35.88, 39.25), 'forget': (43.6, 47.05), 'cloud': (52.28, 54.98)}
 CAWS = {'caw-1': (48.2, 49.05), 'caw-2': (64.38, 65.15), 'caw-3': (180.5, 181.75)}
 def breathe(src, a, b, more):
@@ -32,6 +34,9 @@ def cut(src, name, a, b, loud, tempo=TEMPO, more=BREATH):
     ff = ['ffmpeg', '-y', '-loglevel', 'error']
     subprocess.run([*ff, '-i', '/tmp/u.wav', '-filter_complex', f, '-ac', '1', '-c:a', 'pcm_s16le', '/tmp/v.wav'], check=True)
     subprocess.run([*ff, '-i', '/tmp/v.wav', '-b:a', '80k', '-map_metadata', '-1', str(OUT / f'{name}.mp3')], check=True)
+if len(sys.argv) == 2:
+    for n, (a, b) in NONSENSE.items(): cut(sys.argv[1], 'song-' + n, a, b, -17)
+    sys.exit()
 poems, talks = sys.argv[1:3]
 for n, (a, b) in SONGS.items(): cut(poems, 'song-' + n, a, b, -17)
 for n, (a, b) in TALKS.items(): cut(talks, n, a, b, -17)
