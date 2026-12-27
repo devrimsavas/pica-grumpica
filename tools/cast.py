@@ -11,7 +11,7 @@ NOSE = 'highpass=f=220,equalizer=f=1400:t=q:w=1.2:g=5'; CHEST = 'equalizer=f=150
 CAST = {
   'frog': (.84, .92, 'tremolo=f=27:d=.38,equalizer=f=500:t=q:w=1.5:g=4,' + ROOM, dict(step=(.12, 2.68), want=(3.26, 6.28), prince=(6.9, 10.8), kiss=(11.38, 13.2))),
   'troll': (.76, .88, CHEST + ',' + HALL, dict(rule=(268.22, 272.95), tired=(276.02, 280.4), sheep=(281.32, 289.12), song=(290.28, 294.52), again=(298.02, 300.34))),
-  'mother': (1.1, .95, CHEST + ',' + HALL, dict(boy=(16.0, 18.14), straight=(19.26, 21.02), feet=(22.33, 23.2))),
+  'mother': (.8, .98, CHEST + ',' + HALL, dict(boy=(16.0, 18.14), straight=(19.26, 21.02), feet=(22.33, 23.2))),
   'guard': (1.06, .95, NOSE + ',' + ROOM, dict(q0=(24.18, 32.05), q1=(33.05, 37.82), q2=(39.82, 45.36), q3=(47.3, 51.6), **{'pass': (53.75, 55.88)})),
   'collector': (.76, .84, 'highpass=f=140,tremolo=f=5.2:d=.22,' + JAR, dict(are=(56.86, 58.94), jars=(59.6, 62.4), keep=(63.77, 67.2), albert=(68.58, 74.22))),
   'mountain': (.72, .86, CHEST + ',' + WORLD, dict(sorry=(75.0, 77.66), achoo=(78.7, 86.56), itself=(88.55, 95.38), hurt=(97.38, 98.48), house=(100.3, 106.08), gone=(108.1, 114.35))),
