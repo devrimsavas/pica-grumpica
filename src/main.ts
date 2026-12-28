@@ -22,7 +22,7 @@ const OUTSIDE: View[] = ['title', 'how', 'letter'];
 const CALM: View[] = ['letter', 'hut', 'catch', 'thing', 'songs', 'books', 'stones', 'hurt', 'nest'];
 const KEY = 'pica-grumpica-1', stage = document.getElementById('stage')!, sound = new Sound();
 const load = (): Save | undefined => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? s : undefined; } catch { return undefined; } };
-const save = () => { if (!OUTSIDE.includes(game.s.view)) try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } };
+const save = () => { if (game.s.view !== 'title' && game.s.view !== 'how') try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } };
 let game = new Game(), stored = load();
 /** An upright phone shows one page of the two. */
 let leaf: 0 | 1 = 0;
@@ -61,7 +61,7 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const old = stage.querySelector<HTMLElement>(':scope > .book'); stopTurn();
   // what moves for ever goes on where it was, however often the page is drawn
   document.documentElement.style.setProperty('--t', (performance.now() / -1000).toFixed(2) + 's');
-  const p = spread(game, !!stored, say, one()), v = game.s.view; if (p.single) leaf = 1;
+  const p = spread(game, stored && `day ${num(stored.day)}, ${stored.stones?.length ? num(stored.stones.length) + ' of eight stones' : 'no stones yet'}`, say, one()), v = game.s.view; if (p.single) leaf = 1;
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
@@ -204,8 +204,8 @@ function snoring() {
 }
 
 /** The old game is gone, a poet speaks, and then the book lies there as if nobody had ever opened it. */
-function anew(to: 'title' | 'letter') {
-  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); shown = gold = 0; game.go(to); leaf = 0; say = ''; draw(); });
+function anew() {
+  epigraph(stage, sound, () => { try { localStorage.removeItem(KEY); } catch { /* private window */ } stored = undefined; game = new Game(); shown = gold = 0; game.go('letter'); leaf = 0; say = ''; draw(); save(); });
 }
 /** After a wrong bottle there is nothing left to do out there: he stands about for a while, and then he goes home by himself. */
 let home = 0;
@@ -216,9 +216,9 @@ function homeward() {
 const wood = () => sound.play('wood-' + (1 + Math.floor(Math.random() * 3)), .9);
 addEventListener('click', e => { if (arrive) { e.stopPropagation(); arrive(); } }, true);
 function act(a: string, sure = false) {
-  if (a === 'restart') { wood(); ask(() => anew('title')); return; }
-  if (a === 'fresh' && game.s.view === 'over') { wood(); anew('title'); return; }
-  if (a === 'fresh' && stored) { wood(); ask(() => anew('letter')); return; }
+  if (a === 'restart') { wood(); ask(anew); return; }
+  if (a === 'fresh' && game.s.view === 'over') { wood(); anew(); return; }
+  if (a === 'fresh' && stored) { wood(); ask(anew); return; }
   if (document.body.classList.contains('acting')) return; if (arrive) return arrive(); clearTimeout(home);
   // two leaves of story, and between them one sees it happen
   if (a === 'fled') { wood(); sound.shut(); flee(() => { game.s.view = 'letter'; game.s.page = 1; leaf = 0; draw(1); sound.play('page', .5, .08); }); return; }
@@ -313,6 +313,8 @@ function act(a: string, sure = false) {
 
 addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-act]'); if (b && !b.disabled) act(b.dataset.act!); });
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
+// a frame round a button is for those who find their way with the keyboard
+addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('keys'); }); addEventListener('pointerdown', () => document.body.classList.remove('keys'));
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 // a window that is made narrow has another number of pages
 let slim = one();

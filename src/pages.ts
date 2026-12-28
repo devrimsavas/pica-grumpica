@@ -53,7 +53,7 @@ function chips(g: Game, t: Item) {
 }
 
 export interface Spread { /** One page is all there is; nothing waits on another one. */ single?: boolean; left: string; right: string; wide?: string; nav: boolean; gold?: boolean }
-export function spread(g: Game, saved: boolean, say = '', one = false): Spread {
+export function spread(g: Game, saved: string | undefined, say = '', one = false): Spread {
   narrow = one;
   const s = g.s;
   switch (s.view) {
@@ -77,7 +77,8 @@ export function spread(g: Game, saved: boolean, say = '', one = false): Spread {
   }
 }
 
-const title = (saved: boolean): Spread => ({ nav: false, left: '', right: '', wide: `<div class="menu">${ribbon('Open the Book', 'fresh')}${saved ? ribbon('Go On', 'resume', 'blue') : ''}${ribbon('How to Play', 'go:how', 'blue')}</div>` });
+/** `saved` is how far somebody has come; whoever has come nowhere yet is not asked whether he wants to continue. */
+const title = (saved?: string): Spread => ({ nav: false, left: '', right: '', wide: `<div class="menu ${saved ? 'three' : ''}">${saved ? `${ribbon('Continue', 'resume')}<p>${saved}</p>${ribbon('New Adventure', 'fresh', 'blue')}` : ribbon('Let the Adventure Begin', 'fresh')}${ribbon('How to Play', 'go:how', 'blue')}</div>` });
 
 function how(): Spread {
   const row = (pic: string, w: number, t: string, p: string) => `<div class="how">${img(pic, w)}<p><b>${t}</b>${p}</p></div>`;

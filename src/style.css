@@ -6,7 +6,7 @@
 html, body { height: 100%; overflow: hidden; touch-action: manipulation; background: #14235c }
 body { font: 28px/1.26 "IM Fell English", Georgia, serif; color: #1d120a; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation }
-button:disabled { cursor: default } button:focus-visible { outline: 5px solid #1b3f9a; outline-offset: 3px; border-radius: 12px }
+button:disabled { cursor: default } button:focus-visible { outline: none } .keys button:focus-visible { outline: 5px solid #ffc81f; outline-offset: 3px; border-radius: 12px }
 img { display: block; height: auto; -webkit-user-drag: none } .mid { margin: 0 auto }
 #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0 }
 
@@ -271,3 +271,7 @@ body, button { cursor: url(/art/cursor.png) 14 3, pointer } button:disabled { cu
 .covers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; justify-items: center; align-items: end; margin: 0 -10px; padding-bottom: 10px } .covers button { transition: transform .15s; filter: drop-shadow(0 8px 0 #1d120a33) } .covers button:hover, .bound:hover { transform: translateY(-8px) rotate(-1.5deg) } .covers .gap { width: 172px; height: 236px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 6px dashed #1d120a88; border-radius: 12px; text-align: center; font-size: 24px; line-height: 1.1 } .covers .gap b { font: 84px/1 B; color: #a80f08 }
 .bound { display: block; margin: auto; transition: transform .2s; filter: drop-shadow(0 12px 0 #1d120a33) } .bound.small { margin: 10px auto 0 } .v-books .page:has(> .bound:not(.small)) { padding-top: 40px } .one .v-books .bound:not(.small) img { width: 500px !important } .v-books .two { margin-bottom: 40px; flex: none }
 .tome { text-align: left; font-size: 24px } .tome:hover { background: #ffe27a } .tome img { width: 78px !important } .tome b { font-size: 27px }
+
+/* ---- the menu on the cover */
+.menu p { text-align: center; color: #fff0c8; font-size: 27px; line-height: 1; margin: -8px 0 4px; text-shadow: 0 0 5px #1d120a, 0 0 5px #1d120a, 0 0 9px #1d120a }
+.one .menu.three { top: 862px }
