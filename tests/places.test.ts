@@ -60,3 +60,8 @@ describe('the stones', () => {
     }
   });
 });
+
+describe('the bookshelf', () => {
+  it('always comes first; a book opens with its cover, and only one that has been found', () => { const g = new Game(undefined, 1); g.go('books'); expect(g.s.reading).toBe(false); g.read('halvard'); expect(g.s.reading).toBe(false); g.read('leonarda'); expect(g.s.reading).toBe(true); expect(g.s.page).toBe(0); g.s.page = 6; g.go('books'); expect(g.s.reading).toBe(false); });
+  it('has a cover for every book', () => { for (const b of Object.keys(BOOKS)) expect(existsSync(`public/art/cover-${b}.webp`), b).toBe(true); });
+});

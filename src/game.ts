@@ -25,7 +25,9 @@ export interface Save {
   /** What she has brought that is only there to be sold, how often it was refused tonight, and the man who is looking at it. */
   goods: Partial<Record<GoodId, number>>; soured: number; deal?: Deal;
   catch: { things: Item[]; leaf?: BookId; good?: GoodId }; pot: Item[]; bottles: Mix[]; known: string[];
-  open?: Item; book?: BookId; page?: number; tasted?: Tasted; tries: number;
+  open?: Item; book?: BookId; page?: number;
+  /** A book lies open. Otherwise one stands before the shelf. */
+  reading?: boolean; tasted?: Tasted; tries: number;
   coins: number; lands: Region[];
   /** Whom he has got past, in his own order; where he has walked to today, and all the ways he has ever walked. */
   passed: Gate[]; here?: Place; walked: Place[]; said?: Said;
@@ -57,7 +59,7 @@ const ENOUGH = 3;
 /** She has carried these about with her since the town. */
 const SACK: Item[] = ['spoon', 'turnip', 'button'];
 /** In this order the books come in through the hole in the roof. */
-const SHELF: BookId[] = ['leonarda', 'reteto', 'anura', 'halvard', 'ottoline'];
+export const SHELF: BookId[] = ['leonarda', 'reteto', 'anura', 'halvard', 'ottoline'];
 
 /** Games from before go on where they were. */
 type Old = Partial<Omit<Save, 'catch'>> & { cheese?: number; crossed?: boolean; catch?: unknown; food?: unknown; gate?: number };
@@ -174,6 +176,8 @@ export class Game {
   }
 
   /* ---- the places */
+  /** A book is taken from the shelf, and lies there with its cover up. */
+  read(b: BookId) { const s = this.s; if (!s.leaves.includes(b)) return; this.go('books'); s.book = b; s.page = 0; s.reading = true; this.mark('book:' + b); }
   /** Something is held in the hand, and it lies on the table, or among the things to be sold. */
   has(t: Carry) { return (isGood(t) ? this.s.goods[t] : this.s.bag[t]) ?? 0; }
   private spend(t: Carry) { if (isGood(t)) this.s.goods[t]!--; else this.s.bag[t]!--; }
@@ -256,5 +260,5 @@ export class Game {
   get songs(): Item[] { return this.s.seen; }
   /** What he drank himself wears off when he walks on, and so does what he poured on the bridge. */
   steady() { const s = this.s; if (s.now) s.now = { troll: s.now.troll === 'carried' ? undefined : s.now.troll, mother: s.now.mother }; }
-  go(v: View) { const s = this.s; s.view = v; s.pick = undefined; s.deal = s.mode = undefined; if (v !== 'road') { s.said = s.told = undefined; this.steady(); } if (v === 'books') this.mark('book:' + (s.book ?? s.leaves[0])); if (v === 'road' && !s.tired) { this.questions(); if (s.here === 'bridge' && !this.gate && !s.won) this.found('Nobody is sitting there any more. There is only a warm place on the bridge, and in the middle of it lies a stone, blue, and humming.'); } if (v === 'stall' && s.tired) { this.stall(); s.stall.at = undefined; } }
+  go(v: View) { const s = this.s; s.view = v; s.pick = undefined; s.deal = s.mode = undefined; if (v !== 'road') { s.said = s.told = undefined; this.steady(); } if (v === 'books') s.reading = false; if (v === 'road' && !s.tired) { this.questions(); if (s.here === 'bridge' && !this.gate && !s.won) this.found('Nobody is sitting there any more. There is only a warm place on the bridge, and in the middle of it lies a stone, blue, and humming.'); } if (v === 'stall' && s.tired) { this.stall(); s.stall.at = undefined; } }
 }

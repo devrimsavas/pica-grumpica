@@ -61,11 +61,11 @@ function draw(turn: 0 | 1 | -1 = 0) {
   const old = stage.querySelector<HTMLElement>(':scope > .book'); stopTurn();
   // what moves for ever goes on where it was, however often the page is drawn
   document.documentElement.style.setProperty('--t', (performance.now() / -1000).toFixed(2) + 's');
-  const p = spread(game, !!stored, say), v = game.s.view;
+  const p = spread(game, !!stored, say, one()), v = game.s.view; if (p.single) leaf = 1;
   document.body.classList.toggle('second', leaf === 1); document.body.classList.toggle('cover', v === 'title');
   const nav = p.nav ? `<nav>${NAV.map(([to, name, on]) => `<button data-act="go:${to}" class="${on.includes(v) ? 'on' : ''}" ${on.includes(v) ? 'aria-current="page"' : ''}>${name}</button>`).join('')}</nav>` : '';
   stage.innerHTML = `<div class="book v-${v} ${p.gold ? 'golden' : ''}" data-view="${v}">${p.wide ?? `<section class="page l ${leaf ? 'off' : ''}">${p.left}</section><section class="page r ${leaf ? '' : 'off'}">${p.right}</section>`}</div>
-    <button class="flip" data-act="flip" ${p.wide ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : v === 'hut' && (game.s.tired || game.s.flown) ? 'and now?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
+    <button class="flip" data-act="flip" ${p.wide || p.single ? 'hidden' : ''}>${leaf ? '◂ back a page' : (p.gold && v === 'road' ? 'and then?' : v === 'hut' && (game.s.tired || game.s.flown) ? 'and now?' : NEXT[v] ?? 'turn the page') + ' ▸'}</button>${nav}
     ${OUTSIDE.includes(v) ? '' : plate(shown, gold, game.s.stones.length)}<div class="snd">${v === 'title' ? '' : tool('go:title', 'book', 'cover')}${OUTSIDE.includes(v) ? '' : tool('restart', 'again', 'begin again')}${tool('theme', theme, theme)}${tool('music', 'music', 'music', sound.music)}${tool('effects', 'effects', 'sounds', sound.effects)}</div>`;
   const next = stage.querySelector<HTMLElement>('.book')!;
   if (turn && old && !still.matches) {
@@ -228,7 +228,7 @@ function act(a: string, sure = false) {
   if (a.startsWith('feed:') && game.can(a.slice(5) as Food)) { const from = game.s.view; wood(); sound.shut(); say = ''; game.feed(a.slice(5) as Food); save(); fly(Math.sign(ORDER.indexOf('map') - ORDER.indexOf(from)) as 1 | -1, () => { game.s.view = 'map'; act('landed'); }); return; }
   if (a === 'give:them' && game.wary && !sure) { wood(); doubt(() => act(a, true)); return; }
   if (a === 'sleep' && (game.s.flown || game.s.tired) && !sure) { wood(); sound.shut(); sound.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .5, .3); night(() => act(a, true)); return; }
-  const [what, arg = ''] = a.split(':'), before = stage.querySelector('.crossing')?.innerHTML, s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '';
+  const [what, arg = ''] = a.split(':'), before = stage.querySelector('.crossing')?.innerHTML, s = game.s, was = s.view, wasLeaf = leaf, tasted = s.tasted; let ring = '', leafed = s.view === 'books' ? (what === 'read' ? 1 : a === 'go:books' && s.reading ? -1 : 0) : 0;
   leaf = 0; wood();
   let served = 0; if (what !== 'say') say = '';
   const shelve = (t: Item) => { s.shelf = Math.floor(s.seen.indexOf(t) / 12); };
@@ -248,8 +248,8 @@ function act(a: string, sure = false) {
     case 'look': s.open = arg as Item; shelve(s.open); game.go('thing'); leaf = 1; break;
     case 'song': s.open = arg as Item; game.go('songs'); ring = 'note-honey'; break;
     case 'sing': leaf = wasLeaf; if (document.body.classList.contains('singing')) sound.shut(); else sing(arg, .15); return;
-    case 'read': s.book = arg as BookId; s.page = 0; game.go('books'); break;
-    case 'leaf': s.page = +arg; sound.play('page', .5); break;
+    case 'read': game.read(arg as BookId); break;
+    case 'leaf': leafed = Math.sign(+arg - (s.page ?? 0)); s.page = +arg; break;
     case 'pen': { const l = s.view === 'songs' ? game.songs : s.seen, t = (l as Item[]).find(x => x === s.open) ?? (s.view === 'songs' ? l[l.length - 1] : l[0]); game.pencil(t, arg as Word); leaf = wasLeaf; break; }
     case 'put': { const n = s.pot.length; game.put(arg as Item); if (s.pot.length > n) ring = 'plop'; leaf = wasLeaf && s.pot.length === 2 && n === 1 ? 0 : wasLeaf; break; }
     case 'brew': game.brew(); if (s.tasted !== tasted) ring = s.tasted!.fizz ? FIZZ[s.tasted!.fizz].noise : s.tasted!.news.length ? 'cured' : s.tasted!.potion ? 'ring' : 'uncured'; break;
@@ -292,7 +292,7 @@ function act(a: string, sure = false) {
   if (s.view === 'hurt' && was !== 'hurt' && s.hurt) { save(); sound.play(s.hurt === 'abbey' ? 'bell-laugh' : s.hurt === 'fire' ? 'hup' : s.hurt === 'swamp' ? 'croak-all' : 'stone', .9); tumble(s.hurt, () => { s.view = 'hurt'; leaf = 0; draw(); save(); tally(300); }); return; }
   if (s.won && was === 'road' && !['on', 'poke', 'flip'].includes(what)) leaf = 0;
   if (s.won && was === 'road' && !['on', 'poke', 'flip'].includes(what)) ring = { bridge: 'cured', abbey: 'bell-laugh', mine: 'cured', swamp: what === 'use' ? 'choo' : 'croak-king', market: 'cured', tower: 'whoosh', fire: 'cured', town: 'thing/feather' }[s.won];
-  const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = one() ? leaf - wasLeaf : 0;
+  const now = game.s.view, moved = ORDER.indexOf(now) - ORDER.indexOf(was), page = leafed || (one() && now !== 'books' ? leaf - wasLeaf : 0);
   const turn = (was === 'title' || now === 'title' ? 0 : moved ? Math.sign(moved) : page) as 0 | 1 | -1;
   if (ring) sound.play(ring, ring.startsWith('voice') ? 1 : .6, .12); if (turn) sound.play('page', .5, .08);
   if (['whom', 'serve', 'give', 'pick', 'answer', 'hat', 'on', 'clue', 'use', 'pass'].includes(what)) sound.shut();
@@ -314,7 +314,9 @@ function act(a: string, sure = false) {
 addEventListener('click', e => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-act]'); if (b && !b.disabled) act(b.dataset.act!); });
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => sound.start());
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
-addEventListener('resize', () => { fit(); });
+// a window that is made narrow has another number of pages
+let slim = one();
+addEventListener('resize', () => { fit(); if (one() !== slim) { slim = one(); if (!document.body.classList.contains('moving')) { leaf = 0; draw(); } } });
 fit(); draw(); awake(stage, sound); epigraph(stage, sound);
 // every picture is unpacked ahead, so that no page turns up empty
 declare const ART: string[];

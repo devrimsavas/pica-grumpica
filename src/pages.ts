@@ -10,7 +10,7 @@ import { MOST } from './score';
 import { HOWS, isDo, THING_IDS, THINGS, type BookId, type Region, type ThingId, type Word } from './words';
 import { potion, type Mix } from './potions';
 import { BUYERS, LAND, QUESTIONS, type Gate } from './world';
-import { type Food, type Game, type View } from './game';
+import { SHELF, type Food, type Game, type View } from './game';
 
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#f0ac00';
 const img = (n: string, w: number, alt = '', c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px" alt="${alt}" draggable="false">`;
@@ -52,8 +52,9 @@ function chips(g: Game, t: Item) {
   return `<div class="chips ${n > 4 ? 'most' : ''}"><b>it does</b><div>${row(does)}</div><b>or it is how</b><div>${row(hows)}</div></div>`;
 }
 
-export interface Spread { left: string; right: string; wide?: string; nav: boolean; gold?: boolean }
-export function spread(g: Game, saved: boolean, say = ''): Spread {
+export interface Spread { /** One page is all there is; nothing waits on another one. */ single?: boolean; left: string; right: string; wide?: string; nav: boolean; gold?: boolean }
+export function spread(g: Game, saved: boolean, say = '', one = false): Spread {
+  narrow = one;
   const s = g.s;
   switch (s.view) {
     case 'title': return title(saved);
@@ -135,7 +136,7 @@ const BACK = ['Do not thank me. It was all lying about. In pockets.', 'Do not th
 function caught(g: Game): Spread {
   const c = g.s.catch, fresh = c.things.filter(t => !g.settled(t)), many = c.things.length > 4;
   return { nav: true,
-    left: `${head('Pica Is Back', 'and she has been everywhere')}${img('pica-fly', 470, 'Pica flying', 'mid fly')}<div class="txt">${pica(BACK[g.s.day % BACK.length])}${c.leaf ? `<p>And stuck to her foot: <b>most of a book</b>.</p>` : ''}</div>${c.good ? `<div class="ware">${img('good-' + c.good, 100)}<span><b>${GOODS[c.good].name}</b><i>to sell</i>${GOODS[c.good].look}</span></div>` : ''}`,
+    left: `${head('Pica Is Back', 'and she has been everywhere')}${img('pica-fly', 470, 'Pica flying', 'mid fly')}<div class="txt">${pica(BACK[g.s.day % BACK.length])}</div>${c.leaf ? `<button class="ware tome" data-act="read:${c.leaf}">${img('cover-' + c.leaf, 84, BOOKS[c.leaf].title)}<span><b>${BOOKS[c.leaf].title}</b>It was stuck to her foot. It is for the shelf.</span></button>` : ''}${c.good ? `<div class="ware">${img('good-' + c.good, 100)}<span><b>${GOODS[c.good].name}</b><i>to sell</i>${GOODS[c.good].look}</span></div>` : ''}`,
     right: `${head('On the Table', 'what am I to do with all this?')}<div class="loot ${many ? 'many' : 'four'}">${c.things.map(t => `<button class="got" data-act="look:${t}">${img('thing-' + t, 110)}<span><b>${about(t).name}</b><i>${about(t).from}</i>${many ? '' : `“${about(t).proud}”`}</span></button>`).join('')}</div><div class="two">${fresh.length ? ribbon('Hear her sing', 'song:' + fresh[g.s.day % fresh.length], 'blue') : c.leaf ? ribbon('Open the book', 'read:' + c.leaf, 'blue') : ribbon('To the table', 'look:' + c.things[0], 'blue')}${ribbon('To the cauldron', 'go:pot')}</div>` };
 }
 
@@ -164,12 +165,27 @@ function songs(g: Game): Spread {
 }
 
 /** One entry to a page, and the drawing in the margin. The first page has the title. */
+/** On a narrow screen there is room for one page only. */
+let narrow = false;
+/** The leaves of a book, one after the other: the cover, the title, what stands in it, and what he has written in the back. */
+function leavesOf(g: Game, b: BookId): string[] {
+  const B = BOOKS[b];
+  return [`<button class="bound" data-act="leaf:1" aria-label="Open ${B.title}">${img('cover-' + b, 540, B.title)}</button>`,
+    `${head(B.title, B.author)}<div class="plate">${img(b, 480, `A drawing from ${B.title}`)}</div>${mine('My note on the author: ' + B.about + '.')}`,
+    ...B.entries.map(e => `<div class="entry"><h2>${e.when ?? ''}</h2>${e.text.map(p => `<p>${named(g, p)}</p>`).join('')}${e.pic ? img('doodle-' + e.pic, 330, '', 'doodle') : ''}</div>`),
+    `<div class="entry"><p class="mine">${B.note}</p></div>`];
+}
+/** The shelf, and in it every book that there is, or the gap where it will stand. A book that lies open is leafed through with two ribbons, always the same two. */
 function books(g: Game): Spread {
-  const s = g.s, b: BookId = s.book && s.leaves.includes(s.book) ? s.book : s.leaves[0], B = BOOKS[b], n = Math.min(s.page ?? 0, Math.floor(B.entries.length / 2)), last = Math.floor(B.entries.length / 2);
-  const entry = (i: number, no: string) => { const e = B.entries[i]; return e ? `<div class="entry"><h2>${e.when ?? ''}</h2>${e.text.map(p => `<p>${named(g, p)}</p>`).join('')}${e.pic ? img('doodle-' + e.pic, 330, '', 'doodle') : ''}</div>${no}` : `<div class="entry"><p class="mine">${B.note}</p></div>`; };
-  const shelf = s.leaves.length > 1 ? `<div class="tabs books">${s.leaves.map(x => `<button data-act="read:${x}" class="${x === b ? 'on' : ''}">${{ leonarda: 'Leonarda', reteto: 'Reteto', anura: 'Princes', halvard: 'Halves', ottoline: 'Hiccups' }[x]}</button>`).join('')}</div>` : '';
-  const left = n ? entry(n * 2 - 1, '') : `${head(B.title, B.author)}<div class="plate">${img(b, 480, `A drawing from ${B.title}`)}</div>${mine('My note on the author: ' + B.about + '.')}`;
-  return { nav: true, left: `${shelf}${left}`, right: `${entry(n * 2, '')}<div class="two">${n ? ribbon('Back', 'leaf:' + (n - 1), 'blue') : ''}${n < last ? ribbon('Turn the page', 'leaf:' + (n + 1)) : n ? ribbon('To the beginning', 'leaf:0') : ''}</div>` };
+  const s = g.s, b: BookId = s.book && s.leaves.includes(s.book) ? s.book : s.leaves[0], B = BOOKS[b];
+  if (s.reading) {
+    const all = leavesOf(g, b), step = narrow ? 1 : 2, n = Math.floor(Math.min(s.page ?? 0, all.length - 1) / step) * step, end = n + step >= all.length;
+    const two = `<div class="two">${n ? ribbon('Back', 'leaf:' + (n - step), 'blue') : ribbon('The shelf', 'go:books', 'blue')}${end ? ribbon('Close the book', 'go:books') : ribbon('Turn the page', 'leaf:' + (n + step))}</div>`;
+    return narrow ? { nav: true, single: true, left: '', right: all[n] + two } : { nav: true, left: all[n], right: (all[n + 1] ?? '') + two };
+  }
+  const missing = SHELF.length - s.leaves.length;
+  const right = `${head('The Bookshelf', missing ? `${num(s.leaves.length)} of ${num(SHELF.length)} ${s.leaves.length === 1 ? 'is' : 'are'} here` : 'all five of them')}<div class="covers">${SHELF.map(x => s.leaves.includes(x) ? `<button data-act="read:${x}" aria-label="${BOOKS[x].title}" title="${BOOKS[x].title}">${img('cover-' + x, 176, BOOKS[x].title)}</button>` : '<span class="gap"><b>?</b>Pica has not found it yet</span>').join('')}</div><div class="txt">${pica(missing ? 'I bring one every other day. They are heavy, and they have corners.' : 'That is all of them. I have read them. The birds are good.')}</div>`;
+  return narrow ? { nav: true, single: true, left: '', right } : { nav: true, left: `<h1>${B.title}</h1><h2>${B.author}</h2><button class="bound small" data-act="read:${b}" aria-label="Open ${B.title}">${img('cover-' + b, 430, B.title)}</button><div class="one">${ribbon('Open it', 'read:' + b)}</div>`, right };
 }
 
 function pot(g: Game): Spread {
