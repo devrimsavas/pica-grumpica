@@ -266,7 +266,30 @@ def feast():
     all_(48, a, ca, va, 1.1); bow(48, roots(ca, 36, ((0, 0, 4),)), .46); blow('t', 48, a, .4, 0, .2)
     tap('a', 56, c, .6, 12, .1); tap('b', 56, low(cc), .55, 0, 0, lpf=4000); lute(56, cc, 40, .46, hop, 1.2); beat(56, 4, .42, step); jingle(56, 4, .26, shake)
     band.finish('pica-feast', dict(harp=1.05, s=1.1, a=1.35, t=1.35, b=1.6, o4=2.8, o8=2.6, cel=1, drum=.27, tamb=.8), room=.24, wrap=False, rate='112k')
+def _cut(name, secs):
+    """A small sound needs no echo of three seconds."""
+    f = band.OUT + name; os.replace(f + '.mp3', '/tmp/c.mp3'); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/c.mp3', '-af', f'afade=t=out:st={secs - .9}:d=0.9', '-t', str(secs), '-b:a', '112k', '-map_metadata', '-1', f + '.mp3'], check=True)
+CALL = [(0, 79, 1), (1, 79, 1), (2, 79, 1), (3, 83, 3), (6, 79, 1), (7, 83, 1), (8, 86, 7)]
+UNDER = [(0, 74, 1), (1, 74, 1), (2, 74, 1), (3, 79, 3), (6, 74, 1), (7, 79, 1), (8, 83, 7)]
+GROUND = [(0, 55, 3), (3, 59, 3), (6, 62, 2), (8, 55, 7)]
+MIX = dict(harp=1, s=1.1, a=1.35, t=1.4, b=1.7, o4=2.4, o8=2.4, drum=.3, tamb=.8)
+def cured():
+    """Somebody is well again."""
+    begin(2, .118, .0); tap('s', 0, CALL, .5, 0, .3); tap('a', 0, UNDER, .6, 0, -.2); tap('b', 0, GROUND, .7, 0, 0, lpf=4500); pluck(0, [(8, 67, 8), (8, 71, 8), (8, 74, 8), (8, 79, 8)], .5); beat(0, 1, .4, ((0, 1, LOW), (3, 1, LOW), (6, .6, DULL))); beat(1, 1, .5, ((0, 1, LOW),)); jingle(0, 1, .3, ((0, .6, 0), (3, .8, 1), (6, .5, 0))); jingle(1, 1, .4, ((0, 1, 1), (2, .5, 0), (4, .4, 1)))
+    band.finish('fanfare', {k: v for k, v in MIX.items() if k in band.bus}, room=.3, wrap=False); _cut('fanfare', 3.2)
+def nearly():
+    """He is half well, and the players notice it in the middle of the bar."""
+    begin(2, .118, .0); tap('s', 0, CALL[:4], .5, 0, .3); tap('a', 0, UNDER[:4], .6, 0, -.2); tap('b', 0, GROUND[:2], .7, 0, 0, lpf=4500); tap('s', 0, [(6, 78, 1), (7, 82, 1)], .4, 0, .3); tap('t', 0, [(9, 61, 2), (11, 60, 4)], .6, 0, -.1); beat(0, 1, .4, ((0, 1, LOW), (3, 1, LOW)))
+    band.finish('fanfare-half', {k: v for k, v in MIX.items() if k in band.bus}, room=.3, wrap=False); _cut('fanfare-half', 2.7)
+def triumph():
+    """One of the eight."""
+    begin(5, .118, .02); a2 = [(t, m + 5, d) for t, m, d in CALL[:6]] + [(8, 88, 3), (11, 86, 1), (12, 84, 1), (13, 83, 1), (14, 81, 2)]; b2 = [(t, m + 5, d) for t, m, d in UNDER[:6]] + [(8, 84, 3), (11, 83, 1), (12, 81, 1), (13, 79, 1), (14, 78, 2)]
+    for bar, up, lo, g in ((0, CALL, UNDER, GROUND), (2, a2, b2, [(0, 60, 3), (3, 64, 3), (6, 67, 2), (8, 60, 4), (12, 57, 2), (14, 62, 2)])):
+        tap('s', bar, up, .5, 0, .35); tap('a', bar, up, .5, 0, .1); tap('t', bar, lo, .5, -12, -.3); tap('b', bar, g, .7, 0, 0, lpf=4500); beat(bar, 1, .45, ((0, 1, LOW), (3, 1, LOW), (6, .6, DULL))); beat(bar + 1, 1, .5, ((0, 1, LOW), (4, .7, LOW2), (6, .7, LOW2))); jingle(bar, 2, .34, ((0, .6, 0), (3, .8, 1), (6, .5, 0)))
+    for k, m in (('s', 91), ('a', 83), ('a', 79), ('t', 74), ('t', 67), ('b', 55)): blow(k, 4, [(0, m, 8)], .5)
+    organ('o8', 4, [(0, 55, 8), (0, 62, 8), (0, 67, 8)], .2); organ('o4', 4, [(0, 71, 8), (0, 79, 8)], .16); pluck(4, [(i * .5, m, 6) for i, m in enumerate((55, 59, 62, 67, 71, 74, 79, 83, 86, 91))], .6); beat(4, 1, .6, ((0, 1, LOW),)); jingle(4, 1, .45, ((0, 1, 1), (1, .5, 0), (2, .6, 1), (3, .5, 0), (4, .5, 1)))
+    band.finish('triumph', {k: v for k, v in MIX.items() if k in band.bus}, room=.34, wrap=False); _cut('triumph', 6.6)
 if __name__ == '__main__':
     band.OUT = os.path.join(os.path.abspath(sys.argv[1]), ''); extra()
-    for f in (road, fair, pot, troll, king, tower, mountain, lullaby, feast):
+    for f in (road, fair, pot, troll, king, tower, mountain, lullaby, feast, cured, nearly, triumph):
         if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]: band.cache.clear(); f()

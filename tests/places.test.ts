@@ -48,7 +48,7 @@ describe('the stones', () => {
         const p = any(g.ways); g.arrive(p);
         for (let k = 0; k < 14 && !g.s.tired && !g.s.won; k++) {
           if (g.gate === 'guard') { g.questions(); g.answer(rnd(3)); g.s.said = undefined; continue; }
-          if (p === 'bridge') { if (!g.s.bottles.length) break; g.hand(rnd(g.s.bottles.length), any(['them', 'me', 'bridge'] as const)); if (g.s.passed.includes('mother')) g.found('x'); continue; }
+          if (p === 'bridge') { if (!g.s.bottles.length) break; g.hand(rnd(g.s.bottles.length), any(['them', 'me', 'bridge'] as const)); g.act(); if (g.s.passed.includes('mother')) g.found('x'); continue; }
           if (g.s.bottles.length && !rnd(3)) { g.uncork(0); continue; } const have: Carry[] = [...g.left, ...GOOD_IDS.filter(x => g.s.goods[x])]; if (g.left.length < 3) break;
           if (p === 'abbey') { lay(g, 'dress', any(g.left), any(g.left), any(g.left)); g.knock(); } if (p === 'mine') { lay(g, 'trap', any(g.left), any(g.left)); g.hide(); }
           if (p === 'swamp') { g.open('nose'); g.use(any(have)); } if (p === 'market') { if (g.s.work.round < 3) { g.open('words'); g.pass_on(rnd(3)); } else { g.open('show'); g.use(any(have)); } } if (p === 'tower') g.say(any(CALLS));

@@ -115,20 +115,22 @@ const MONK: Partial<Record<Item, string>>[] = [
   { candle: '“It is out,” says the porter. Mine too, he says. It is the draught.', toast: '“Still burning,” says the porter, and looks at the toast with respect.', glasses: '“You are doing the right-hand pages?” says the porter.', bellows: '“For the organ,” says the porter. “At last.”' },
   { rope: '“That is a long one,” says the porter. “You must have been hungry in Lent.”', pretzel: '“A knot,” says the porter. “As it is written.”', hanky: '“It is white,” says the porter. “New, are you?”', gloves: '“Hands folded on the belly,” says the porter. “As it should be.”' },
 ];
+/** How many of the three are as they should be, from the head downwards. */
+export const proper = (w: Work) => { let i = 0; while (i < 3 && w.slots[i] && MONK[i][w.slots[i]!]) i++; return i; };
 export function knock(w: Work): { text: string; pica?: string; over: boolean } {
   for (let i = 0; i < 3; i++) { const t = w.slots[i], ok = t && MONK[i][t]; if (!ok) return { over: false, text: t ? `The porter looks. “And what,” he says, “is that ${['on your head', 'in your hand', 'round your belly'][i]}?” It is ${called(t)}. He looks at it for a long time. Then he calls the others, so that they can look at it too. They have all brought their sticks.` : `The porter looks. “And ${['on your head', 'in your hand', 'round your belly'][i]}?” he says. I look as well. There is nothing there at all. He calls the others. They have all brought their sticks.` }; }
-  return { over: true, text: w.slots.map((t, i) => MONK[i][t!]).join(' ') + ' He opens the door. I go up the stairs, and take the stone out of the bell. Dong, says the bell, surprised. That is all it says.' };
+  return { over: true, text: w.slots.map((t, i) => MONK[i][t!]).join(' ') + ' They take me for a monk. He opens the door. I go up the stairs, and I take the stone out of the bell. Dong, says the bell, surprised. That is all it says.' };
 }
 
 /* ------------------------------------------------------------------ the mine: something that smells, and something that goes shut */
 export const SET = ['for the smell', 'to go shut'];
 const SMELLS: Item[] = ['cheese', 'fishbone', 'onion', 'sock'], SHUTS: Item[] = ['mousetrap', 'jar', 'pocket', 'rope', 'boot', 'jack', 'nightcap'];
-export function snap(w: Work): { text: string; pica?: string; over: boolean; hurt?: boolean } {
+export function snap(w: Work): { text: string; pica?: string; over: boolean; hurt?: boolean; silly?: boolean } {
   const [a, b] = w.slots as [Item, Item], smells = SMELLS.includes(a), shuts = SHUTS.includes(b), A = short(a), Bn = short(b);
   if (smells && shuts) return { over: true, text: `We hide behind the cart. Hop. Hop. It smells the ${A}. It goes round it once, and once more. It goes in. And the ${Bn} goes shut. For a moment nobody breathes. Then seven dwarfs throw their hats in the air, and one of them says: “Oh. Now we have to work again.”` };
-  if (shuts) return { over: false, hurt: true, text: `We hide behind the cart. The stone smells at the ${A}, and hops on. But a dwarf has never seen ${called(a)} before. He bends down. The ${Bn} goes shut, and it goes shut on his beard. All of him can be heard, and then all of the others.`, pica: 'You have caught something. It is about this high, and it is very angry.' };
+  if (shuts) return { over: false, hurt: true, text: `We hide behind the cart. The stone looks at the ${A} from over there. It does not smell of anything. It hops on. But a dwarf has never seen ${called(a)} before. He bends down. The ${Bn} goes shut, and it goes shut on his beard. All of him can be heard, and then all of the others.`, pica: 'You have caught something. It is about this high, and it is very angry.' };
   if (smells) return { over: false, text: `We hide behind the cart. It comes. It smells the ${A}. It eats the ${A}. Then it sits down on the ${Bn} for a while, because it is full, and hops away. The ${Bn} has not done anything at all.`, pica: 'You have fed it. Well done. It likes you.' };
-  return { over: false, text: `We hide behind the cart. Nothing comes. A dwarf asks why there is ${called(a)} lying on ${called(b)}. I say that it is science.`, pica: 'I would not have come either.' };
+  return { over: false, silly: true, text: `I look at ${called(a)}, and at ${called(b)}. The one does not smell, and the other does not go shut. It would only laugh at that. I take them back.`, pica: 'I would not have come either.' };
 }
 
 /* ------------------------------------------------------------------ the swamp: ah … ah … */

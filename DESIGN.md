@@ -222,3 +222,13 @@ Every stone has spoilt the place it fell into, and when the trouble is over the 
 - Every stone has a silly sign, which the doctor reads solemnly and Pica reads correctly, and every one is good for something once it is back.
 - At the end one is missing. Pica is looking at the ceiling.
 - New pictures: `tools/art/stones.py`. The old ones have not been touched, except for the name of the mine on the map.
+
+## What happens is seen first
+
+Nothing comes out of a sentence. `src/scene.ts` plays every deed on the picture of its place, and only then it is told: the trap is set, the stone hops round the cheese, SNAP; the porter ticks off head, hand and belly; the King sneezes the stone out and his frogs away. A touch skips it. Wrong ideas are played as well, so that one sees which half was wrong; two things that make no sense at all are not even set out, and nothing is lost.
+
+- **The bridge.** Whatever the doctor drinks himself, he has to do himself (`ready`, `Game.act`): she glows, one touches her, he carries her away. Where she sat lies the stone, and one has to pick it up.
+- **The table** is a table. The words are powders in jars, and a pinch of one falls on the thing it is guessed for. It opens where the newest things lie.
+- **The stall.** Twenty people, each drawn twice (`tools/art/folk.py`), as they come and as they go. Whoever is not helped is written on the paper in the hut (`waits`) with a hint that never says the word, and comes again until he is. A fanfare for a cure, half a fanfare for half of one, a long one for a stone. The bottles on the counter and on the shelf are the real ones.
+- **Day and night** stand on the map with a face and a word. At night a place is only marked (`plan`), and in the morning it is waiting.
+- Not every thing has to matter, and the game does not say which do not.

@@ -6,7 +6,7 @@ const TUNES = ['road', 'fair', 'pot', 'troll', 'king', 'tower', 'mountain', 'lul
 export type Tune = 'pica-dance' | 'pica-theme' | `pica-${(typeof TUNES)[number]}`;
 export type Place = 'fire' | 'sea' | 'marsh' | 'fair' | '';
 const LEVEL: Record<string, number> = { 'pica-dance': .5, 'pica-theme': .6, ...Object.fromEntries(TUNES.map(t => ['pica-' + t, .5])), 'pica-lullaby': .6, 'pica-tower': .6, fire: .42, sea: .34, marsh: .3, fair: .6 };
-const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins', 'blep', 'raspberry', 'plop', 'ship'];
+const SMALL = ['wood-1', 'wood-2', 'wood-3', 'page', 'charm', 'book', 'ring', 'cured', 'uncured', 'owl-1', 'owl-2', 'note-honey', 'note-thyme', 'note-salt', 'croak', 'croak-king', 'croak-all', 'hup', 'coins', 'blep', 'raspberry', 'plop', 'ship', 'fanfare', 'fanfare-half', 'triumph', 'snap', 'hop', 'lid', 'sniff', 'choo', 'stone', 'grunt', 'patter'];
 
 /** These end properly; then there is only the place to be heard for a while, and then they begin again. */
 const REST = 7, ends = (n: string) => TUNES.some(t => n === 'pica-' + t);

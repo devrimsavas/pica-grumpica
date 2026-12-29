@@ -1,5 +1,6 @@
 import type { Game } from './game';
 import type { Place } from './roads';
+import { PATIENTS } from './patients';
 import { BUYERS } from './world';
 
 /** What everybody says aloud. The words stand in a balloon as well, for those who play without sound. */
@@ -28,9 +29,7 @@ export function onTheRoad(g: Game, again = false): string | undefined {
   const S = SAYS[p === 'bridge' ? (by === 'troll' || by === 'mother' ? by : 'swamp') : p]; if (!S || (p === 'bridge' && s.won)) return;
   if (said?.over || s.won) return S.won || undefined; if (again || said || s.told) return S.wrong.length ? S.wrong[turn++ % S.wrong.length] : undefined; return S.hello || undefined;
 }
-/** The people at the stall, in the order of BUYERS. */
-const VOICE = ['watchman', 'pillar', 'miller', 'bride', 'sailor', 'boy', 'innkeeper', 'nursemaid', 'choirmaster', 'coat', 'tenor', 'gravedigger', 'wife', 'actor', 'judge', 'engaged', 'dancing', 'cook', 'diver', 'hurry'];
-export function atTheStall(g: Game): string | undefined { const S = g.s.stall, w = S.at === undefined ? -1 : S.who[S.at]; return w < 0 || S.done[S.at!] ? undefined : 'buyer-' + VOICE[w]; }
+export function atTheStall(g: Game): string | undefined { const S = g.s.stall, w = S.at === undefined ? -1 : S.who[S.at]; return w < 0 || S.done[S.at!] ? undefined : 'buyer-' + PATIENTS[w].id; }
 /** Only the boy with the kite has something to say afterwards. */
 export const afterwards = (g: Game, at: number): string | undefined => { const S = g.s.stall, d = S.done[at]; return d && BUYERS[S.who[at]].who === 'A boy with a kite' ? (d.pay === 4 ? 'kite-high' : 'kite-bird') : undefined; };
 /** Somebody at the next stall sells halves, and he never stops. */

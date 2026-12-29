@@ -49,11 +49,19 @@ export interface Save {
   guard?: { ask: number[]; at: number; reply?: string; shut?: boolean }; disguise: number;
   /** Which part of the table he is looking at. */
   shelf?: number;
-  stall: { day: number; who: number[]; done: ({ text: string; pay: number } | null)[]; at?: number }; met: number[];
+  stall: { day: number; who: number[]; done: ({ text: string; pay: number; how?: 'cured' | 'half' | 'wrong'; mix?: Mix } | null)[]; at?: number }; met: number[];
+  /** Those who are still waiting for their bottle, the oldest first. */
+  waits?: number[];
+  /** He has drunk something on the bridge, and now he can do it. It is not done before he does it. */
+  ready?: { text: string; how: 'lift' | 'cross'; now: Now };
+  /** Where he wants to go in the morning. */
+  plan?: Place;
 }
 export { key, type Carry };
 /** One theft is enough for this many brews; of what nobody needs there is only one. */
 const PIECES = 2, FULL = 6, TREATS = 3;
+/** So many are written down, and so many of them come on one evening. */
+const PAPER = 4, BACK = 2;
 /** After so many failures in one place they lose their patience. */
 const ENOUGH = 3;
 /** She has carried these about with her since the town. */
@@ -102,11 +110,13 @@ export class Game {
     // and now and then something that has nothing to do with anything, except money
     let good: GoodId | undefined; if (s.day === 1 || f === 'sausage' || this.rnd() < .65) { let r = this.rnd() * (s.day === 1 ? 12 : GOOD_IDS.reduce((a, g) => a + GOODS[g].often, 0)); good = GOOD_IDS.find(g => (r -= GOODS[g].often) < 0); if (good) s.goods[good] = (s.goods[good] ?? 0) + 1; }
     s.catch = { things: this.mix(got), leaf, good }; s.flown = true; s.view = 'catch';
+    // the table lies open where the newest of it is
+    s.open = [...got].sort((a, b) => s.seen.indexOf(b) - s.seen.indexOf(a))[0];
   }
   /** The sausage laughs at everything that has no word in it. */
   giggle() { const s = this.s; if (s.stones.includes('abbey')) for (const t of s.seen) if (isJunk(t) && !s.duds.includes(t)) { s.duds.push(t); delete s.guess[t]; } }
   /** Back in the hut, and nobody wants to do anything any more. */
-  home() { const s = this.s; s.said = s.told = s.mode = s.here = undefined; this.steady(); s.tired = true; s.view = 'hut'; }
+  home() { const s = this.s; s.said = s.told = s.mode = s.here = s.ready = undefined; this.steady(); s.tired = true; s.view = 'hut'; }
   /** Nothing more is done today: it gets dark, and the stall is lit. */
   dusk() { this.home(); this.go('stall'); }
   /** The night passes, and Pica is hungry again. */
@@ -160,7 +170,7 @@ export class Game {
   get ways(): Place[] { return PLACES.filter(p => !this.s.stones.includes(p)); }
   /** He has walked there, and where he walks, the clouds lift, and from now on Pica finds the way as well. */
   arrive(p: Place) {
-    const s = this.s; if (!this.ways.includes(p) || s.tired) return; s.here = p; s.told = s.mode = s.said = undefined; s.work = idle(); if (!s.walked.includes(p)) s.walked.push(p);
+    const s = this.s; if (!this.ways.includes(p) || s.tired) return; s.here = p; s.told = s.mode = s.said = s.ready = s.plan = undefined; s.work = idle(); if (!s.walked.includes(p)) s.walked.push(p);
     const r = p === 'swamp' || p === 'market' || p === 'tower' || p === 'fire' ? p : undefined; if (r && !s.lands.includes(r)) s.lands.push(r); this.go('road');
   }
   /** Who stands in the way there, and has to be dealt with first. */
@@ -169,11 +179,15 @@ export class Game {
   private pass(text: string) { const s = this.s, by = this.gate!; s.passed.push(by); s.said = { by, text, over: true }; }
   /** On the bridge one says who is to have the bottle. */
   hand(i: number, who: Who = 'them') {
-    const s = this.s, gate = this.gate, p = s.bottles[i]; if (!p || (gate !== 'troll' && gate !== 'mother')) return; s.pick = undefined;
+    const s = this.s, gate = this.gate, p = s.bottles[i], before = s.now; if (!p || s.ready || (gate !== 'troll' && gate !== 'mother')) return; s.pick = undefined;
     const r = onTheBridge(gate, p, who, s.now, s.shown, s.past && { p: s.past, who: s.pastWho ?? 'them' }); s.now = r.now; if (!r.kept) { s.bottles.splice(i, 1); s.tried = true; const st = who === 'them' ? r.now[gate] : r.now[who]; if (st) this.mark(who + ':' + st); }
     if (who === 'me') (s.shown ??= []).push(p.does + ' ' + p.how); if (gate === 'troll' && r.over) { s.past = p; s.pastWho = who; }
-    if (r.over) this.pass(r.text); else s.said = { by: gate, text: r.text, over: false }; Object.assign(s.said!, { who, bottle: p, kept: r.kept });
+    // what he has drunk himself he has to do himself
+    if (r.over && who === 'me') { s.ready = { text: r.text, how: r.now.me === 'lifting' ? 'lift' : 'cross', now: r.now }; s.now = { ...before, bridge: undefined, me: r.now.me }; s.said = { by: gate, text: '', over: false }; }
+    else if (r.over) this.pass(r.text); else s.said = { by: gate, text: r.text, over: false }; Object.assign(s.said!, { who, bottle: p, kept: r.kept });
   }
+  /** Now he lifts her, or walks across. */
+  act() { const s = this.s, r = s.ready, was = s.said; if (!r || !this.gate) return; s.now = r.now; s.ready = undefined; this.pass(r.text); Object.assign(s.said!, { who: 'me', bottle: was?.bottle }); }
 
   /* ---- the places */
   /** A book is taken from the shelf, and lies there with its cover up. */
@@ -202,7 +216,7 @@ export class Game {
     if (s.mode === 'show' && p === 'market') { const y = PEACE[t]; this.spend(t); if (y) return this.found(y + MADE_UP); this.failed({ text: notThat(t) }); }
   }
   knock() { const s = this.s; if (s.mode !== 'dress') return; const r = knock(s.work); if (r.over) this.found(r.text); else this.thrown(r.text, r.pica); }
-  hide() { const s = this.s, w = s.work, [a, b] = w.slots; if (s.mode !== 'trap' || !a || !b) return; const r = snap(w); this.spend(a); w.slots = []; s.slot = 0; if (r.over) this.found(r.text); else if (r.hurt) this.thrown(r.text, r.pica); else this.failed(r); }
+  hide() { const s = this.s, w = s.work, [a, b] = w.slots; if (s.mode !== 'trap' || !a || !b) return; const r = snap(w); if (r.silly) { s.told = { text: r.text, pica: r.pica, kind: 'no' }; return; } this.spend(a); w.slots = []; s.slot = 0; if (r.over) this.found(r.text); else if (r.hurt) this.thrown(r.text, r.pica); else this.failed(r); }
   pass_on(k: number) {
     const s = this.s, w = s.work, E = ERRANDS[w.round], P = E?.pass[k]; if (s.mode !== 'words' || !P) return; const [d, text] = P.then(w.mood); w.mood += d; w.round++;
     if (w.round < ERRANDS.length) { s.told = { text, kind: d > 0 ? 'clue' : 'no' }; return; }
@@ -233,14 +247,17 @@ export class Game {
     const s = this.s; if (s.stall.day === s.day) return; const have = new Set(THING_IDS.filter(t => s.lands.includes(THINGS[t].region)).map(t => THINGS[t].word as string));
     const all = BUYERS.map((_, i) => i).filter(i => BUYERS[i].does.some(w => have.has(w)) && BUYERS[i].how.some(w => have.has(w))); let left = all.filter(i => !s.met.includes(i));
     if (left.length < 3) { s.met = s.met.filter(i => !all.includes(i)); left = [...left, ...this.mix(all.filter(i => !left.includes(i)))]; } else left = this.mix(left);
-    const who = left.slice(0, 3); s.met.push(...who.filter(i => !s.met.includes(i))); s.stall = { day: s.day, who, done: who.map(() => null) };
+    // whoever could not be helped comes again, until he is
+    const again = (s.waits ?? []).filter(i => all.includes(i)).slice(0, BACK), who = [...again, ...left.filter(i => !again.includes(i))].slice(0, 3); s.met.push(...who.filter(i => !s.met.includes(i))); s.stall = { day: s.day, who, done: who.map(() => null) };
     // and three things lie on the next stall, from anywhere at all
     s.wares = this.mix(ITEMS.filter(t => !s.bag[t] || !isJunk(t))).sort((a, b) => (s.bag[a] ?? 0) - (s.bag[b] ?? 0)).slice(0, 9).filter((_, i) => i % 3 === 0).map(t => ({ t, price: isJunk(t) ? 1 : 2 }));
   }
+  /** Somebody steps up to the counter. As long as he is not well, he stands on the paper. */
+  meet(i: number) { const s = this.s, w = s.stall.who[i]; s.deal = undefined; if (w === undefined) { s.stall.at = undefined; return; } s.stall.at = i; const list = (s.waits ??= []); if (s.stall.done[i] || list.includes(w)) return; list.push(w); if (list.length > PAPER) list.shift(); }
   serve(b: number) {
     const s = this.s, i = s.stall.at, p = s.bottles[b]; if (i === undefined || !p || s.stall.done[i]) return; const c = BUYERS[s.stall.who[i]], d = c.does.includes(p.does), h = c.how.includes(p.how), best = d && h, some = d || h, pay = (best ? 4 : some ? 2 : 1) + (s.stones.includes('market') ? 1 : 0);
-    if (best) this.mark('buyer:' + s.stall.who[i]);
-    s.bottles.splice(b, 1); s.coins += pay; s.stall.done[i] = { pay, text: best ? c.glad : some ? 'It is nearly what was needed. Half of the trouble is gone. The other half has been told where I live.' : 'It is not what was needed. But something certainly happened, and people pay for that as well.' }; s.stall.at = undefined;
+    const n = s.stall.who[i]; if (best) { this.mark('buyer:' + n); s.waits = (s.waits ?? []).filter(x => x !== n); }
+    s.bottles.splice(b, 1); s.coins += pay; s.stall.done[i] = { pay, how: best ? 'cured' : some ? 'half' : 'wrong', mix: p, text: best ? c.glad : some ? 'It is nearly what was needed. Half of the trouble is gone. The other half has been told where I live.' : 'It is not what was needed. But something certainly happened, and people pay for that as well.' };
   }
   /** Somebody stops and looks at it. The oftener one has been refused, the less they offer: people talk. */
   haggle(good: GoodId) {
@@ -260,5 +277,5 @@ export class Game {
   get songs(): Item[] { return this.s.seen; }
   /** What he drank himself wears off when he walks on, and so does what he poured on the bridge. */
   steady() { const s = this.s; if (s.now) s.now = { troll: s.now.troll === 'carried' ? undefined : s.now.troll, mother: s.now.mother }; }
-  go(v: View) { const s = this.s; s.view = v; s.pick = undefined; s.deal = s.mode = undefined; if (v !== 'road') { s.said = s.told = undefined; this.steady(); } if (v === 'books') s.reading = false; if (v === 'road' && !s.tired) { this.questions(); if (s.here === 'bridge' && !this.gate && !s.won) this.found('Nobody is sitting there any more. There is only a warm place on the bridge, and in the middle of it lies a stone, blue, and humming.'); } if (v === 'stall' && s.tired) { this.stall(); s.stall.at = undefined; } }
+  go(v: View) { const s = this.s; if (s.won && !['road', 'title', 'how'].includes(v)) this.keep(); s.view = v; s.pick = undefined; s.deal = s.mode = undefined; if (v !== 'road') { s.said = s.told = undefined; this.steady(); } if (v === 'books') s.reading = false; if (v === 'road' && !s.tired) { this.questions(); if (s.here === 'bridge' && !this.gate && !s.won) this.found('Nobody is sitting there any more. There is only a warm place on the bridge, and in the middle of it lies a stone, blue, and humming.'); } if (v === 'stall' && s.tired) { this.stall(); s.stall.at = undefined; } }
 }

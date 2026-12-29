@@ -9,6 +9,7 @@ import { goes, isJunk, ITEMS, JUNK_IDS, type Item } from '../src/junk';
 import { song } from '../src/nonsense';
 import { MOST, worth } from '../src/score';
 import { attempt, BUYERS, ROAD } from '../src/world';
+import { PATIENTS } from '../src/patients';
 import { potion } from '../src/potions';
 import { DOES, HOWS, isDo, SONGS, THING_IDS, THINGS, type ThingId, type Word } from '../src/words';
 
@@ -96,6 +97,15 @@ describe('the stall', () => {
   it('pays four for the right thing, two for half of it, and one for a surprise', () => { const g = new Game(undefined, 2); g.dusk(); const c = g.s.stall.who.map(i => BUYERS[i]); g.s.bottles = [{ does: c[0].does[0], how: c[0].how[0] }, { does: c[1].does[0], how: HOWS.find(h => !c[1].how.includes(h))! }, { does: DOES.find(x => !c[2].does.includes(x))!, how: HOWS.find(h => !c[2].how.includes(h))! }]; for (const i of [0, 1, 2]) { g.s.stall.at = i; g.serve(0); } expect(g.s.stall.done.map(d => d!.pay)).toEqual([4, 2, 1]); expect(g.s.coins).toBe(7); g.s.stall.at = 0; g.s.bottles = [{ does: 'see', how: 'not' }]; g.serve(0); expect(g.s.coins).toBe(7); });
   it('sells a piece of the map to those who can pay, and a dinner', () => { const g = new Game(undefined, 2); expect(g.buy('swamp')).toBe(false); g.s.coins = 5; expect(g.buy('swamp')).toBe(true); expect(g.s.coins).toBe(1); expect(g.dinner()).toBe(true); expect(g.can('sausage')).toBe(true); expect(g.dinner()).toBe(false); });
   it('every buyer can be made perfectly happy', () => { for (const b of BUYERS) { for (const d of b.does) expect(isDo(d)).toBe(true); for (const h of b.how) expect(isDo(h)).toBe(false); } });
+});
+
+describe('what he has to do himself', () => {
+  it('he drinks, and nothing has happened before he does it', () => { const g = new Game(undefined, 2); g.s.passed = ['troll']; g.s.bottles = [{ does: 'lift', how: 'much' }]; g.arrive('bridge'); g.hand(0, 'me'); expect(g.gate).toBe('mother'); expect(g.s.ready?.how).toBe('lift'); expect(g.s.now?.mother).toBeUndefined(); g.act(); expect(g.s.passed).toContain('mother'); expect(g.s.now?.mother).toBe('carried'); expect(g.s.said?.over).toBe(true); });
+  it('whoever was not helped is written down, and comes again until he is', () => {
+    const g = new Game(undefined, 2); g.dusk(); const n = g.s.stall.who[1], c = BUYERS[n]; g.meet(1); g.meet(1); expect(g.s.waits).toEqual([n]); for (let i = 0; i < 6; i++) { g.sleep(); g.dusk(); expect(g.s.stall.who).toContain(n); expect(new Set(g.s.stall.who).size).toBe(3); }
+    g.s.bottles = [{ does: c.does[0], how: HOWS.find(h => !c.how.includes(h))! }, { does: c.does[0], how: c.how[0] }]; g.meet(g.s.stall.who.indexOf(n)); g.serve(0); expect(g.s.waits).toEqual([n]); g.sleep(); g.dusk(); g.meet(g.s.stall.who.indexOf(n)); g.serve(0); expect(g.s.waits).toEqual([]); expect(g.s.stall.done[g.s.stall.at!]?.how).toBe('cured'); expect(PATIENTS).toHaveLength(BUYERS.length);
+    for (const p of PATIENTS) for (const k of [0, 1]) expect(existsSync(`public/art/buyer-${p.id}-${k}.webp`), p.id).toBe(true); BUYERS.forEach((b, i) => { for (const w of [...b.does, ...b.how].filter(w => !['not', 'much', 'long'].includes(w))) expect(`${PATIENTS[i].need} ${PATIENTS[i].think}`.toLowerCase().split(/[^a-z]+/), b.who).not.toContain(w); });
+  });
 });
 
 describe('saved games', () => {
