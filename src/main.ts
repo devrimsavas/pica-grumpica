@@ -89,9 +89,10 @@ function draw(turn: 0 | 1 | -1 = 0) {
 const ALOUD: [string, string][] = [['“I am hungry', 'hungry'], ['“Do not thank me', 'thank'], ['“Not today', 'meeting'], ['“I could have told you', 'told'], ['“I bring you wonders', 'soup'], ['“You hum when', 'hum'], ['“One cloud less', 'cloud']];
 /** Every song sings itself once, and after that only when somebody asks. */
 const sung = new Set<string>();
-/** What she has been recorded singing. The rest she says in magpie, until she comes back to the studio. */
+/** What she has been recorded singing: every song there is. A new one is cawed until it has been recorded. */
 const SUNG = ['candle', 'rope', 'comb', 'boot', 'sock', 'jar', 'ladder', 'jack', 'hanky', 'clock', 'bellows', 'spur',
-  'turnip', 'fishbone', 'spoon', 'button', 'onion', 'egg', 'horseshoe', 'mousetrap', 'key', 'moustache', 'cheese', 'pretzel'];
+  'turnip', 'fishbone', 'spoon', 'button', 'onion', 'egg', 'horseshoe', 'mousetrap', 'key', 'moustache', 'cheese', 'pretzel',
+  'glasses', 'nightcap', 'feather', 'tooth', 'pipe', 'slipper', 'knob', 'joke', 'leg', 'gloves', 'toast', 'pocket'];
 const sing = (t: string, wait = .1) => {
   if (!SUNG.includes(t)) { sung.add(t); for (let i = 0; i < 4; i++) sound.play('voice/caw-' + (1 + (i * 2 + t.length) % 3), .8, wait + i * .62); return; }
   sung.add(t); document.body.classList.add('singing'); void sound.speak('song-' + t, wait, () => document.body.classList.remove('singing')); };
