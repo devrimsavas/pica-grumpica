@@ -134,7 +134,9 @@ const paper = (g: Game, few = 4) => { const w = (g.s.waits ?? []).slice(0, few);
 const flask = (p: Mix) => 'flask-' + (DOES.indexOf(p.does) + HOWS.indexOf(p.how) * 5) % 6;
 function shelf(g: Game) {
   const rows = new Map<string, { n: number; p: Mix }>(); for (const p of g.s.bottles) { const k = p.does + p.how, r = rows.get(k); if (r) r.n++; else rows.set(k, { n: 1, p }); } const all = [...rows.values()];
-  return `<div class="board ${all.length > 4 ? 'tight' : ''}"><div>${all.length ? all.slice(-7).map(({ n, p }) => `<span title="${potion(p).name}. ${effect(p)}">${img(flask(p), 58, potion(p).name)}${n > 1 ? `<em>×${n}</em>` : ''}<i>${p.does}<br>${p.how}</i></span>`).join('') : '<p>No bottle on the shelf. Only dust, and Pica has written her name in it.</p>'}</div></div>`;
+  // where nothing stands yet, one sees in the dust where it will stand
+  const ring = '<svg class="ring" viewBox="0 0 70 26" aria-hidden="true"><ellipse cx="35" cy="13" rx="31" ry="9" fill="#6e3812" stroke="#e8bc7a" stroke-width="4" stroke-dasharray="9 7"/></svg>', stand = all.slice(-7).map(({ n, p }) => `<span title="${potion(p).name}. ${effect(p)}">${img(flask(p), 58, potion(p).name)}${n > 1 ? `<em>×${n}</em>` : ''}<i>${p.does}<br>${p.how}</i></span>`).join('');
+  return `<div class="board ${all.length > 4 ? 'tight' : ''}"><b>My Bottles${all.length ? '' : ': none yet'}</b><div>${stand || `${ring}${ring}<u>Pica was here</u>${ring}${ring}`}</div></div>`;
 }
 const GRUMBLE = ['It rains in. It rained in yesterday too. I am only saying.', 'I was asleep. I was dreaming of a town with no doctors in it.', 'You hum when you read. You hum flat.', 'I moved your hat. You will not find it. It is on your head.', 'Somebody has to do the work here, and it has wings.', 'The owl says good morning. I told her to stop.', 'Do you know what other magpies get? Neither do I. More.'];
 const TIRED = ['I am going to sleep now. Whatever it is, it is no.', 'I am going to sleep now. If somebody comes, I am a hat.', 'I am going to sleep now. Do not hum.'];
