@@ -3,13 +3,13 @@ import type { Sound } from './sound';
  * A few lines in the dark before the book opens. Whenever the page is opened, and whenever somebody begins again,
  * it is the next poet's turn; Rimbaud is the first. Each one leaves in his own way.
  */
-type Way = 'vowels' | 'gold' | 'gutter' | 'hop' | 'head' | 'light' | 'play';
+type Way = 'vowels' | 'gold' | 'gutter' | 'hop' | 'head' | 'light' | 'frolic';
 interface Poem { by: string; from: string; lines: string[]; way: Way; lang?: string }
 export const POEMS: Poem[] = [
   { by: 'Arthur Rimbaud', from: 'Une saison en enfer, 1873', lang: 'fr', way: 'vowels', lines: ['J’aimais les peintures idiotes,', 'enseignes, enluminures populaires…', 'contes de fées, petits livres de l’enfance,', 'refrains niais, rythmes naïfs.'] },
   { by: 'Lewis Carroll', from: 'Alice’s Adventures in Wonderland, 1865', way: 'head', lines: ['“You are old, Father William,” the young man said,', '“And your hair has become very white;', 'And yet you incessantly stand on your head—', 'Do you think, at your age, it is right?”', '“In my youth,” Father William replied to his son,', '“I feared it might injure the brain;', 'But, now that I’m perfectly sure I have none,', 'Why, I do it again and again.”'] },
   { by: 'Guido Cavalcanti', from: 'Rime, before 1300', lang: 'it', way: 'light', lines: ['Perch’i’ no spero di tornar giammai,', 'ballatetta, in Toscana,', 'va’ tu, leggera e piana,', 'dritt’a la donna mia.'] },
-  { by: 'Friedrich Nietzsche', from: 'Jenseits von Gut und Böse, 1886', lang: 'de', way: 'play', lines: ['Reife des Mannes: das heißt', 'den Ernst wiedergefunden haben,', 'den man als Kind hatte,', 'beim Spiel.'] },
+  { by: 'Friedrich Nietzsche', from: 'Jenseits von Gut und Böse, 1886', lang: 'de', way: 'frolic', lines: ['Reife des Mannes: das heißt', 'den Ernst wiedergefunden haben,', 'den man als Kind hatte,', 'beim Spiel.'] },
   { by: 'William Blake', from: 'Songs of Innocence, 1789', way: 'gold', lines: ['“Pipe a song about a Lamb!”', 'So I piped with merry cheer.', '“Piper, pipe that song again;”', 'So I piped: he wept to hear.'] },
   { by: 'Edgar Allan Poe', from: 'The Raven, 1845', way: 'gutter', lines: ['Once upon a midnight dreary,', 'while I pondered, weak and weary,', 'Over many a quaint and curious', 'volume of forgotten lore—'] },
   { by: 'Walter de la Mare', from: 'The Little Bird, 1913', way: 'hop', lines: ['And when all the guests were gone, and', 'All was still as still can be,', 'In from the dark ivy hopped a', 'Wee small bird: and that was Me.'] },
@@ -37,7 +37,9 @@ export function epigraph(stage: HTMLElement, sound: Sound, under?: () => void) {
     if (gone || !ready || (e instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key))) return;
     gone = true; e.preventDefault(); removeEventListener('keydown', open); try { localStorage.setItem(KEY, String(n + 1)); } catch { /* private window */ }
     const stay = still ? 600 : o.way === 'hop' ? 2300 : o.way === 'head' ? 2600 : 1500;
-    p.classList.add('lit'); setTimeout(() => { p.classList.add('away'); sound.hush(false); }, stay); setTimeout(() => { p.remove(); stage.inert = false; }, stay + 2600);
+    p.classList.add('lit'); setTimeout(() => { p.classList.add('away'); sound.hush(false); }, stay); setTimeout(() => p.remove(), stay + 2600);
+    // as soon as the page can be made out, it can be touched
+    setTimeout(() => { p.style.pointerEvents = 'none'; stage.inert = false; }, stay + 1350);
   };
   p.addEventListener('click', open); addEventListener('keydown', open);
 }

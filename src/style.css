@@ -151,7 +151,7 @@ nav { position: absolute; left: 40px; top: 982px; width: 998px; display: flex; g
 /* Father William stands on his head; Cavalcanti's little ballad flies off to Tuscany; Nietzsche's lines remember how to play */
 #epigraph .verse2 { margin-top: .7em } .head blockquote { transition: opacity .9s ease-in, transform 1.5s cubic-bezier(.5, -.3, .3, 1.25) !important } .head.lit blockquote { transform: rotate(180deg) }
 .light.lit :is(p, footer) { animation: drift-off 2.3s ease-in calc(var(--i, 4) * .13s) forwards !important } @keyframes drift-off { from { opacity: 1 } to { opacity: 0; transform: translate(9vw, -26vh) rotate(-7deg) } }
-.play.lit p { animation: skip .5s cubic-bezier(.3, 0, .6, 1) calc(var(--i) * .16s) 2 both !important } @keyframes skip { 0%, 100% { opacity: 1; transform: none } 45% { opacity: 1; transform: translateY(-.75em) rotate(-1.5deg) } }
+.frolic.lit p { animation: skip .5s cubic-bezier(.3, 0, .6, 1) calc(var(--i) * .16s) 2 both !important } @keyframes skip { 0%, 100% { opacity: 1; transform: none } 45% { opacity: 1; transform: translateY(-.75em) rotate(-1.5deg) } }
 
 /* are you sure? */
 .ask { position: absolute; inset: -400px -1200px; z-index: 5; display: grid; place-content: center; background: #070a1cc8 } .ask > div { width: 690px; padding: 40px 44px 26px; background: #f3dfae; border: 7px solid #1d120a; border-radius: 18px; box-shadow: 0 0 0 7px #f0ac00, 0 0 0 13px #1d120a, 0 30px 80px #000; display: flex; flex-direction: column; gap: 20px; animation: rise .25s ease-out } @keyframes rise { from { transform: scale(.9); opacity: 0 } }
@@ -317,11 +317,11 @@ h1.long1 { font-size: 42px !important } h1.long2 { font-size: 36px !important; w
 
 /* ---- day and night */
 .sky { position: absolute; left: 236px; top: 14px; width: 128px; pointer-events: none; z-index: 1 } .sky img { width: 116px; margin: 0 auto; animation: bob 3.4s ease-in-out infinite alternate } .sky b { display: block; width: fit-content; margin: -12px auto 0; padding: 2px 15px 4px; background: #ffe9b0; border: 4px solid #1d120a; border-radius: 10px; font: 27px/1 B; position: relative } .by-night b { background: #1b3f9a; color: #fff0c8 }
-.lit { position: absolute; width: 11px; height: 13px; margin: -6px 0 0 -5px; background: #ffe23a; border: 2.5px solid #1d120a; box-shadow: 0 0 12px 6px #ffd84acc; pointer-events: none; animation: lamp 2s ease-in-out infinite alternate; animation-name: litup } @keyframes litup { from { box-shadow: 0 0 8px 3px #ffd84a99 } to { box-shadow: 0 0 14px 8px #ffd84acc } }
+.window-glow { position: absolute; width: 11px; height: 13px; margin: -6px 0 0 -5px; background: #ffe23a; border: 2.5px solid #1d120a; box-shadow: 0 0 12px 6px #ffd84acc; pointer-events: none; animation: lamp 2s ease-in-out infinite alternate; animation-name: litup } @keyframes litup { from { box-shadow: 0 0 8px 3px #ffd84a99 } to { box-shadow: 0 0 14px 8px #ffd84acc } }
 .flag.plan { filter: drop-shadow(0 0 14px #ffc81f) !important } .flag.plan b { display: block !important }
 /* ---- pictures in the menu */
 nav button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 5px } nav svg { width: 29px; flex: none } nav button { font-size: 22.5px } .one nav button { font-size: 25px; gap: 6px } .one nav svg { width: 30px }
-@media (prefers-reduced-motion: reduce) { .more-of .next, .candle *, .candle::before, .sky img, .lit, .glint, .waits > .him, .this-way, .patient * { animation: none !important } }
+@media (prefers-reduced-motion: reduce) { .more-of .next, .candle *, .candle::before, .sky img, .window-glow, .glint, .waits > .him, .this-way, .patient * { animation: none !important } }
 .v-hut .hut { width: 536px; margin: 0 auto } .v-hut .hut > img:first-child { width: 536px !important }
 /* the labels hang from the edge of the shelf, so that one sees what is in the bottles */
 .board i { margin: 1px 0 -46px; z-index: 1 } .board u { white-space: nowrap } .store:has(.paper) .ring:is(:first-child, :last-child) { display: none } .store:has(.paper) { align-items: flex-start } .store:has(.paper) .board { margin-top: 16px } .v-hut .hut, .v-hut .hut > img:first-child { width: 508px !important }
